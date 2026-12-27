@@ -18,9 +18,10 @@ that table is the authority when it differs from a general rule here.
   variants.
 - 84 real SVG sources; `scalable/apps/` exposes 94 IDs via symlinks (the
   generator working set has 85 entries: 84 real sources + 1 alias, plus 9
-  extra Clash-family aliases). 76 are logo (LOGO) icons, including 73 sized
-  by a shape approximation and 3 by an alpha-weighted centroid; 8 are
-  whole-image (TILE) icons; 1 is an alias in the generator set.
+  extra Clash-family aliases). 77 are logo (LOGO) icons, including 74 sized
+  by a shape approximation and 3 by an alpha-weighted centroid; 7 are
+  whole-image (TILE) icons (all approved background-adapted exceptions);
+  1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
   `Inherits=Adwaita,hicolor`.
@@ -93,7 +94,7 @@ not a good sizing unit, choose the main shape and approximate it as:
   the safe area. Examples: Firefox (tail excluded), OBS (own white rim
   removed), Ohvital Map (upper-right tab excluded), QQ-like overlaps,
   Kelivo, ProtonUP, Lutris (head excluded), RustDesk, ToDesk, Waydroid
-  (antennae excluded).
+  (antennae excluded), Baidu Netdisk (cloud core; bottom bar edge-hugging).
 - **Trapezoid** when a two-parallel-vertical-side approximation is judged
   better. GIMP uses the left vertical x=0 (y 65..200), right vertical x=256
   (y 8..240), bbox 256×232, scaling 126/256.
@@ -126,7 +127,11 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
   the square, "9" untouched), Koodo Reader (dark gradient redrawn, original
   layout kept) and the four WPS components (matched plate colours filling
   clip seams).
-- **Pending redraw (1)**: Baidu Netdisk.
+- **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
+  126); the detached bottom bar is edge-hugging at the container bottom,
+  scaled with the same factor as the core. The complete artwork keeps its
+  original scale and relative layout, shifted down only so the bar bottom sits
+  on the container edge.
 - **Motrix** is no longer TILE: its central white drive is the core pattern
   (rectangle sizing, 104 px safe area); the purple outer sleeve is redrawn
   as a squircle layer at 0.921875 scale with a narrow base-colour gap,
@@ -262,7 +267,7 @@ separate future work.
   `(cx-r, cy-r, cx+r, cy+r)` 为定尺框，直径 `2r` 等于安全区。例子：
   Firefox（排除尾）、OBS（去掉自带白环）、奥维地图（排除右上小角）、
   QQ 一类、Kelivo、ProtonUP、Lutris（排除头部）、RustDesk、ToDesk、
-  Waydroid（排除天线）。
+  Waydroid（排除天线）、百度网盘（云朵核心；底条贴边）。
 - **梯形**：当两条纵向平行边的近似更合适时使用。GIMP 左竖边 x=0
   （y 65..200）、右竖边 x=256（y 8..240），bbox 256×232，缩放 126/256。
 
@@ -288,7 +293,9 @@ GNOME Tweaks 114；Motrix 104；`org.gnome.Software` 使用 `SAFE_FIT` 与
   + 渐变，屏幕/头像蓝色形状改透明，白波纹贴底）、BakaXL（三条蓝色背景
   按原图重绘铺满，“9”不动）、Koodo Reader（深灰渐变重绘，保留原布局）、
   WPS 四件套（主色底板填补 clip 缝）。
-- **待重画（1 个）**：百度网盘。
+- **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
+  下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
+  原比例与相对布局，只整体下移使底条底部落在容器底边上。
 - **Motrix** 已不是 TILE：中央白色驱动器是核心图案（矩形定尺，安全区
   104）；外圈紫色套环按 squircle 重绘，缩放 0.921875，留窄白边，并保留
   原版边框交界纹理（外缘浅紫带、内嵌深紫线）与核心投影。

@@ -430,4 +430,14 @@ alpha[:49,:]=0; alpha[:,:49]=0; alpha[207:,:]=0; alpha[:,207:]=0
 save('motrix', Image.fromarray(np.clip(np.dstack([mrgb,alpha*255.0]),0,255).astype(np.uint8),'RGBA'))
 print('motrix core bbox',bbox_alpha(Image.open(ART/'motrix.png')))
 
+# Baidu Netdisk: high-res embedded raster from the source SVG; remove the white tile
+# background, keep the central cloud core and the detached bottom bar together so their
+# original relative layout/scale is preserved (the bar stays edge-hugging at container bottom).
+bim=Image.open(ROOT/'raw_inputs'/'baidu_embedded.png').convert('RGBA')
+barr=np.asarray(bim).astype(np.float64); brgb=barr[...,:3]; bal=barr[...,3]/255.0
+bmx=brgb.max(2); bmn=brgb.min(2); bchroma=bmx-bmn
+balpha=np.clip((bchroma-6)/20.0,0,1)*bal
+save('com.baidu.NetDisk', Image.fromarray(np.clip(np.dstack([brgb,balpha*255.0]),0,255).astype(np.uint8),'RGBA'))
+print('baidu bbox', bbox_alpha(Image.open(ART/'com.baidu.NetDisk.png')))
+
 print('done')

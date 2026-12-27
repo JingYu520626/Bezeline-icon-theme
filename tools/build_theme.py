@@ -71,6 +71,7 @@ ART_OVERRIDE = {
     'io.github.troyeguo.koodo-reader': ART/'io.github.troyeguo.koodo-reader.png',
     'org.gnome.tweaks': ART/'org.gnome.tweaks.png',
     'motrix': ART/'motrix.png',
+    'com.baidu.NetDisk': ART/'com.baidu.NetDisk.png',
 }
 MODE_OVERRIDE = {
     'animeko':'LOGO','no.mifi.losslesscut':'LOGO','bilibili':'LOGO','org.gnome.Calculator':'LOGO',
@@ -102,6 +103,7 @@ MODE_OVERRIDE = {
     'org.gnome.gthumb':'LOGO',
     'org.gnome.tweaks':'LOGO',
     'motrix':'LOGO',
+    'com.baidu.NetDisk':'LOGO',
     'com.obsproject.Studio':'LOGO',
     'org.gnome.Logs':'LOGO',
     'org.gnome.TextEditor':'LOGO',
@@ -166,6 +168,8 @@ BBOX_OVERRIDE = {
     'org.gnome.tweaks': (136,96,376,384),
     # Motrix: core white drive only (outer purple sleeve is redrawn as a squircle layer)
     'motrix': (49,49,207,207),
+    # Baidu Netdisk: cloud core MEC c=(451.5,481.408), r=387.950 @891x937; bar excluded from sizing
+    'com.baidu.NetDisk': (63.549921,93.457992,839.450079,869.358151),
 }
 # per-icon safe zone (max side of the pattern inside the 192 canvas), default SAFE=126
 SAFE_OVERRIDE = {
@@ -179,6 +183,7 @@ SAFE_OVERRIDE = {
     'org.gnome.TextEditor': 120.0,
     'waydroid': 120.0,
     'motrix': 104.0,
+    'com.baidu.NetDisk': 126.0,
 }
 # asymmetric marks: anchor point in 512px art coords placed at canvas centre
 # org.gnome.Software: 视觉重心 = bbox 中心 (248, 275) 与面积质心 (264.94, 270.18)
@@ -211,6 +216,8 @@ GRADIENT_PLATE_OVERRIDE = {
     'org.gnome.Ptyxis': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#3d3846',1),(1,'#241f31',1)]),
 }
 SYMLINK_ALIASES = {'deepseek-harness-desktop':'deepseek-harness.svg'}
+# extra canvas translation (canvas px) after normal centring; used to put edge-hugging parts on the container edge
+CANVAS_OFFSET = {'com.baidu.NetDisk': (0.0, 10.015503)}
 FORCE_MODE = {'lutris_ubisoft-connect':'LOGO'}
 
 MOTRIX_PURPLE_GRAD = '<linearGradient id="motrixPurple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CD9FDE"/><stop offset="0.5" stop-color="#BB93DC"/><stop offset="0.72" stop-color="#7666CA"/><stop offset="1" stop-color="#5459C2"/></linearGradient>'
@@ -330,6 +337,8 @@ def make_icon(name, im, mode, bbox):
     ih = art_im.height * s
     ix = CX - cx * s
     iy = CY - cy * s
+    ox, oy = CANVAS_OFFSET.get(name, (0.0, 0.0))
+    ix += ox; iy += oy
     art_filter = ' filter="url(#motrixCoreShadow)"' if name == 'motrix' else ''
     art = f'<g clip-path="url(#plateClip)"><image{art_filter} x="{ix:.4f}" y="{iy:.4f}" width="{iw:.4f}" height="{ih:.4f}" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{b64}"/></g>'
     body = f'{art}{BEZEL}' if mode == 'TILE' else f'{BEZEL}{art}'

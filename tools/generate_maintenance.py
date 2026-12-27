@@ -6,7 +6,7 @@ Run with the workspace scientific venv:
 
 Outputs:
     Bezeline-icon-theme/processing/processing.csv
-    Bezeline-icon-theme/processing/traces/<icon>.png
+    Bezeline-icon-theme/processing/traces/<source-stem>.png
 
 The trace images are rendered from the currently built SVG, then annotated with:
   * red rectangle = rectangle / bbox approximation
@@ -67,15 +67,16 @@ SAFE_OVERRIDE = {
 # One of the user's approximation families: 正圆 / 矩形 / 梯形.
 SHAPES = {
     'SPlayer-Next': '正圆',
-    'animeko': '正圆',
+    'animeko': '矩形',
     'bilibili': '矩形',
-    'clash-verge': '正圆',
+    'clash-verge': '矩形',
     'co.hyprlab.Hylki': '矩形',
     'com.obsproject.Studio': '正圆',
     'com.ovital.map': '正圆',
     'com.qq.QQ': '矩形',
-    'com.tencent.WeChat': '正圆',
+    'com.tencent.WeChat': '矩形',
     'com.tencent.wemeet': '矩形',
+    'com.baidu.NetDisk': '正圆',
     'com.usebottles.bottles': '矩形',
     'deepseek-harness': '正圆',
     'firefox': '正圆',
@@ -98,43 +99,43 @@ SHAPES = {
     'io.github.flattool.Warehouse': '矩形',
     'io.github.koimsurai.Arke': '矩形',
     'io.github.kolunmi.Bazaar': '矩形',
-    'it.mijorus.gearlever': '正圆',
+    'it.mijorus.gearlever': '矩形',
     'krita': '正圆',
     'linglong-store': '矩形',
     'lutris_ubisoft-connect': '正圆',
     'mpv': '正圆',
     'net.davidotek.pupgui2': '正圆',
     'net.lutris.Lutris': '正圆',
-    'net.xmind.XMind': '正圆',
+    'net.xmind.XMind': '矩形',
     'no.mifi.losslesscut': '矩形',
     'noctalia': '正圆',
-    'org.aegisub.Aegisub': '正圆',
-    'org.audacityteam.Audacity': '正圆',
+    'org.aegisub.Aegisub': '矩形',
+    'org.audacityteam.Audacity': '矩形',
     'org.fedoraproject.MediaWriter': '矩形',
     'org.freedesktop.MalcontentControl': '正圆',
     'org.gnome.Boxes': '矩形',
     'org.gnome.Calculator': '矩形',
     'org.gnome.Connections': '矩形',
-    'org.gnome.Decibels': '正圆',
+    'org.gnome.Decibels': '矩形',
     'org.gnome.DiskUtility': '矩形',
-    'org.gnome.Extensions': '正圆',
+    'org.gnome.Extensions': '矩形',
     'org.gnome.Logs': '矩形',
     'org.gnome.Loupe': '矩形',
     'org.gnome.Maps': '矩形',
-    'org.gnome.Papers': '正圆',
+    'org.gnome.Papers': '矩形',
     'org.gnome.Ptyxis': '矩形',
     'org.gnome.Settings': '正圆',
-    'org.gnome.Showtime': '正圆',
+    'org.gnome.Showtime': '矩形',
     'org.gnome.Snapshot': '正圆',
     'org.gnome.Software': '矩形',
     'org.gnome.SystemMonitor': '矩形',
     'org.gnome.TextEditor': '矩形',
-    'org.gnome.Tour': '正圆',
-    'org.gnome.Weather': '正圆',
-    'org.gnome.Yelp': '正圆',
-    'org.gnome.baobab': '正圆',
+    'org.gnome.Tour': '矩形',
+    'org.gnome.Weather': '矩形',
+    'org.gnome.Yelp': '矩形',
+    'org.gnome.baobab': '矩形',
     'org.gnome.clocks': '正圆',
-    'org.onlyoffice.desktopeditors': '正圆',
+    'org.onlyoffice.desktopeditors': '矩形',
     'org.ppsspp.PPSSPP': '正圆',
     'rime-desktop': '矩形',
     'steam': '正圆',
@@ -160,12 +161,13 @@ MANUAL_CIRCLES = {
     'todesk': (135.381, 110.092, 105.422, '核心叠方 MEC（去白色圆角 tile）'),
     'waydroid': (255.51, 276.76, 235.23, '原版图标外接圆 MEC（排除顶部两根天线）'),
     'com.obsproject.Studio': (128.0, 128.0, 104.0, '圆形主轮廓 MEC（去掉自带白环与阴影）'),
+    'com.baidu.NetDisk': (451.5, 481.4080717488789, 387.95007933519554, '中央云朵核心 MEC（底条不参与近似）'),
 }
 CIRCLE_IMPLEMENTED = {
     'krita', 'SPlayer-Next', 'steam',
     'com.ovital.map', 'firefox', 'kelivo', 'net.davidotek.pupgui2',
     'net.lutris.Lutris', 'rustdesk',
-    'todesk', 'waydroid', 'com.obsproject.Studio',
+    'todesk', 'waydroid', 'com.obsproject.Studio', 'com.baidu.NetDisk',
 }
 
 # 梯形近似参数：x_left, y_left_top, y_left_bottom, x_right, y_right_top, y_right_bottom（art px）
@@ -174,6 +176,25 @@ TRAPEZOIDS = {
 }
 
 # 2026-12-27 第三批：整图入容器已批准（需专门背景适配）与搁置
+APPROVED_BBOX = {
+    'animeko',
+    'clash-verge',
+    'com.tencent.WeChat',
+    'it.mijorus.gearlever',
+    'net.xmind.XMind',
+    'org.aegisub.Aegisub',
+    'org.audacityteam.Audacity',
+    'org.gnome.Decibels',
+    'org.gnome.Extensions',
+    'org.gnome.Papers',
+    'org.gnome.Showtime',
+    'org.gnome.Tour',
+    'org.gnome.Weather',
+    'org.gnome.Yelp',
+    'org.gnome.baobab',
+    'org.onlyoffice.desktopeditors',
+}
+
 TILE_APPROVED = {
     'io.github.jingyu520626.HustNetworkAuth',
     'BakaXL',
@@ -188,7 +209,7 @@ PROTRUSION = {
     'SPlayer-Next': '有：右上音符（不参与正圆近似；完整保留，不裁切）',
     'steam': '有：左侧斜连杆（不参与正圆近似；沿两直边延至容器左边框并被容器裁切）',
     'io.github.koimsurai.Arke': '有：右上翅膀（不参与矩形近似；右缘按文件夹 x=221，完整保留不裁切）',
-    'com.baidu.NetDisk': '—（整图入容器，待重画；底条见贴边部件）',
+    'com.baidu.NetDisk': '无（云朵为完整外接圆主形；底条不计入近似，见贴边部件）',
     'bilibili': '有：白色小电视轮廓（不参与矩形近似；仅用粉色字样定尺，小电视完整保留不裁切）',
     'com.ovital.map': '有：右上角小圆点/尖角（不参与正圆近似；保留，可越出安全区）',
     'firefox': '有：顶部狐狸尾/火焰（不参与正圆近似；可越出安全区，不裁切）',
@@ -198,7 +219,7 @@ PROTRUSION = {
     'org.gnome.TextEditor': '有：右侧铅笔尾部/笔帽（不参与矩形近似；完整保留，不裁切）',
 }
 EDGE_HUG = {
-    'com.baidu.NetDisk': '有：底部红蓝条（应固定贴容器底边；不参与云朵近似/质心）',
+    'com.baidu.NetDisk': '有：底部红蓝条（贴容器底边；不参与云朵近似/质心；与核心同比例缩放，原相对间距保留）',
     'steam': '有：左侧斜连杆（贴容器左边框；不参与主形外接圆）',
     'io.github.jingyu520626.HustNetworkAuth': '有：底部白色波纹（贴容器底边；不参与近似/质心）',
 }
@@ -244,6 +265,7 @@ SPECIAL_NOTE = {
     'quark-drive-lite-tauri': '用户 m01789 指定矩形定尺（默认 bbox）；不再按圆',
     'deepseek-harness': '质心定尺=alpha 加权质心 (126.9843,129.6305)@256；覆盖近似形状；bbox=(52,74,213,193)',
     'motrix': '核心白色驱动器矩形定尺 SAFE=104；外圈紫色按 squircle 重绘（scale 0.921875，白色窄边约6.56px）；保留原版边框交界纹理（外缘浅紫带 + 内侧深紫嵌线 scale 0.8672）与核心投影；原图核心/紫色比例不变',
+    'com.baidu.NetDisk': 'BBOX_OVERRIDE=(63.549921,93.457992,839.450079,869.358151)（云朵 MEC，r=387.95@891）；CANVAS_OFFSET=(0,+10.0155) 让底条贴容器底边；原图整体等比，未改图案',
 }
 NOTE_EXTRA = {
     'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
@@ -255,15 +277,6 @@ NOTE_EXTRA = {
     'net.davidotek.pupgui2': '去掉白色圆盘底；仅核心 logo 定尺',
     'waydroid': '使用原版 512px 图标；外接圆排除顶部两根天线',
     'gimp': '梯形定尺已采用（含鼻子；左竖 x=0 y=65..200、右竖 x=256 y=8..240，bbox 256×232，s=126/256）',
-    'org.gnome.Calendar': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.Characters': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.Contacts': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.Nautilus': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.SimpleScan': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.font-viewer': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.gthumb': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'org.gnome.tweaks': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
-    'libreoffice-writer': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
     'com.obsproject.Studio': '去掉自带白边/阴影环；圆 d=208 art px',
     'org.gnome.Logs': '排除左侧放大镜柄；SAFE_OVERRIDE=120（-6）',
     'org.gnome.TextEditor': '排除右侧铅笔尾部；SAFE_OVERRIDE=120（-6）',
@@ -279,6 +292,7 @@ NOTE_EXTRA = {
     'wps-office2023-wpsmain': '整图入容器已批准；背景主色补缝，已检查无白边',
     'deepseek-harness': '已采用质心定尺（用户 m01923）；原 bbox 版本已不再随库保存',
     'motrix': '核心白盘为图案（矩形定尺，安全区 104）；紫色套环随容器 squircle 重绘并保留窄白边；原版内嵌深紫线/外缘浅紫带纹理与核心投影已保留；紫色宽度比 236/256',
+    'com.baidu.NetDisk': '云朵核心正圆 MEC（d≈775.9→126）；底条贴容器底边、不参与近似；核心与底条同比例（原布局等比，整体下移使底条贴边）',
 }
 
 
@@ -358,6 +372,7 @@ PROCESS = {
     'io.github.troyeguo.koodo-reader': 'extract_review_arts.py：以 Colloid bggrad #4B4B4B→#242424 生成全幅对角渐变，再合上原图 alpha>60 的 K/书签/虚线图案；原位置不变；build_theme 底板同渐变',
     'io.github.jingyu520626.HustNetworkAuth': 'extract_review_arts.py：手改 raw_inputs/io.github.jingyu520626.HustNetworkAuth_art.svg（去圆角剪裁/蓝底；屏幕内部与头像蓝形改透明，保留下方白波纹、蓝字与白色图标）；render 512；蓝底板 #1E4DB5（top_grad 0.18）由 build_theme.py 重建',
     'org.gnome.tweaks': 'extract_review_arts.py：从 raw_inputs/org.gnome.tweaks_switches.svg 去掉底座 rect（原 g1769），保留两枚开关（蓝/灰）渲染 512x512；透明底',
+    'com.baidu.NetDisk': 'raw_inputs/baidu_embedded.png（源 SVG 内嵌 891×937 位图）；按 chroma 去白底保留云朵+底条；核心 MEC 定尺 SAFE=126；底条与核心同比例并贴容器底边（CANVAS_OFFSET +10.0155）',
     'wps-office2023-etmain': '无提取；原图整图保留；build_theme.py 用主色 #069E61 底板填 clip 抗锯齿缝；已检查边界无白边',
     'wps-office2023-pdfmain': '无提取；原图整图保留；build_theme.py 用主色 #EB2F3B 底板填 clip 抗锯齿缝；已检查边界无白边',
     'wps-office2023-wppmain': '无提取；原图整图保留；build_theme.py 用主色 #F5670F 底板填 clip 抗锯齿缝；已检查边界无白边',
@@ -606,6 +621,11 @@ def main():
             except ValueError:
                 continue
             repo_links[lp.stem] = str(tgt)
+    for old in TRACE.glob('*.png'):
+        old.unlink()
+    def trace_stem(n):
+        tgt = repo_links.get(n, '')
+        return pathlib.Path(tgt).stem if tgt else n
     bases = render_bases(real_names)
     rows = []
     legend_f = font(18, 500)
@@ -625,7 +645,7 @@ def main():
                 '近似依据': '—', '定尺参数_art_px': '—', '近似锚点_画布px': '—',
                 '质心_art_px': '—', '突出部/裁切': '—', '贴边部件': '—',
                 '其他定位/定尺覆盖': f'别名 → {info.get("target", "")}', '状态': '别名（同目标图标）',
-                '定尺图': f'traces/{info.get("target", "").replace(".svg", ".png")}',
+                '定尺图': f'traces/{trace_stem(name)}.png',
                 '备注': '符号链接别名，不单独绘制近似图',
             })
             continue
@@ -730,7 +750,7 @@ def main():
                 if name in MANUAL_CIRCLES:
                     special = special if special != '—' else '主形外接圆（人工指定）'
                 if name in CIRCLE_IMPLEMENTED:
-                    status = '已实现（主形外接圆）'
+                    status = '已实现（核心正圆 + 底条贴边）' if name == 'com.baidu.NetDisk' else '已实现（主形外接圆）'
                 else:
                     diff = (2 * rr / max(bw, bh) - 1.0) * 100.0
                     if abs(diff) <= 0.5:
@@ -771,6 +791,8 @@ def main():
                     basis = '矩形 bbox（仅两个开关，去原底座）'
                 elif name == 'waydroid':
                     basis = '正圆近似（原版 512 排除顶部两根天线）'
+                elif name in APPROVED_BBOX:
+                    basis = '矩形 bbox（用户 m02920 通过：保持当前实现，不再改 MEC）'
                 else:
                     basis = '矩形 bbox（主轮廓有≥2条水平/垂直直边或明显长宽比）'
                 draw_geom = ('rect', map_box(bbox))
@@ -790,9 +812,13 @@ def main():
                     status = '已实现（矩形定尺）'
                 elif name == 'motrix':
                     status = '已实现（核心矩形定尺 + 紫色 squircle 重绘）'
+                elif name in APPROVED_BBOX:
+                    status = '已定稿（当前 bbox 定尺）'
                 else:
                     status = '已符合（当前 bbox 定尺）'
                 note = f'当前 bbox {bw}×{bh}；目标矩形 bbox {bbox[2]-bbox[0]:g}×{bbox[3]-bbox[1]:g}'
+                if name in APPROVED_BBOX:
+                    note += '；用户 m02920 确认通过，保持当前 bbox 定尺'
                 if name == 'org.gnome.Software':
                     draw_geom = ('rect_visual', (map_box(bbox), map_pt(*VISUAL_CENTER[name])))
             elif shape == '梯形':
@@ -882,7 +908,7 @@ def main():
             for i, line in enumerate(wrap_text(d, f'处理记录: {process_text}', pf, RENDER - 28)):
                 d.text((14, y + i * 19), line, fill=(60, 60, 60), font=pf)
 
-        out_png = TRACE / f'{name}.png'
+        out_png = TRACE / f'{trace_stem(name)}.png'
         canvas_full.save(out_png, optimize=True)
 
         rows.append({
@@ -905,7 +931,7 @@ def main():
             '贴边部件': hug,
             '其他定位/定尺覆盖': special,
             '状态': status,
-            '定尺图': f'traces/{name}.png',
+            '定尺图': f'traces/{trace_stem(name)}.png',
             '备注': note,
         })
 

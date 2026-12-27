@@ -30,7 +30,7 @@ to the sibling `../Bezeline-work` and can be overridden with `BEZELINE_WORK`.
 | `贴边部件` | Parts intentionally flush with the container edge and excluded from sizing/centroid |
 | `其他定位/定尺覆盖` | Special per-icon overrides (SAFE, bbox, visual centre, shape, background, etc.) |
 | `状态` | Current implementation/verification state |
-| `定尺图` | Matching annotated trace image (`traces/<id>.png`) |
+| `定尺图` | Matching annotated trace image (`traces/<source-stem>.png`, same base name as the SVG in `src/apps/`) |
 | `备注` | Extra concise notes for that icon |
 
 Blank `是否交换图案与背景颜色`, `图案修改/局部使用` and `图案处理记录` mean
@@ -39,19 +39,19 @@ no extraction step. The safe-area column is always filled.
 
 ## Trace images
 
-Each `traces/<id>.png` is 768 × 1028: the upper 768 × 768 shows the built
-icon at 4× canvas scale with annotations; the footer records the key
-processing fields.
+Each `traces/<source-stem>.png` is 768 × 1028, named after the real SVG in
+`src/apps/` (same stem): the upper 768 × 768 shows the built icon at 4×
+canvas scale with annotations; the footer records the key processing fields.
 
 - red rectangle = rectangle/bbox approximation;
 - blue circle + centre cross = minimum enclosing circle (MEC);
 - purple outline = trapezoid approximation (GIMP);
 - magenta crosshair = alpha-weighted centroid (override);
 - green crosshair = `VISUAL_CENTER` anchor;
-- dashed grey rectangle = whole-image TILE (approved/background-adapted or
-  pending redraw).
-- The trace may annotate the main shape while the current build still uses a
-  pending approximation; `状态` says whether it is implemented.
+- dashed grey rectangle = whole-image TILE (approved and background-adapted).
+- `状态` records whether the approximation is implemented. The 16 candidates
+  reviewed on 2026-12-27 were approved as-is and are marked
+  `已定稿（当前 bbox 定尺）`; there are no pending approximation choices.
 
 ## Current statistics (2026-12-27)
 
@@ -59,15 +59,16 @@ processing fields.
 contains 9 additional Clash-family aliases that share `clash.svg`; those
 are not separate rows because they reuse the same source.
 
-- Approximate shapes: 正圆 36, 矩形 36, 梯形 1, `—` 12
-  (7 approved TILE + 1 pending TILE + 3 centroid + 1 alias).
-- Methods: 近似形状 73, 整图入容器（已批准·背景适配）7,
-  整图入容器（不可分类）1, 质心定尺 3, 别名 1.
-- TILE: 7 approved with dedicated background processing
-  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components); 1 pending
-  redraw (Baidu Netdisk).
-- Temporarily whole-logo (next pass): GNOME Calendar, Characters, Contacts,
-  Nautilus, SimpleScan, font-viewer, gthumb and LibreOffice Writer.
+- Approximate shapes: 正圆 21, 矩形 52, 梯形 1, `—` 11
+  (7 approved TILE + 3 centroid + 1 alias).
+- Methods: 近似形状 74, 整图入容器（已批准·背景适配）7,
+  质心定尺 3, 别名 1.
+- TILE: all 7 approved with dedicated background processing
+  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components).
+- Baidu Netdisk is a logo: cloud core MEC-sized, detached bottom bar
+  edge-hugging at the container bottom (same scale and relative layout).
+- Final whole-logo rectangular approximations: GNOME Calendar, Characters,
+  Contacts, Nautilus, SimpleScan, font-viewer, gthumb and LibreOffice Writer.
 - Colour-swap flags: Bilibili, Clash Verge, WeChat, Tencent Meeting, Xmind,
   Steam.
 - Current `梯形`: GIMP.
@@ -75,11 +76,13 @@ are not separate rows because they reuse the same source.
 ## Updating records
 
 After changing an icon, its background, safe area or sizing: rebuild,
-install, regenerate the processing table and traces with
+install with `./install.sh`, regenerate the processing table and traces with
 `tools/generate_maintenance.py`, and check that `processing.csv` and `traces/`
-agree. Run all commands from the repository root:
+agree (trace names follow the source SVG stems). Run all commands from the
+repository root:
 
 ```sh
 python3 tools/generate_maintenance.py
 python3 tools/make_preview.py
+./install.sh
 ```
