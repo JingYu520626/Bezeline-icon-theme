@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Bezeline
+Comment=Bezeline icon theme — unified Dux squircle container with original application artwork
+Inherits=Adwaita,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=192
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

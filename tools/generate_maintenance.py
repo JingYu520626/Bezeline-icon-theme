@@ -1,0 +1,933 @@
+#!/usr/bin/env python3
+"""Generate Bezeline icon maintenance CSV + trace images.
+
+Run with the workspace scientific venv:
+    ~/.local/share/phd-venv/bin/python generate_maintenance.py
+
+Outputs:
+    Bezeline-icon-theme/processing/processing.csv
+    Bezeline-icon-theme/processing/traces/<icon>.png
+
+The trace images are rendered from the currently built SVG, then annotated with:
+  * red rectangle = rectangle / bbox approximation
+  * blue circle = minimum enclosing circle (MEC) approximation
+  * purple outline = trapezoid approximation (none currently)
+  * magenta crosshair = alpha-weighted centroid (overrides shape rule)
+  * green crosshair = visual-centre anchor (org.gnome.Software)
+  * dashed grey rectangle = TILE / unclassifiable whole-icon-in-container (redraw needed)
+"""
+import os
+import base64
+import csv
+import io
+import json
+import math
+import pathlib
+import random
+import re
+import subprocess
+import sys
+from types import SimpleNamespace
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO.parent / 'Bezeline-work'))
+OUT = REPO / 'processing'
+TRACE = OUT / 'traces'
+TRACE.mkdir(parents=True, exist_ok=True)
+META = json.loads((ROOT / 'build_meta.json').read_text())
+
+CANVAS = 192.0
+RENDER = 768  # 4x canvas
+SCALE_PX = RENDER / CANVAS
+FOOTER_H = 260
+FONT_PATH = '/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc'
+
+# --- keep in sync with build_theme.py ---
+CENTROID_CENTER = {'com.mattjakeman.ExtensionManager', 'com.github.marktext.marktext', 'deepseek-harness'}
+VISUAL_CENTER = {'org.gnome.Software': (256.47112979545923, 275.0)}
+SAFE_FIT = {'org.gnome.Software'}
+SAFE = 126.0
+SAFE_OVERRIDE = {
+    'bilibili': 132.0,
+    'com.github.marktext.marktext': 114.0,
+    'SPlayer-Next': 120.0,
+    'steam': 126.0,
+    'io.github.koimsurai.Arke': 120.0,
+    'org.gnome.Logs': 120.0,
+    'org.gnome.tweaks': 114.0,
+    'org.gnome.TextEditor': 120.0,
+    'waydroid': 120.0,
+    'motrix': 104.0,
+}
+
+# --- maintenance shape decisions (2026-12-27 initial pass) ---
+# One of the user's approximation families: 正圆 / 矩形 / 梯形.
+SHAPES = {
+    'SPlayer-Next': '正圆',
+    'animeko': '正圆',
+    'bilibili': '矩形',
+    'clash-verge': '正圆',
+    'co.hyprlab.Hylki': '矩形',
+    'com.obsproject.Studio': '正圆',
+    'com.ovital.map': '正圆',
+    'com.qq.QQ': '矩形',
+    'com.tencent.WeChat': '正圆',
+    'com.tencent.wemeet': '矩形',
+    'com.usebottles.bottles': '矩形',
+    'deepseek-harness': '正圆',
+    'firefox': '正圆',
+    'kelivo': '正圆',
+    'libreoffice-writer': '矩形',
+    'quark-drive-lite-tauri': '矩形',
+    'rustdesk': '正圆',
+    'todesk': '正圆',
+    'waydroid': '正圆',
+    'org.gnome.Calendar': '矩形',
+    'org.gnome.Characters': '矩形',
+    'org.gnome.Contacts': '矩形',
+    'org.gnome.Nautilus': '矩形',
+    'org.gnome.SimpleScan': '矩形',
+    'org.gnome.font-viewer': '矩形',
+    'org.gnome.gthumb': '矩形',
+    'org.gnome.tweaks': '矩形',
+    'gimp': '梯形',
+    'io.github.celluloid_player.Celluloid': '矩形',
+    'io.github.flattool.Warehouse': '矩形',
+    'io.github.koimsurai.Arke': '矩形',
+    'io.github.kolunmi.Bazaar': '矩形',
+    'it.mijorus.gearlever': '正圆',
+    'krita': '正圆',
+    'linglong-store': '矩形',
+    'lutris_ubisoft-connect': '正圆',
+    'mpv': '正圆',
+    'net.davidotek.pupgui2': '正圆',
+    'net.lutris.Lutris': '正圆',
+    'net.xmind.XMind': '正圆',
+    'no.mifi.losslesscut': '矩形',
+    'noctalia': '正圆',
+    'org.aegisub.Aegisub': '正圆',
+    'org.audacityteam.Audacity': '正圆',
+    'org.fedoraproject.MediaWriter': '矩形',
+    'org.freedesktop.MalcontentControl': '正圆',
+    'org.gnome.Boxes': '矩形',
+    'org.gnome.Calculator': '矩形',
+    'org.gnome.Connections': '矩形',
+    'org.gnome.Decibels': '正圆',
+    'org.gnome.DiskUtility': '矩形',
+    'org.gnome.Extensions': '正圆',
+    'org.gnome.Logs': '矩形',
+    'org.gnome.Loupe': '矩形',
+    'org.gnome.Maps': '矩形',
+    'org.gnome.Papers': '正圆',
+    'org.gnome.Ptyxis': '矩形',
+    'org.gnome.Settings': '正圆',
+    'org.gnome.Showtime': '正圆',
+    'org.gnome.Snapshot': '正圆',
+    'org.gnome.Software': '矩形',
+    'org.gnome.SystemMonitor': '矩形',
+    'org.gnome.TextEditor': '矩形',
+    'org.gnome.Tour': '正圆',
+    'org.gnome.Weather': '正圆',
+    'org.gnome.Yelp': '正圆',
+    'org.gnome.baobab': '正圆',
+    'org.gnome.clocks': '正圆',
+    'org.onlyoffice.desktopeditors': '正圆',
+    'org.ppsspp.PPSSPP': '正圆',
+    'rime-desktop': '矩形',
+    'steam': '正圆',
+    'wps-office2023-kprometheus': '矩形',
+    'motrix': '矩形',
+}
+
+# Manually known main-shape approximations (art px)
+MANUAL_CIRCLES = {
+    # Krita: main circle, brush excluded; circle bbox from BBOX_OVERRIDE (56,56,456,456)
+    'krita': (256.0, 256.0, 200.0, '主圆（人工定，画笔不参与）'),
+    # SPlayer-Next: main circle, notes excluded; circle bbox (16,33,239,256)
+    'SPlayer-Next': (127.5, 144.5, 111.5, '主圆（人工定，右上音符不参与）'),
+    # Steam: main shape = two circles + diagonal rod (left rod excluded), MEC
+    'steam': (534.0, 527.5, 392.9926844102826, '最小外接圆 MEC（主形两圆+斜连杆，排除左杆）'),
+    # 2026-12-27 用户点名改用 MEC 的图标（圆 bbox 已写入 build_theme.py）
+    'com.ovital.map': (127.7255, 129.4145, 113.6515, '外接圆 MEC（主轮廓，排除右上角小点/尖角）'),
+    'firefox': (127.61, 129.58, 111.71, '外接圆 MEC（贴下方完整圆弧，排除狐狸尾/顶部火焰）'),
+    'kelivo': (128.969, 128.792, 79.552, '核心环形 MEC（去白色圆角 tile）'),
+    'net.davidotek.pupgui2': (127.5, 127.5, 82.623, '核心图案 MEC（去白色圆形底）'),
+    'net.lutris.Lutris': (127.57, 127.16, 123.2, '外接圆 MEC（排除右上突出头部）'),
+    'rustdesk': (127.5, 127.5, 104.53, '核心环形 MEC（去白色圆角 tile）'),
+    'todesk': (135.381, 110.092, 105.422, '核心叠方 MEC（去白色圆角 tile）'),
+    'waydroid': (255.51, 276.76, 235.23, '原版图标外接圆 MEC（排除顶部两根天线）'),
+    'com.obsproject.Studio': (128.0, 128.0, 104.0, '圆形主轮廓 MEC（去掉自带白环与阴影）'),
+}
+CIRCLE_IMPLEMENTED = {
+    'krita', 'SPlayer-Next', 'steam',
+    'com.ovital.map', 'firefox', 'kelivo', 'net.davidotek.pupgui2',
+    'net.lutris.Lutris', 'rustdesk',
+    'todesk', 'waydroid', 'com.obsproject.Studio',
+}
+
+# 梯形近似参数：x_left, y_left_top, y_left_bottom, x_right, y_right_top, y_right_bottom（art px）
+TRAPEZOIDS = {
+    'gimp': (0.0, 65.0, 200.0, 256.0, 8.0, 240.0),
+}
+
+# 2026-12-27 第三批：整图入容器已批准（需专门背景适配）与搁置
+TILE_APPROVED = {
+    'io.github.jingyu520626.HustNetworkAuth',
+    'BakaXL',
+    'io.github.troyeguo.koodo-reader',
+    'wps-office2023-etmain', 'wps-office2023-pdfmain',
+    'wps-office2023-wppmain', 'wps-office2023-wpsmain',
+}
+SHELVED = set()
+
+PROTRUSION = {
+    'krita': '有：右下画笔（不参与正圆近似；完整保留，不裁切）',
+    'SPlayer-Next': '有：右上音符（不参与正圆近似；完整保留，不裁切）',
+    'steam': '有：左侧斜连杆（不参与正圆近似；沿两直边延至容器左边框并被容器裁切）',
+    'io.github.koimsurai.Arke': '有：右上翅膀（不参与矩形近似；右缘按文件夹 x=221，完整保留不裁切）',
+    'com.baidu.NetDisk': '—（整图入容器，待重画；底条见贴边部件）',
+    'bilibili': '有：白色小电视轮廓（不参与矩形近似；仅用粉色字样定尺，小电视完整保留不裁切）',
+    'com.ovital.map': '有：右上角小圆点/尖角（不参与正圆近似；保留，可越出安全区）',
+    'firefox': '有：顶部狐狸尾/火焰（不参与正圆近似；可越出安全区，不裁切）',
+    'net.lutris.Lutris': '有：右上突出头部（不参与正圆近似；完整保留，不裁切）',
+    'waydroid': '有：顶部两根天线（不参与正圆近似；可越出安全区，不裁切）',
+    'org.gnome.Logs': '有：左侧放大镜柄（不参与矩形近似；完整保留，不裁切）',
+    'org.gnome.TextEditor': '有：右侧铅笔尾部/笔帽（不参与矩形近似；完整保留，不裁切）',
+}
+EDGE_HUG = {
+    'com.baidu.NetDisk': '有：底部红蓝条（应固定贴容器底边；不参与云朵近似/质心）',
+    'steam': '有：左侧斜连杆（贴容器左边框；不参与主形外接圆）',
+    'io.github.jingyu520626.HustNetworkAuth': '有：底部白色波纹（贴容器底边；不参与近似/质心）',
+}
+
+SPECIAL_NOTE = {
+    'com.github.marktext.marktext': '质心定尺（覆盖近似形状）；SAFE_OVERRIDE=114',
+    'com.mattjakeman.ExtensionManager': '质心定尺（覆盖近似形状）；SAFE=126',
+    'org.gnome.Software': 'VISUAL_CENTER=(256.47112979545923,275.0)（水平 λ=0.5）；SAFE_FIT',
+    'bilibili': 'SAFE_OVERRIDE=132',
+    'SPlayer-Next': 'SAFE_OVERRIDE=120；主圆定尺，忽略右上音符',
+    'steam': 'SAFE_OVERRIDE=126；MEC 定尺，忽略左杆；左杆延至容器左边框',
+    'io.github.koimsurai.Arke': '主形 bbox 定尺（忽略右上翅膀）',
+    'no.mifi.losslesscut': 'BBOX 已排除右下阴影',
+    'org.gnome.Ptyxis': 'BBOX=(0,0,512,512)，整画布构图保留左下 >_',
+    'clash-verge': 'BBOX_OVERRIDE=(232,240,792,784)；当前仍按 bbox 中心定尺',
+    'krita': 'BBOX_OVERRIDE=(56,56,456,456)；主圆定尺，忽略画笔',
+    'animeko': 'BBOX_OVERRIDE=(45,45,211,211)',
+    'bilibili': 'BBOX_OVERRIDE=(0,210,853,590)（仅粉色字样）；SAFE_OVERRIDE=132',
+    'com.ovital.map': 'BBOX_OVERRIDE=(14.074,15.763,241.377,243.066)（外接圆框）',
+    'com.qq.QQ': 'BBOX_OVERRIDE=(54,41,201,216)（企鹅 bbox）；去白色圆角 tile',
+    'io.github.koimsurai.Arke': 'BBOX_OVERRIDE=(8,52,221,239)（贴文件夹右缘，忽略翅膀）；SAFE_OVERRIDE=120',
+    'firefox': 'BBOX_OVERRIDE=(15.9,17.87,239.32,241.29)（外接圆，排除狐狸尾）',
+    'kelivo': 'BBOX_OVERRIDE=(49.417,49.240,208.521,208.344)（MEC 框）',
+    'net.davidotek.pupgui2': 'BBOX_OVERRIDE=(44.877,44.877,210.123,210.123)（MEC 框）；去白色圆底',
+    'net.lutris.Lutris': 'BBOX_OVERRIDE=(4.37,3.96,250.77,250.36)（MEC 框，排除头部）',
+    'quark-drive-lite-tauri': 'BBOX_OVERRIDE=(41.070,57.999,213.788,230.718)（MEC 框）',
+    'rustdesk': 'BBOX_OVERRIDE=(22.970,22.970,232.030,232.030)（MEC 框）',
+    'todesk': 'BBOX_OVERRIDE=(29.959,4.670,240.803,215.514)（MEC 框）',
+    'waydroid': 'BBOX_OVERRIDE=(20.28,41.54,490.73,511.99)（原版 512 art，MEC 框，排除天线）',
+    'gimp': 'BBOX_OVERRIDE=(0,8,256,240)（梯形 bbox 256×232）；SAFE=126；s=126/256',
+    'com.obsproject.Studio': 'BBOX_OVERRIDE=(24,24,232,232)（圆 MEC）；去掉自带白环与阴影',
+    'org.gnome.Logs': 'BBOX_OVERRIDE=(24,16,232,232)（排除左侧放大镜柄）；SAFE_OVERRIDE=120',
+    'org.gnome.TextEditor': 'BBOX_OVERRIDE=(40,15,216,240)（排除右侧笔尾/笔帽）；SAFE_OVERRIDE=120',
+    'org.gnome.tweaks': 'BBOX_OVERRIDE=(136,96,376,384)（仅两开关；去原底座）；SAFE_OVERRIDE=114',
+    'waydroid': 'BBOX_OVERRIDE=(20.28,41.54,490.73,511.99)（原版 512 art，MEC 框，排除天线）；SAFE_OVERRIDE=120',
+    'io.github.jingyu520626.HustNetworkAuth': 'BBOX_OVERRIDE=(16,16,496,496)；整图入容器已批准；蓝底板 #1E4DB5 + 渐变；底部白波纹贴底边',
+    'BakaXL': 'BBOX_OVERRIDE=(13,13,243,243)；背景铺满方形重绘为三蓝渐变；9 原位置不变',
+    'io.github.troyeguo.koodo-reader': 'BBOX_OVERRIDE=(13,13,243,243)；背景铺满方形重绘为深灰渐变；原布局不变',
+    'wps-office2023-etmain': '整图入容器已批准；底板主色 #069E61（top_grad=0）填缝',
+    'wps-office2023-pdfmain': '整图入容器已批准；底板主色 #EB2F3B（top_grad=0）填缝',
+    'wps-office2023-wppmain': '整图入容器已批准；底板主色 #F5670F（top_grad=0）填缝',
+    'wps-office2023-wpsmain': '整图入容器已批准；底板主色 #1D70F5（top_grad=0）填缝',
+    'quark-drive-lite-tauri': '用户 m01789 指定矩形定尺（默认 bbox）；不再按圆',
+    'deepseek-harness': '质心定尺=alpha 加权质心 (126.9843,129.6305)@256；覆盖近似形状；bbox=(52,74,213,193)',
+    'motrix': '核心白色驱动器矩形定尺 SAFE=104；外圈紫色按 squircle 重绘（scale 0.921875，白色窄边约6.56px）；保留原版边框交界纹理（外缘浅紫带 + 内侧深紫嵌线 scale 0.8672）与核心投影；原图核心/紫色比例不变',
+}
+NOTE_EXTRA = {
+    'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
+    'com.qq.QQ': '去白色圆角 tile；仅企鹅矩形定尺',
+    'io.github.koimsurai.Arke': '矩形贴文件夹右缘 x=221；右上翅膀不参与近似；SAFE_OVERRIDE=120（-6）',
+    'com.ovital.map': '外接圆排除右上小点/尖角',
+    'firefox': '外接圆贴下方完整圆弧；狐狸尾/火焰不参与',
+    'net.lutris.Lutris': '外接圆排除右上突出头部',
+    'net.davidotek.pupgui2': '去掉白色圆盘底；仅核心 logo 定尺',
+    'waydroid': '使用原版 512px 图标；外接圆排除顶部两根天线',
+    'gimp': '梯形定尺已采用（含鼻子；左竖 x=0 y=65..200、右竖 x=256 y=8..240，bbox 256×232，s=126/256）',
+    'org.gnome.Calendar': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.Characters': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.Contacts': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.Nautilus': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.SimpleScan': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.font-viewer': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.gthumb': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'org.gnome.tweaks': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'libreoffice-writer': 'TILE→LOGO 临时完整纳入近似（下一轮再专门处理）',
+    'com.obsproject.Studio': '去掉自带白边/阴影环；圆 d=208 art px',
+    'org.gnome.Logs': '排除左侧放大镜柄；SAFE_OVERRIDE=120（-6）',
+    'org.gnome.TextEditor': '排除右侧铅笔尾部；SAFE_OVERRIDE=120（-6）',
+    'org.gnome.tweaks': '去掉原图底座，仅两个开关；SAFE_OVERRIDE=114（-12）',
+    'quark-drive-lite-tauri': '用户改按矩形定尺（默认 bbox）；不再按圆',
+    'waydroid': '使用原版 512px 图标；外接圆排除顶部两根天线；SAFE_OVERRIDE=120（-6）',
+    'io.github.jingyu520626.HustNetworkAuth': '整图入容器已批准；背景适配（蓝色底板 #1E4DB5 + 渐变；底部白波纹贴底边）',
+    'BakaXL': '整图入容器已批准；背景三蓝按原图重绘并铺满方形；9 图案未改',
+    'io.github.troyeguo.koodo-reader': '整图入容器已批准；背景深灰渐变按原图重绘并铺满方形；原布局不变',
+    'wps-office2023-etmain': '整图入容器已批准；背景主色补缝，已检查无白边',
+    'wps-office2023-pdfmain': '整图入容器已批准；背景主色补缝，已检查无白边',
+    'wps-office2023-wppmain': '整图入容器已批准；背景主色补缝，已检查无白边',
+    'wps-office2023-wpsmain': '整图入容器已批准；背景主色补缝，已检查无白边',
+    'deepseek-harness': '已采用质心定尺（用户 m01923）；原 bbox 版本已不再随库保存',
+    'motrix': '核心白盘为图案（矩形定尺，安全区 104）；紫色套环随容器 squircle 重绘并保留窄白边；原版内嵌深紫线/外缘浅紫带纹理与核心投影已保留；紫色宽度比 236/256',
+}
+
+
+# --- reproducibility / special-processing records (2026-12-27 user request) ---
+# Blank in CSV = default: source_png direct use, default #F6F6F3 plate + full-container
+# gradient, no swap, no modification, safe zone 126. Only special cases are annotated
+# so the table can be scanned quickly; details are in these notes.
+SOURCE_OVERRIDE = {
+    'lutris_ubisoft-connect':
+        'Lutris 自带 Ubisoft Connect 图标（source_png/lutris_ubisoft-connect.png；sources.json 的 src=image-missing 已失效）',
+    'waydroid':
+        '原版 512px 图标：/usr/share/icons/hicolor/512x512/apps/waydroid.png（复制为 raw_inputs/waydroid_original.png）',
+}
+PLATE_INFO = {
+    'org.gnome.Boxes': '#5E81AC 品牌蓝底板（top_grad=0.18）',
+    'com.github.marktext.marktext': '#1A1A1A 底板（top_grad=0.0）',
+    'bilibili': '#FFFFFF 纯白底板（top_grad=1.0）；电视内部按白底压平',
+    'co.hyprlab.Hylki': '#005BFF 品牌蓝底板（top_grad=0.18）',
+    'linglong-store': '蓝色对角渐变底板 #0B6BFF→#025BFF→#0044E0',
+    'org.gnome.Ptyxis': '深色纵向渐变底板 #3d3846→#241f31（原屏幕取色）',
+    'io.github.jingyu520626.HustNetworkAuth': '蓝色底板 #1E4DB5（top_grad=0.18）+ 整容器渐变',
+    'BakaXL': '蓝色对角渐变底板 #2BB3EB→#0E67AB',
+    'io.github.troyeguo.koodo-reader': '深灰对角渐变底板 #4B4B4B→#242424',
+    'wps-office2023-etmain': '主色底板 #069E61（top_grad=0）',
+    'wps-office2023-pdfmain': '主色底板 #EB2F3B（top_grad=0）',
+    'wps-office2023-wppmain': '主色底板 #F5670F（top_grad=0）',
+    'wps-office2023-wpsmain': '主色底板 #1D70F5（top_grad=0）',
+    'motrix': '白色容器底 + 紫色 squircle 层（#CD9FDE→#BB93DC→#7666CA→#5459C2 对角渐变，缩放 0.921875，窄白边）',
+}
+SWAP = {'bilibili', 'clash-verge', 'com.tencent.WeChat', 'com.tencent.wemeet', 'net.xmind.XMind', 'steam'}
+MODIFIED = {
+    # 只统计“改图案”或“只用图案的一部分”；仅去自带背景/原 tile 再以核心图案定尺不算（用户 m00933）
+    'com.tencent.WeChat': '修改',
+    'com.tencent.wemeet': '修改',
+    'io.github.flattool.Warehouse': '局部',
+    'krita': '修改',
+    'net.xmind.XMind': '修改',
+    'no.mifi.losslesscut': '修改',
+    'org.gnome.Ptyxis': '局部+修改',
+    'org.gnome.Settings': '修改',
+    'org.gnome.Software': '局部',
+    'rime-desktop': '局部',
+    'steam': '修改',
+    'bilibili': '修改',
+    'clash-verge': '修改',
+}
+PROCESS = {
+    'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
+    'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明',
+    'bilibili': 'extract_review_arts.py：raw_inputs/bili_img2.png；TV 轮廓内（距外缘>3px）按白底压平不透明；反向垂直渐变补偿 bili_f=1.0+0.03*(0.5-t)；白底板 SAFE=132；定尺 bbox 仅取粉色字样',
+    'com.github.marktext.marktext': 'extract_review_arts.py：按 alpha=(maxc-30)/90 提取蓝 M；黑底由 PLATE_OVERRIDE #1A1A1A 重建；质心定尺 SAFE=114',
+    'net.xmind.XMind': 'extract_review_arts.py：raw_inputs/xmind-swap-colloid-draft.svg 取 ribbon layer（预烘焙阴影），清 alpha<40 残影，渲染 512；白底橙丝带',
+    'org.audacityteam.Audacity': 'extract_review_arts.py：源图按 R 通道取粉色 #FF3254 logo，透明底；容器默认白底',
+    'krita': 'extract_review_arts.py：渲染 raw_inputs/krita_nobeta.svg（去 β 版）到 512',
+    'com.tencent.wemeet': 'extract_review_arts.py：按 R 通道取 M alpha（裁剪 55..210,25..230 去 tile 残边），蓝渐变 #0163FE→#059CFF 对角重绘',
+    'clash-verge': 'extract_review_arts.py：raw_inputs/clash_cat.svg 渲染 1024（形状取自 Colloid src/apps/scalable/clash.svg 的 #333 坐姿猫 path，替换官方 Clash Verge 猫头）；蓝纵向渐变 #225088→#1f487d→#1a3b68→#173354→#122544；等比居中',
+    'net.davidotek.pupgui2': 'extract_review_arts.py：按白底亮度阈值 den=55 去白，并按半径 <=101 去掉白色圆盘及其阴影环；仅保留绿箭头/黑字/橙火花核心 logo',
+    'com.ovital.map': 'extract_review_arts.py：按白底亮度阈值 den=45 去白；保留原蓝色图案；外接圆排除右上小点/尖角',
+    'io.github.flattool.Warehouse': 'extract_review_arts.py：源 SVG 删除底部立体底座 path；保留蓝框与盒子',
+    'linglong-store': 'extract_review_arts.py：按蓝色底颜色距离提取 cube 图案；底板蓝色对角渐变由 build_theme.py 重建',
+    'deepseek-harness': 'extract_review_arts.py：按暗度提取鲸鱼 alpha，裁 tile 残边；默认白容器',
+    'rime-desktop': 'extract_review_arts.py：raw_inputs/rime_glyph.png（玄宗体草书字形），透明底，黑字形；仅保留字形，弃原白色圆角 tile',
+    'com.tencent.WeChat': 'extract_review_arts.py：min(RGB) 提取白气泡 alpha，重绘绿纵向渐变 #02E26F→#05CE66；眼睛镂空',
+    'org.gnome.Settings': 'extract_review_arts.py：源 SVG 渲染 512；亮度线性映射（246→178、153→108.6）灰度化；保留高光/内阴影/投影',
+    'org.gnome.Software': 'extract_review_arts.py：源 SVG 只取三条渐变形状 path（去购物袋），渲染 512；VISUAL_CENTER λ=0.5 + SAFE_FIT',
+    'org.gnome.Ptyxis': 'extract_review_arts.py：只取源 SVG 的 >_ 两个 path，手调 transform 置于左下；填 GNOME 绿 #3a944a；深色渐变底板 #3d3846→#241f31',
+    'steam': 'extract_review_arts.py：raw_inputs/steam_logo.svg 第 2 条活塞 path；按原蓝圆底七段纵向渐变 #111d2e→#051839→#0a1b48→#132e62→#144b7e→#136497→#1387b8 填充；去蓝圆底；左杆两端盖删除、两平行边延长至 xL=-0.3，容器左边框裁切；主形 MEC',
+    'co.hyprlab.Hylki': 'extract_review_arts.py：raw_inputs/hylki_logo.svg（官方 2.2.0 矢量）渲染 1024 透明底；蓝底板由 build_theme.py 重建',
+    'com.qq.QQ': 'extract_review_arts.py：从圆角白底按亮度/色度 flood-fill 去掉外部背景与阴影（保留被黑轮廓包围的白肚/眼睛）；边缘环按 255-min 得柔边 alpha；result bbox=(54,41,201,216)',
+    'kelivo': 'extract_review_arts.py：按 chroma=(max-min) 阈值 alpha=clip((chroma-6)/20,0,1) 提取彩色环，去白色圆角 tile；原色保留',
+    'quark-drive-lite-tauri': 'extract_review_arts.py：按 chroma=(max-min) 阈值 alpha=clip((chroma-6)/20,0,1) 提取彩色云，去浅色圆角 tile；原色保留',
+    'rustdesk': 'extract_review_arts.py：按 chroma=(max-min) 阈值 alpha=clip((chroma-6)/20,0,1) 提取蓝色环，去白/浅色底；原色保留',
+    'todesk': 'extract_review_arts.py：按 chroma=(max-min) 阈值 alpha=clip((chroma-6)/20,0,1) 提取蓝/青叠方，去白色底；原色保留',
+    'waydroid': 'extract_review_arts.py：复制 /usr/share/icons/hicolor/512x512/apps/waydroid.png 到 raw_inputs/waydroid_original.png 并直接作为 art（512px，原版）；外接圆排除顶部两根天线',
+    'com.obsproject.Studio': 'extract_review_arts.py：按圆形 mask r=104.5 去自带白环、外阴影；保留黑圆与内部白图案；BBOX=(24,24,232,232)',
+    'BakaXL': 'extract_review_arts.py：以 Colloid bggrad #2BB3EB→#0E67AB 生成全幅对角渐变，再将源图 alpha>60 的原始三蓝+9 图案原位置合上；裁切由容器完成（TILE）；build_theme 底板同渐变',
+    'io.github.troyeguo.koodo-reader': 'extract_review_arts.py：以 Colloid bggrad #4B4B4B→#242424 生成全幅对角渐变，再合上原图 alpha>60 的 K/书签/虚线图案；原位置不变；build_theme 底板同渐变',
+    'io.github.jingyu520626.HustNetworkAuth': 'extract_review_arts.py：手改 raw_inputs/io.github.jingyu520626.HustNetworkAuth_art.svg（去圆角剪裁/蓝底；屏幕内部与头像蓝形改透明，保留下方白波纹、蓝字与白色图标）；render 512；蓝底板 #1E4DB5（top_grad 0.18）由 build_theme.py 重建',
+    'org.gnome.tweaks': 'extract_review_arts.py：从 raw_inputs/org.gnome.tweaks_switches.svg 去掉底座 rect（原 g1769），保留两枚开关（蓝/灰）渲染 512x512；透明底',
+    'wps-office2023-etmain': '无提取；原图整图保留；build_theme.py 用主色 #069E61 底板填 clip 抗锯齿缝；已检查边界无白边',
+    'wps-office2023-pdfmain': '无提取；原图整图保留；build_theme.py 用主色 #EB2F3B 底板填 clip 抗锯齿缝；已检查边界无白边',
+    'wps-office2023-wppmain': '无提取；原图整图保留；build_theme.py 用主色 #F5670F 底板填 clip 抗锯齿缝；已检查边界无白边',
+    'wps-office2023-wpsmain': '无提取；原图整图保留；build_theme.py 用主色 #1D70F5 底板填 clip 抗锯齿缝；已检查边界无白边',
+    'motrix': 'extract_review_arts.py：源图 256 按圆角矩形 (50..206,r=19) 切出中央白色核心，去紫色边缘像素，art bbox (49,49,207,207)；build_theme.py 用 Dux squircle 缩放 0.921875 生成紫色底板层+窄白边，叠加原版边框纹理（外缘浅紫带 stroke-opacity 0.06 宽9.2、内嵌深紫线 #9C74C6 0.72 宽0.7 at scale 0.8672）与核心 feGaussianBlur/feOffset 投影；核心按 SAFE=104 居中，模式 LOGO',
+}
+
+
+def font(size=18, weight=500):
+    f = ImageFont.truetype(FONT_PATH, size, index=2)
+    try:
+        f.set_variation_by_axes([weight])
+    except Exception:
+        pass
+    return f
+
+
+def load_config() -> None:
+    pass
+
+
+def art_of(name, info):
+    if info.get('art'):
+        return pathlib.Path(info['art'])
+    return ROOT / 'source_png' / f'{name}.png'
+
+
+def svg_image_geometry(svg_path):
+    """Return (ix, iy, iw, ih, art_image_rgba) for the first embedded base64 PNG."""
+    s = svg_path.read_text()
+    tag = re.search(r'<image\b[^>]*>', s)
+    if not tag or 'base64,' not in tag.group(0):
+        raise RuntimeError('no embedded image in ' + str(svg_path))
+    attrs = tag.group(0)
+    def av(k):
+        m = re.search(k + r'="([\-0-9.]+)"', attrs)
+        if not m: raise RuntimeError(f'no {k} in image tag of {svg_path}')
+        return float(m.group(1))
+    ix, iy, iw, ih = av('x'), av('y'), av('width'), av('height')
+    raw = base64.b64decode(re.search(r'base64,([^"]+)', attrs).group(1))
+    im = Image.open(io.BytesIO(raw)).convert('RGBA')
+    return ix, iy, iw, ih, im
+
+
+def alpha_centroid(im):
+    a = np.asarray(im)[:, :, 3].astype(np.float64) / 255.0
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    w = a.sum()
+    return float((xx * a).sum() / w), float((yy * a).sum() / w)
+
+
+def convex_hull(points):
+    pts = sorted(set((int(x), int(y)) for x, y in points))
+    if len(pts) <= 1:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
+            lower.pop()
+        lower.append(p)
+    upper = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def _c2(p, q):
+    return ((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0,
+            math.hypot(p[0] - q[0], p[1] - q[1]) / 2.0)
+
+
+def _c3(a, b, c):
+    ax, ay = a
+    bx, by = b
+    cx, cy = c
+    d = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    if abs(d) < 1e-12:
+        # collinear: use the circle on the farthest pair
+        pairs = [(a, b), (a, c), (b, c)]
+        return max((_c2(p, q) for p, q in pairs), key=lambda t: t[2])
+    ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay)
+          + (cx * cx + cy * cy) * (ay - by)) / d
+    uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx)
+          + (cx * cx + cy * cy) * (bx - ax)) / d
+    return (ux, uy, math.hypot(ax - ux, ay - uy))
+
+
+def _inside(c, p, eps=1e-7):
+    return math.hypot(p[0] - c[0], p[1] - c[1]) <= c[2] + eps
+
+
+def min_enclosing_circle(im, thresh=32):
+    """MEC of alpha>thresh pixels, using per-column extremes -> hull -> Welzl."""
+    a = np.asarray(im)[:, :, 3]
+    mask = a > thresh
+    xs = np.where(mask.any(axis=0))[0]
+    if len(xs) == 0:
+        raise ValueError('empty alpha mask')
+    pts = []
+    for x in xs:
+        ys = np.where(mask[:, x])[0]
+        pts.append((int(x), int(ys.min())))
+        pts.append((int(x), int(ys.max())))
+    hull = convex_hull(pts)
+    random.seed(1)
+    P = list(hull)
+    random.shuffle(P)
+    c = (float(P[0][0]), float(P[0][1]), 0.0)
+    for i, p in enumerate(P):
+        if not _inside(c, p):
+            c = (float(p[0]), float(p[1]), 0.0)
+            for j in range(i):
+                q = P[j]
+                if not _inside(c, q):
+                    c = _c2(p, q)
+                    for k in range(j):
+                        r = P[k]
+                        if not _inside(c, r):
+                            c = _c3(p, q, r)
+    return c, hull
+
+
+def render_bases(names):
+    tmp = pathlib.Path('/tmp/Bezeline_maint_bases')
+    tmp.mkdir(parents=True, exist_ok=True)
+    jobs = []
+    for n in names:
+        src = ROOT / 'theme' / 'apps' / 'scalable' / f'{n}.svg'
+        dst = tmp / f'{n}.png'
+        jobs.append(f'{src}\t{dst}')
+    code = r'''
+import sys, gi, cairo
+gi.require_version('Rsvg', '2.0')
+from gi.repository import Rsvg
+size = int(sys.argv[1])
+for line in sys.stdin:
+    line=line.rstrip('\n')
+    if not line.strip(): continue
+    src,dst=line.split('\t')
+    h=Rsvg.Handle.new_from_file(src)
+    surf=cairo.ImageSurface(cairo.FORMAT_ARGB32, size, size)
+    cr=cairo.Context(surf)
+    vp=Rsvg.Rectangle(); vp.x=0; vp.y=0; vp.width=size; vp.height=size
+    h.render_document(cr, vp)
+    surf.write_to_png(dst)
+'''
+    inp = '\n'.join(jobs) + '\n'
+    r = subprocess.run(['/usr/bin/python3', '-c', code, str(RENDER)], input=inp,
+                       text=True, capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError('base render failed: ' + r.stderr)
+    return {n: tmp / f'{n}.png' for n in names}
+
+
+def to_px(v):
+    return v * SCALE_PX
+
+
+def draw_dashed_rect(draw, box, color, width=4, dash=14, gap=10):
+    x0, y0, x1, y1 = box
+    # horizontal
+    x = x0
+    while x < x1:
+        draw.line([(x, y0), (min(x + dash, x1), y0)], fill=color, width=width)
+        draw.line([(x, y1), (min(x + dash, x1), y1)], fill=color, width=width)
+        x += dash + gap
+    y = y0
+    while y < y1:
+        draw.line([(x0, y), (x0, min(y + dash, y1))], fill=color, width=width)
+        draw.line([(x1, y), (x1, min(y + dash, y1))], fill=color, width=width)
+        y += dash + gap
+
+
+def draw_cross(draw, x, y, color, size=48, width=6, label=None, font_obj=None):
+    draw.line([(x - size, y), (x + size, y)], fill=color, width=width)
+    draw.line([(x, y - size), (x, y + size)], fill=color, width=width)
+    r = size * 0.42
+    draw.ellipse([x - r, y - r, x + r, y + r], outline=color, width=width)
+    if label and font_obj:
+        draw.text((x + size + 8, y - size - 8), label, fill=color, font=font_obj,
+                  stroke_width=2, stroke_fill=(255, 255, 255))
+
+
+def tag(draw, xy, text, color, f):
+    x, y = xy
+    bb = draw.textbbox((x, y), text, font=f)
+    draw.rectangle([bb[0] - 6, bb[1] - 4, bb[2] + 6, bb[3] + 4], fill=(255, 255, 255))
+    draw.text((x, y), text, fill=color, font=f)
+
+
+def fit_text(draw, xy, text, max_w, size, color, weight=500):
+    s = size
+    while s > 10:
+        f = font(s, weight)
+        if draw.textlength(text, font=f) <= max_w:
+            break
+        s -= 1
+    f = font(s, weight)
+    draw.text(xy, text, fill=color, font=f)
+    return s
+
+
+def wrap_text(draw, text, f, max_w, max_lines=4):
+    lines, cur = [], ''
+    for ch in text:
+        if draw.textlength(cur + ch, font=f) <= max_w:
+            cur += ch
+            continue
+        if cur:
+            lines.append(cur)
+        cur = ch
+        if len(lines) >= max_lines - 1:
+            break
+    if cur and len(lines) < max_lines:
+        lines.append(cur)
+    return lines[:max_lines]
+
+
+def fmt_num(v):
+    if abs(v - round(v)) < 1e-4:
+        return str(int(round(v)))
+    return f'{v:.2f}'.rstrip('0').rstrip('.')
+
+
+def main():
+    names = sorted(META)
+    real_names = [n for n in names if META[n]['mode'] != 'ALIAS']
+    check_unknown = [n for n, v in META.items() if v['mode'] == 'LOGO' and n not in SHAPES and n not in CENTROID_CENTER]
+    if check_unknown:
+        raise SystemExit('missing shape decision: ' + ', '.join(check_unknown))
+    extra = [n for n in SHAPES if n not in META or META[n]['mode'] != 'LOGO']
+    if extra:
+        raise SystemExit('SHAPES contains non-LOGO/unknown: ' + ', '.join(extra))
+
+    repo_links = {}
+    for lp in (REPO / 'scalable' / 'apps').glob('*.svg'):
+        if lp.is_symlink():
+            try:
+                tgt = lp.resolve().relative_to(REPO.resolve())
+            except ValueError:
+                continue
+            repo_links[lp.stem] = str(tgt)
+    bases = render_bases(real_names)
+    rows = []
+    legend_f = font(18, 500)
+
+    for name in names:
+        info = META[name]
+        mode = info['mode']
+        if mode == 'ALIAS':
+            rows.append({
+                '图标ID': name, '源文件': repo_links.get(name, '—'), '模式': 'ALIAS', '原版来源': '—（别名）',
+                '底板/背景': '同目标（默认）',
+                '是否交换图案与背景颜色': '同目标（否）',
+                '图案修改/局部使用': '同目标（否）',
+                '图案处理记录': '—（符号链接别名，不单独处理）',
+                '安全区_画布px': '126（同 deepseek-harness）',
+                '定尺方式': '别名', '近似形状': '—',
+                '近似依据': '—', '定尺参数_art_px': '—', '近似锚点_画布px': '—',
+                '质心_art_px': '—', '突出部/裁切': '—', '贴边部件': '—',
+                '其他定位/定尺覆盖': f'别名 → {info.get("target", "")}', '状态': '别名（同目标图标）',
+                '定尺图': f'traces/{info.get("target", "").replace(".svg", ".png")}',
+                '备注': '符号链接别名，不单独绘制近似图',
+            })
+            continue
+
+        ix, iy, iw, ih, art = svg_image_geometry(ROOT / 'theme' / 'apps' / 'scalable' / f'{name}.svg')
+        s = iw / art.width
+        W, H = art.size
+
+        def map_pt(x, y):
+            return ix + s * x, iy + s * y
+
+        def map_box(b):
+            x0, y0, x1, y1 = b
+            return (to_px(ix + s * x0), to_px(iy + s * y0),
+                    to_px(ix + s * x1), to_px(iy + s * y1))
+
+        shape = '—'
+        method = ''
+        basis = ''
+        geom_text = ''
+        anchor_text = ''
+        centroid_text = '—'
+        protr = PROTRUSION.get(name, '无')
+        hug = EDGE_HUG.get(name, '无')
+        special = SPECIAL_NOTE.get(name, '—')
+        status = ''
+        note = ''
+        source_text = SOURCE_OVERRIDE.get(name) or (info.get('source') or '')
+        plate_text = PLATE_INFO.get(name, '')
+        swap_text = '是' if name in SWAP else ''
+        modified_text = MODIFIED.get(name, '')
+        process_text = PROCESS.get(name, '')
+        if mode == 'TILE':
+            plate_text = PLATE_INFO.get(name, '原版整图（搁置）' if name in SHELVED else '原版整图（TILE 整图入容器，待重画）')
+            safe_text = '—（TILE）'
+        elif name in SAFE_OVERRIDE:
+            v = SAFE_OVERRIDE[name]
+            safe_text = ('126（SAFE_OVERRIDE；由 114 调回）' if name == 'steam'
+                         else f'{v:g}（SAFE_OVERRIDE {v-126:+g}）')
+        elif name in SAFE_FIT:
+            safe_text = '126（SAFE_FIT）'
+        else:
+            safe_text = '126'
+        draw_geom = None  # ('rect'|'circle'|'centroid'|'visual'|'tile', data)
+
+        if mode == 'TILE':
+            bbox = tuple(info['bbox'])
+            geom_text = f'bbox=({fmt_num(bbox[0])},{fmt_num(bbox[1])},{fmt_num(bbox[2])},{fmt_num(bbox[3])})'
+            cx, cy = map_pt((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+            anchor_text = f'({cx:.2f},{cy:.2f})'
+            if name in SHELVED:
+                method = '整图入容器（搁置）'
+                shape = '—'
+                basis = '用户搁置：将单独重新设计'
+                status = '搁置（待重新设计）'
+                note = '用户将单独重新设计图标，本轮不处理'
+            elif name in TILE_APPROVED:
+                method = '整图入容器（已批准·背景适配）'
+                shape = '—'
+                basis = '整图保持原布局；背景经专门审核/重绘'
+                status = '已实现（整图+背景适配）'
+                note = '整图入容器已批准（背景适配后无白边/锯齿）；详见底板与处理记录'
+            else:
+                method = '整图入容器（不可分类）'
+                shape = '—'
+                basis = '整图标贴入 squircle 容器（待重画）'
+                status = '待重画（不可分类）'
+                note = '整图完整塞入容器；需按 Bezeline 规则重画（白边/锯齿风险）'
+            draw_geom = ('tile', map_box(bbox))
+            approx_bw = bbox[2] - bbox[0]
+            approx_bh = bbox[3] - bbox[1]
+        elif name in CENTROID_CENTER:
+            method = '质心定尺'
+            shape = '—'
+            basis = 'alpha 加权质心（覆盖近似形状规则）'
+            cx_art, cy_art = alpha_centroid(art)
+            centroid_text = f'({cx_art:.4f},{cy_art:.4f})'
+            cx, cy = map_pt(cx_art, cy_art)
+            anchor_text = f'({cx:.2f},{cy:.2f})'
+            geom_text = f'质心=({cx_art:.4f},{cy_art:.4f})'
+            status = '已实现（质心覆盖）'
+            draw_geom = ('centroid', (to_px(cx), to_px(cy), cx_art, cy_art))
+            approx_bw = approx_bh = None
+            bbox = tuple(info['bbox'])
+            note = f'当前 bbox=({int(bbox[0])},{int(bbox[1])},{int(bbox[2])},{int(bbox[3])})；质心定尺，双轴'
+        else:
+            method = '近似形状'
+            shape = SHAPES[name]
+            bw, bh = info['bbox'][2] - info['bbox'][0], info['bbox'][3] - info['bbox'][1]
+            approx_bw, approx_bh = bw, bh
+            if shape == '正圆':
+                if name in MANUAL_CIRCLES:
+                    cxx, cyy, rr, basis = MANUAL_CIRCLES[name]
+                else:
+                    (cxx, cyy, rr), _hull = min_enclosing_circle(art)
+                    basis = '最小外接圆 MEC（主轮廓，alpha>32）'
+                geom_text = f'MEC=({cxx:.2f},{cyy:.2f},r={rr:.2f},d={2*rr:.2f})'
+                cx, cy = map_pt(cxx, cyy)
+                anchor_text = f'({cx:.2f},{cy:.2f})'
+                # rr is in art pixels; convert through the SVG placement scale
+                draw_geom = ('circle', (to_px(cx), to_px(cy), to_px(rr * s)))
+                if name in MANUAL_CIRCLES:
+                    special = special if special != '—' else '主形外接圆（人工指定）'
+                if name in CIRCLE_IMPLEMENTED:
+                    status = '已实现（主形外接圆）'
+                else:
+                    diff = (2 * rr / max(bw, bh) - 1.0) * 100.0
+                    if abs(diff) <= 0.5:
+                        status = f'已符合（当前 bbox≈MEC，差 {diff:+.1f}%）'
+                    elif abs(diff) <= 3:
+                        status = f'待复核（近圆，当前 bbox 差 {diff:+.1f}%）'
+                    else:
+                        status = f'待改定尺（当前 bbox；MEC 差 {diff:+.1f}%）'
+                    note = f'当前仍按 bbox 定尺（{bw}×{bh}）；目标圆直径 {2*rr:.1f}'
+            elif shape == '矩形':
+                bbox = tuple(info['bbox'])
+                geom_text = f'bbox=({fmt_num(bbox[0])},{fmt_num(bbox[1])},{fmt_num(bbox[2])},{fmt_num(bbox[3])})'
+                cx, cy = map_pt((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+                anchor_text = f'({cx:.2f},{cy:.2f})'
+                if name == 'com.tencent.wemeet':
+                    basis = '矩形 bbox（明显长宽比 1.87:1）'
+                elif name == 'rime-desktop':
+                    basis = '矩形 bbox（长宽比 1.46:1）'
+                elif name == 'wps-office2023-kprometheus':
+                    basis = '矩形 bbox（长宽比 1.53:1）'
+                elif name == 'io.github.koimsurai.Arke':
+                    basis = '主形 bbox（矩形/文件夹直边；排除右上翅膀）'
+                elif name == 'bilibili':
+                    basis = '矩形 bbox（仅粉色字样；白色小电视不参与近似）'
+                elif name == 'com.qq.QQ':
+                    basis = '矩形 bbox（企鹅核心；去白色圆角 tile）'
+                elif name == 'org.gnome.Software':
+                    basis = '矩形 bbox（含视觉中心覆盖与 SAFE_FIT）'
+                elif name == 'org.gnome.Ptyxis':
+                    basis = '矩形 bbox（整画布，保留左下 >_ 构图）'
+                elif name == 'no.mifi.losslesscut':
+                    basis = '矩形 bbox（已排除右下阴影；主体直边）'
+                elif name == 'org.gnome.Logs':
+                    basis = '矩形 bbox（排除左侧放大镜柄，主体纸张/镜片）'
+                elif name == 'org.gnome.TextEditor':
+                    basis = '矩形 bbox（排除右侧铅笔尾部，保留文档主体）'
+                elif name == 'org.gnome.tweaks':
+                    basis = '矩形 bbox（仅两个开关，去原底座）'
+                elif name == 'waydroid':
+                    basis = '正圆近似（原版 512 排除顶部两根天线）'
+                else:
+                    basis = '矩形 bbox（主轮廓有≥2条水平/垂直直边或明显长宽比）'
+                draw_geom = ('rect', map_box(bbox))
+                if name == 'org.gnome.Software':
+                    status = '已实现（bbox + VISUAL_CENTER/SAFE_FIT）'
+                elif name == 'io.github.koimsurai.Arke':
+                    status = '已实现（主形 bbox，忽略翅膀）'
+                elif name == 'no.mifi.losslesscut':
+                    status = '已实现（bbox 已排除阴影）'
+                elif name == 'org.gnome.Ptyxis':
+                    status = '已实现（整画布构图映射安全区）'
+                elif name == 'bilibili':
+                    status = '已实现（粉字矩形定尺）'
+                elif name == 'com.qq.QQ':
+                    status = '已实现（企鹅矩形定尺）'
+                elif name in {'org.gnome.Logs', 'org.gnome.TextEditor', 'org.gnome.tweaks', 'quark-drive-lite-tauri'}:
+                    status = '已实现（矩形定尺）'
+                elif name == 'motrix':
+                    status = '已实现（核心矩形定尺 + 紫色 squircle 重绘）'
+                else:
+                    status = '已符合（当前 bbox 定尺）'
+                note = f'当前 bbox {bw}×{bh}；目标矩形 bbox {bbox[2]-bbox[0]:g}×{bbox[3]-bbox[1]:g}'
+                if name == 'org.gnome.Software':
+                    draw_geom = ('rect_visual', (map_box(bbox), map_pt(*VISUAL_CENTER[name])))
+            elif shape == '梯形':
+                xL, yLt, yLb, xR, yRt, yRb = TRAPEZOIDS[name]
+                bbox = tuple(info['bbox'])
+                geom_text = (f'梯形: 左竖x={fmt_num(xL)} y={fmt_num(yLt)}..{fmt_num(yLb)}；'
+                             f'右竖x={fmt_num(xR)} y={fmt_num(yRt)}..{fmt_num(yRb)}；'
+                             f'bbox=({fmt_num(bbox[0])},{fmt_num(bbox[1])},{fmt_num(bbox[2])},{fmt_num(bbox[3])})')
+                cx, cy = map_pt((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+                anchor_text = f'({cx:.2f},{cy:.2f})'
+                basis = '梯形近似（两条纵向平行边：左短右长；含鼻子）'
+                pts = [map_pt(xL, yLt), map_pt(xR, yRt), map_pt(xR, yRb), map_pt(xL, yLb)]
+                draw_geom = ('trapezoid', tuple(to_px(v) for p in pts for v in p))
+                special = special if special != '—' else '梯形定尺（两条纵向平行边）'
+                status = '已实现（梯形定尺）' if name == 'gimp' else '待确认梯形参数'
+                note = f'当前 bbox {bw}×{bh}；梯形 bbox {bbox[2]-bbox[0]:g}×{bbox[3]-bbox[1]:g}'
+            else:
+                raise RuntimeError(f'unknown shape {shape!r} for {name}')
+
+        if name in NOTE_EXTRA:
+            note = (note + '；' if note else '') + NOTE_EXTRA[name]
+
+        # ---- draw trace ----
+        base = Image.open(bases[name]).convert('RGBA')
+        canvas = Image.new('RGB', (RENDER, RENDER), (255, 255, 255))
+        canvas.paste(base, (0, 0), base)
+        canvas_full = Image.new('RGB', (RENDER, RENDER + FOOTER_H), (255, 255, 255))
+        canvas_full.paste(canvas, (0, 0))
+        d = ImageDraw.Draw(canvas_full)
+        shape_font = font(20, 600)
+        if draw_geom:
+            kind, data = draw_geom
+            if kind == 'rect':
+                d.rectangle(data, outline=(229, 72, 77), width=5)
+                tag(d, (data[0] + 8, data[1] + 8), '矩形 bbox', (229, 72, 77), shape_font)
+            elif kind == 'rect_visual':
+                box, (vx, vy) = data
+                d.rectangle(box, outline=(229, 72, 77), width=5)
+                tag(d, (box[0] + 8, box[1] + 8), '矩形 bbox', (229, 72, 77), shape_font)
+                draw_cross(d, to_px(vx), to_px(vy), (0, 163, 92), 44, 6, 'VISUAL_CENTER', shape_font)
+            elif kind == 'trapezoid':
+                pts = [(data[0], data[1]), (data[2], data[3]), (data[4], data[5]), (data[6], data[7])]
+                d.line(pts + [pts[0]], fill=(138, 43, 226), width=5)
+                tag(d, (pts[0][0] + 8, min(data[1], data[3]) + 8), '梯形近似', (138, 43, 226), shape_font)
+            elif kind == 'circle':
+                cx, cy, rr = data
+                d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], outline=(30, 111, 255), width=5)
+                # small centre cross
+                d.line([(cx - 22, cy), (cx + 22, cy)], fill=(30, 111, 255), width=4)
+                d.line([(cx, cy - 22), (cx, cy + 22)], fill=(30, 111, 255), width=4)
+                tag(d, (cx - rr + 8, cy - rr + 8), '正圆 MEC', (30, 111, 255), shape_font)
+            elif kind == 'centroid':
+                cx, cy, ax, ay = data
+                draw_cross(d, cx, cy, (192, 33, 154), 50, 7,
+                           f'质心 ({ax:.2f},{ay:.2f}) art', shape_font)
+            elif kind == 'tile':
+                draw_dashed_rect(d, data, (130, 130, 130), 4)
+                tile_label = ('搁置（待重新设计）' if name in SHELVED else
+                              '整图入容器（已批准·背景适配）' if name in TILE_APPROVED else
+                              '整图入容器（不可分类）')
+                tag(d, (data[0] + 8, data[1] + 8), tile_label, (130, 130, 130), shape_font)
+
+        # ---- footer ----
+        y = RENDER + 8
+        l1 = f'{name}  ·  ' + (f'近似形状 {shape}' if method == '近似形状' else method + (f'  ·  近似形状 {shape}' if shape != '—' else ''))
+        fit_text(d, (14, y), l1, RENDER - 28, 19, (20, 20, 20), 600)
+        y += 31
+        l2 = f'参数(art px): {geom_text}' + (f'  ·  锚点(画布px): {anchor_text}' if anchor_text else '')
+        fit_text(d, (14, y), l2, RENDER - 28, 17, (40, 40, 40), 500)
+        y += 28
+        l3 = f'突出部/裁切: {protr}'
+        fit_text(d, (14, y), l3, RENDER - 28, 17, (40, 40, 40), 500)
+        y += 28
+        l4 = f'贴边部件: {hug}  ·  状态: {status}'
+        fit_text(d, (14, y), l4, RENDER - 28, 17, (40, 40, 40), 500)
+        y += 28
+        l5 = f'质心(art px): {centroid_text}  ·  其他: {special}'
+        fit_text(d, (14, y), l5, RENDER - 28, 16, (90, 40, 120), 500)
+        y += 26
+        swap_disp = '是' if name in SWAP else ('—' if mode == 'TILE' else '否')
+        mod_disp = MODIFIED.get(name, '—' if mode == 'TILE' else '否')
+        l6 = f'安全区: {safe_text}  ·  交换图案/背景色: {swap_disp}  ·  图案修改/局部使用: {mod_disp}'
+        fit_text(d, (14, y), l6, RENDER - 28, 16, (30, 90, 40), 500)
+        y += 26
+        if process_text:
+            pf = font(14, 500)
+            for i, line in enumerate(wrap_text(d, f'处理记录: {process_text}', pf, RENDER - 28)):
+                d.text((14, y + i * 19), line, fill=(60, 60, 60), font=pf)
+
+        out_png = TRACE / f'{name}.png'
+        canvas_full.save(out_png, optimize=True)
+
+        rows.append({
+            '图标ID': name,
+            '源文件': repo_links.get(name, '—'),
+            '模式': mode,
+            '原版来源': source_text,
+            '底板/背景': plate_text,
+            '是否交换图案与背景颜色': swap_text,
+            '图案修改/局部使用': modified_text,
+            '图案处理记录': process_text,
+            '安全区_画布px': safe_text,
+            '定尺方式': method,
+            '近似形状': shape,
+            '近似依据': basis,
+            '定尺参数_art_px': geom_text,
+            '近似锚点_画布px': anchor_text,
+            '质心_art_px': centroid_text,
+            '突出部/裁切': protr,
+            '贴边部件': hug,
+            '其他定位/定尺覆盖': special,
+            '状态': status,
+            '定尺图': f'traces/{name}.png',
+            '备注': note,
+        })
+
+    fieldnames = ['图标ID', '源文件', '模式', '原版来源', '底板/背景', '是否交换图案与背景颜色',
+                  '图案修改/局部使用', '图案处理记录', '安全区_画布px',
+                  '定尺方式', '近似形状', '近似依据', '定尺参数_art_px',
+                  '近似锚点_画布px', '质心_art_px', '突出部/裁切', '贴边部件',
+                  '其他定位/定尺覆盖', '状态', '定尺图', '备注']
+    csv_path = OUT / 'processing.csv'
+    with csv_path.open('w', encoding='utf-8-sig', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=fieldnames, lineterminator='\n')
+        w.writeheader()
+        w.writerows(rows)
+
+    # summary counts
+    from collections import Counter
+    print('wrote', csv_path, 'rows', len(rows))
+    print('shape counts:', Counter(r['近似形状'] for r in rows))
+    print('method counts:', Counter(r['定尺方式'] for r in rows))
+    print('status counts:', Counter(r['状态'] for r in rows))
+    print('trace pngs:', len(list(TRACE.glob('*.png'))))
+
+
+if __name__ == '__main__':
+    main()

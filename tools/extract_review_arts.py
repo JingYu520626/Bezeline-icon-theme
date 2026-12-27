@@ -1,0 +1,433 @@
+#!/usr/bin/env python3
+import re, base64, pathlib, subprocess, math, json, tempfile
+from PIL import Image, ImageDraw
+import numpy as np
+from collections import deque
+
+import os
+REPO_ROOT=pathlib.Path(__file__).resolve().parent.parent
+ROOT=pathlib.Path(os.environ.get('BEZELINE_WORK', REPO_ROOT.parent / 'Bezeline-work'))
+SRC=ROOT/'source_png'
+ART=ROOT/'art_png'; ART.mkdir(exist_ok=True)
+RENDER=str(REPO_ROOT/'tools'/'render_svg.py')
+
+def load(n): return Image.open(SRC/f'{n}.png').convert('RGBA')
+def save(n,im): im.save(ART/f'{n}.png')
+def bbox_alpha(im,minv=8):
+    a=np.asarray(im.convert('RGBA'))[:,:,3]
+    ys,xs=np.where(a>minv)
+    return (int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)) if len(xs) else (0,0,im.width,im.height)
+def render_svg(text, name, size=512):
+    p=ROOT/f'{name}.svg'; out=ART/f'{name}.png'
+    p.write_text(text)
+    subprocess.run(['python3',RENDER,str(p),str(out),str(size)],check=True)
+    return out
+
+# animeko: circular mask around central mark
+im=load('animeko'); w,h=im.size
+C=(128.0,128.0); rad=83.0
+ss=4
+mask=Image.new('L',(w*ss,h*ss),0); d=ImageDraw.Draw(mask)
+d.ellipse(((C[0]-rad)*ss,(C[1]-rad)*ss,(C[0]+rad)*ss,(C[1]+rad)*ss),fill=255)
+mask=mask.resize((w,h),Image.LANCZOS)
+arr=np.asarray(im).copy(); arr[:,:,3]=(np.asarray(mask).astype(np.float32)/255.0*arr[:,:,3]).astype(np.uint8)
+save('animeko',Image.fromarray(arr,'RGBA'))
+
+# losslesscut: remove circle background, keep diagonal shadow and clapperboard;
+# shadow recolored from original blue #3387B5 to translucent neutral gray for the light plate
+svgp=pathlib.Path('/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/no.mifi.losslesscut.svg')
+s0=svgp.read_text(errors='ignore')
+s0=re.sub(r'<circle[^>]*fill:#14B0BF[^>]*/>','',s0)
+s=s0.replace('fill:#3387B5;','fill:#000000;fill-opacity:0.12')
+# full art with shadow
+render_svg(s,'llc_render',512)
+# clapperboard only (remove #3387B5 shadow path) for approximation bbox
+s2=re.sub(r'<path style="fill:#3387B5;"[^>]*/>','',s0,flags=re.S)
+render_svg(s2,'llc_core',512)
+im=Image.open(ART/'llc_render.png').convert('RGBA'); save('no.mifi.losslesscut',im)
+core=Image.open(ART/'llc_core.png').convert('RGBA'); print('losslesscut core bbox',bbox_alpha(core))
+
+# bilibili: flatten the TV art on white inside its silhouette so the container
+# gradient never shows through the screen / translucent TV body
+bili=Image.open(ROOT/'raw_inputs'/'bili_img2.png').convert('RGBA')
+ba=np.asarray(bili).astype(np.float64)
+mask_img=Image.fromarray(np.where(ba[...,3]>8,255,0).astype(np.uint8),'L').copy()
+mw,mh=mask_img.size
+for sx,sy in [(x,0) for x in range(mw)]+[(x,mh-1) for x in range(mw)]+[(0,y) for y in range(mh)]+[(mw-1,y) for y in range(mh)]:
+    if mask_img.getpixel((sx,sy))==0:
+        ImageDraw.floodfill(mask_img,(sx,sy),128,thresh=0)
+mk=np.asarray(mask_img)
+outside=mk==128
+inside=~outside
+# keep the outer anti-aliased rim soft by not flattening the pixels right next to outside
+dil=outside.copy()
+for _ in range(3):
+    p=np.pad(dil,1,constant_values=False)
+    dil=(p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]|p[1:-1,1:-1]|
+         p[:-2,:-2]|p[:-2,2:]|p[2:,:-2]|p[2:,2:])
+flat=inside & ~dil
+ba_al=ba[...,3]/255.0
+comp=ba[...,:3]*ba_al[...,None]+255.0*(1-ba_al[...,None])
+out=ba.copy()
+out[...,:3]=np.where(flat[...,None],comp,out[...,:3])
+out[...,3]=np.where(flat,255.0,out[...,3])
+# compensate the container's top-light/bottom-dark gradient with a subtle
+# reverse ramp on the TV itself: slightly brighter at the top, darker at the
+# bottom (kept gentle so the TV still reads as one flat white object)
+bili_h=out.shape[0]
+bili_t=np.arange(bili_h,dtype=np.float64)/(bili_h-1)
+bili_f=1.0+0.03*(0.5-bili_t)
+bili_on=out[...,3]>0
+out[...,:3]=np.where(bili_on[...,None],np.clip(out[...,:3]*bili_f[:,None,None],0,255),out[...,:3])
+save('bilibili',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('bilibili bbox',bbox_alpha(Image.open(ART/'bilibili.png')))
+
+# marktext: extract blue M from black circle
+im=load('com.github.marktext.marktext'); a=np.asarray(im).astype(np.float64)
+rgb=a[:,:,:3]; al=a[:,:,3]/255.0
+maxc=rgb.max(2); alpha=np.clip((maxc-30)/90.0,0,1)*al
+out=np.zeros_like(a); out[:,:,3]=alpha*255
+# unpremultiply-ish foreground: keep original color, where alpha>0
+out[:,:,:3]=rgb
+save('com.github.marktext.marktext',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+
+# xmind: use previous white/orange draft; extract ribbon layer + prebake shadow
+draft=(ROOT/'raw_inputs'/'xmind-swap-colloid-draft.svg').read_text()
+imgs=re.findall(r'<image[^>]+>',draft)
+art_tag=[t for t in imgs if 'filter="url(#ribshadow)"' in t][0]
+m=re.search(r'xlink:href="data:image/png;base64,([^"]+)"',art_tag); layer=base64.b64decode(m.group(1))
+(ART/'xmind_layer_raw.png').write_bytes(layer)
+lay=Image.open(ART/'xmind_layer_raw.png').convert('RGBA'); la=np.asarray(lay).copy()
+# remove faint remnants of the old plate shadow (low alpha)
+al=la[:,:,3]; al[al<40]=0; la[:,:,3]=al
+Image.fromarray(la,'RGBA').save(ART/'xmind_layer.png')
+layer=la.tobytes() if False else None
+# reload cleaned layer into a standalone SVG with original transform/filter
+import io
+buf=io.BytesIO(); Image.fromarray(la,'RGBA').save(buf,format='PNG')
+clean_b64=base64.b64encode(buf.getvalue()).decode()
+tag=re.sub(r'xlink:href="data:image/png;base64,[^"]+"', f'xlink:href="data:image/png;base64,{clean_b64}"', art_tag)
+mdefs=re.search(r'<defs>.*?</defs>',draft,re.S).group(0)
+art_svg=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">{mdefs}{tag}</svg>'
+render_svg(art_svg,'xmind_art',512)
+ys,xs=np.where(la[:,:,3]>40)
+L=lay.width; s=56.002/L
+print('xmind layer bbox source', (int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)))
+imbb=(4+xs.min()*s,3.9686+ys.min()*s,4+(xs.max()+1)*s,3.9686+(ys.max()+1)*s)
+print('xmind bbox in 64:',imbb,'in 512:',tuple(v*8 for v in imbb))
+save('net.xmind.XMind',Image.open(ART/'xmind_art.png').convert('RGBA'))
+
+# audacity: extract pink logo from dark purple background
+im=load('org.audacityteam.Audacity'); a=np.asarray(im).astype(np.float64)
+bg=np.array([16,0,77.0]); fg=np.array([255,50,84.0])
+alpha=np.clip((a[:,:,0]-16)/(255-16),0,1)*a[:,:,3]/255.0
+out=np.zeros_like(a); out[:,:,:3]=fg; out[:,:,3]=alpha*255
+save('org.audacityteam.Audacity',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+
+# krita: use earlier no-beta vector source (raw_inputs/krita_nobeta.svg), extract nested svg
+ks=(ROOT/'raw_inputs'/'krita_nobeta.svg').read_text()
+km=re.search(r'<svg x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*" viewBox="0 0 1024 1024".*?</svg>',ks,re.S).group(0)
+km=re.sub(r'^<svg x="[^"]*" y="[^"]*" width="[^"]*" height="[^"]*"', '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" width="1024" height="1024"', km, count=1)
+km=re.sub(r'<metadata.*?</metadata>','',km,flags=re.S)
+render_svg(km,'krita',512)
+im=Image.open(ART/'krita.png').convert('RGBA'); save('krita',im)
+print('krita bbox',bbox_alpha(im))
+
+# tencent wemeet: logo mask -> blue gradient pattern on transparent
+im=load('com.tencent.wemeet'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]; H,W=rgb.shape[:2]
+alpha=np.clip((rgb[:,:,0]-10)/100.0,0,1)*a[:,:,3]/255.0
+# remove faint tile-edge remnants: keep only central logo area
+alpha[:55,:]=0; alpha[210:,:]=0; alpha[:,:25]=0; alpha[:,230:]=0
+# blue diagonal gradient from sampled bg: bottom-left #0163FE to top-right #059CFF
+yy,xx=np.mgrid[0:H,0:W]; t=np.clip((xx/(W-1)+(1-yy/(H-1)))/2,0,1)[...,None]
+c0=np.array([1,99,254.0]); c1=np.array([5,156,255.0]); grad=c0*(1-t)+c1*t
+# light facet slightly lighter
+L=rgb.mean(2,keepdims=True)/255.0; fac=0.72+0.28*L
+out=np.zeros_like(a); out[:,:,:3]=np.clip(grad*fac,0,255); out[:,:,3]=alpha*255
+save('com.tencent.wemeet',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('meet bbox',bbox_alpha(Image.open(ART/'com.tencent.wemeet.png')))
+
+# clash-verge: original Clash classic grey sitting cat (vector from the old icon,
+# raw_inputs/clash_cat.svg; #333 cat with eyes/mouth holes)
+render_svg((ROOT/'raw_inputs'/'clash_cat.svg').read_text(),'clash_cat_tmp',1024)
+save('clash-verge',Image.open(ART/'clash_cat_tmp.png').convert('RGBA'))
+(ROOT/'clash_cat_tmp.svg').unlink(missing_ok=True)
+(ART/'clash_cat_tmp.png').unlink(missing_ok=True)
+print('clash bbox',bbox_alpha(Image.open(ART/'clash-verge.png')))
+
+# white backgrounds: Ovital (ProtonUp is handled separately below)
+for n,den in [('com.ovital.map',45.0)]:
+    im=load(n); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]
+    diff=255.0-rgb.min(2)
+    alpha=np.clip(diff/den,0,1)*a[:,:,3]/255.0
+    out=a.copy(); out[:,:,3]=alpha*255
+    save(n,Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+    print(n,'bbox',bbox_alpha(Image.open(ART/f'{n}.png')))
+
+# warehouse: remove bottom 3D base path
+wp=pathlib.Path('/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/io.github.flattool.Warehouse.svg')
+s=wp.read_text()
+s=re.sub(r'<path d="m20 91h88v21[^"]*" fill="url\(#a\)"/>','',s)
+render_svg(s,'io.github.flattool.Warehouse',512)
+im=Image.open(ART/'io.github.flattool.Warehouse.png').convert('RGBA'); save('io.github.flattool.Warehouse',im)
+print('warehouse bbox',bbox_alpha(im))
+
+# linglong: extract pattern mask from flat blue bg, keep original pattern colors
+im=load('linglong-store'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]; bg=np.array([2,91,255.0])
+dist=np.abs(rgb-bg).max(2); alpha=np.clip((dist-8)/30.0,0,1)*a[:,:,3]/255.0
+out=a.copy(); out[:,:,3]=alpha*255
+save('linglong-store',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('linglong bbox',bbox_alpha(Image.open(ART/'linglong-store.png')))
+
+# dsh: extract whale from light tile (use deepseek-harness source)
+im=load('deepseek-harness'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]
+# whale dark on light; mask darkness (min channel low)
+diff=255.0-rgb.max(2); alpha=np.clip((diff-95)/90.0,0,1)*a[:,:,3]/255.0
+# crop away remnants of the source tile border/shadow; whale bbox is inside this area
+alpha[:60,:]=0; alpha[205:,:]=0; alpha[:,:43]=0; alpha[:,225:]=0
+out=np.zeros_like(a); out[:,:,:3]=rgb; out[:,:,3]=alpha*255
+save('deepseek-harness',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('dsh bbox',bbox_alpha(Image.open(ART/'deepseek-harness.png')))
+
+# rime: glyph
+save('rime-desktop',Image.open(ROOT/'raw_inputs'/'rime_glyph.png').convert('RGBA'))
+
+# wechat: white bubbles on green tile -> green gradient bubbles on transparent
+im=load('com.tencent.WeChat'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]; H,W=rgb.shape[:2]
+mn=rgb.min(2)
+alpha=np.clip((mn-8)/(255-8),0,1)*a[:,:,3]/255.0
+yy,xx=np.mgrid[0:H,0:W]
+t=np.clip((yy-13.0)/(242.0-13.0),0,1)[...,None]
+c0=np.array([2,226,111.0]); c1=np.array([5,206,102.0]); grad=c0*(1-t)+c1*t
+out=np.zeros_like(a); out[:,:,:3]=grad; out[:,:,3]=alpha*255
+save('com.tencent.WeChat',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('wechat bbox',bbox_alpha(Image.open(ART/'com.tencent.WeChat.png')))
+
+# settings: white skeuomorphic gear on transparent -> neutral gray gear on the
+# default white plate. Keep the original highlights, inner shading and drop
+# shadow: map luminance linearly (body 246 -> 178, shadow 153 -> 108.6) and
+# leave alpha untouched. Render the vector source at 512 for clean edges.
+src_svg=pathlib.Path(json.loads((ROOT/'sources.json').read_text())['org.gnome.Settings']['src'])
+with tempfile.TemporaryDirectory() as td:
+    raw=pathlib.Path(td)/'settings_src.png'
+    subprocess.run(['python3',RENDER,str(src_svg),str(raw),'512'],check=True)
+    im=Image.open(raw).convert('RGBA')
+a=np.asarray(im).astype(np.float64)
+lum=a[...,:3]@np.array([0.299,0.587,0.114])
+body=178.0; shadow=body*0.61
+k=(body-shadow)/(246.0-153.0); b=body-k*246.0
+g=np.clip(k*lum+b,0,255)
+out=a.copy(); out[...,0]=g; out[...,1]=g; out[...,2]=g
+save('org.gnome.Settings',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('settings bbox',bbox_alpha(Image.open(ART/'org.gnome.Settings.png')))
+
+# steam: keep the official white piston path, fill it with the original
+# background's vertical gradient and drop the blue circular background.
+# Only the two rings + link are the safe-zone scaling unit; the left rod
+# deliberately bleeds past the safe zone to the container's left edge.
+steam_src=pathlib.Path(ROOT/'raw_inputs'/'steam_logo.svg').read_text()
+steam_path=re.findall(r'<path[^>]*/>', steam_src)[1]
+steam_d=re.search(r'd="([^"]+)"', steam_path).group(1)
+# Extend the rod's two parallel edges past the rounded end cap left by the
+# official circular background, so the Bezeline container border cuts the
+# straight shaft (both edges reach the border) while the main circle stays centered.
+# x_L=-0.3 viewBox units (~art x=3.15) is left of the border (art x~10) but still
+# inside the 1024px art canvas; the far-left closing segment is clipped away.
+_T0=(0.042,29.893); _P0=(17.237,36.98); _B0=(1.302,41.317); _C0=(13.458,46.333)
+_xL=-0.3
+_st=(_P0[1]-_T0[1])/(_P0[0]-_T0[0])
+_sb=(_C0[1]-_B0[1])/(_C0[0]-_B0[0])
+_yT=_T0[1]+_st*(_xL-_T0[0]); _yB=_B0[1]+_sb*(_xL-_B0[0])
+_cap='L.042 29.893s-.398 6.546 1.26 11.424l12.156 5.016'
+assert _cap in steam_d
+steam_d=steam_d.replace(_cap, f'L{_xL:.4f} {_yT:.4f}L{_xL:.4f} {_yB:.4f}L{_C0[0]:.4f} {_C0[1]:.4f}', 1)
+print('steam rod extended: xL', _xL, 'yT', round(_yT,4), 'yB', round(_yB,4))
+steam_stops=[(0,'#111d2e'),(.212,'#051839'),(.407,'#0a1b48'),(.581,'#132e62'),
+             (.738,'#144b7e'),(.873,'#136497'),(1,'#1387b8')]
+steam_stops_svg=''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o,c in steam_stops)
+steam_svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 65 65" width="1024" height="1024">
+<defs><linearGradient id="steamG" gradientUnits="objectBoundingBox" x1="0" y1="0" x2="0" y2="1">{steam_stops_svg}</linearGradient></defs>
+<g transform="translate(.5 .5)"><path d="{steam_d}" fill="url(#steamG)"/></g>
+</svg>'''
+render_svg(steam_svg, 'steam', 1024)
+print('steam bbox',bbox_alpha(Image.open(ART/'steam.png')))
+
+
+# software: drop the shopping bag, keep only the three colorful shapes
+soft_src = pathlib.Path(json.loads((ROOT/'sources.json').read_text())['org.gnome.Software']['src'])
+soft_svg = soft_src.read_text()
+shapes = re.findall(r'<path[^>]*fill="url\(#[abc]\)"[^>]*/>', soft_svg)
+assert len(shapes) == 3, len(shapes)
+soft_shapes = soft_svg[:soft_svg.index('<path')] + ''.join(shapes) + '</svg>'
+render_svg(soft_shapes, 'org.gnome.Software', 512)
+print('software bbox', bbox_alpha(Image.open(ART/'org.gnome.Software.png')))
+
+# ptyxis: drop the original gray rounded tile; the container plate is painted
+# with a gradient sampled from the source screen (#3d3846 -> #241f31). Only the
+# prompt glyphs (> and _) are kept, recolored to the GNOME green accent
+# (#3a944a) and anchored in the bottom-left of the safe zone.
+pty_svg = '''<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<g fill="#3a944a" transform="translate(-147.3 -80.2) scale(6)">
+<path d="m 48 76.777344 l -16 -10.777344 v 6.824219 l 10 6.417969 v 0.199218 l -10 7.121094 v 6.96875 l 16 -11.625 z m 0 0"/>
+<path d="m 50 92 v 4 h 22 v -4 z m 0 0"/>
+</g>
+</svg>'''
+render_svg(pty_svg, 'org.gnome.Ptyxis', 512)
+print('ptyxis bbox', bbox_alpha(Image.open(ART/'org.gnome.Ptyxis.png')))
+
+# hylki: keep the official 2.2.0 vector pattern (airmail envelope + letter) on
+# transparent background; the blue plate is painted by build_theme.py
+hylki_svg = (ROOT/'raw_inputs'/'hylki_logo.svg').read_text()
+render_svg(hylki_svg, 'co.hyprlab.Hylki', 1024)
+print('hylki bbox', bbox_alpha(Image.open(ART/'co.hyprlab.Hylki.png')))
+
+# qq: remove the white rounded tile + its soft shadow; keep the penguin,
+# including the white belly/eyes enclosed by the black outline
+im=load('com.qq.QQ'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]; H,W=rgb.shape[:2]
+af=a[:,:,3]/255.0
+comp=rgb*af[...,None]+255.0*(1-af[...,None])
+mn=comp.min(2); chroma=comp.max(2)-mn
+bgcand=((mn>=185)&(chroma<=20))|(a[:,:,3]<=8)
+seen=np.zeros_like(bgcand,bool); q=deque()
+for x in range(W):
+    for y in (0,H-1):
+        if bgcand[y,x] and not seen[y,x]: seen[y,x]=True; q.append((y,x))
+for y in range(H):
+    for x in (0,W-1):
+        if bgcand[y,x] and not seen[y,x]: seen[y,x]=True; q.append((y,x))
+while q:
+    y,x=q.popleft()
+    for dy,dx in ((1,0),(-1,0),(0,1),(0,-1)):
+        ny,nx=y+dy,x+dx
+        if 0<=ny<H and 0<=nx<W and bgcand[ny,nx] and not seen[ny,nx]:
+            seen[ny,nx]=True; q.append((ny,nx))
+fg=~seen
+dil=seen.copy()
+for _ in range(2):
+    p=np.pad(dil,1,constant_values=False)
+    dil=(p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]|p[1:-1,1:-1]|
+         p[:-2,:-2]|p[:-2,2:]|p[2:,:-2]|p[2:,2:])
+ring=fg&dil
+soft=np.clip((255.0-mn)/135.0,0,1)
+alpha=np.where(fg,1.0,0.0)
+alpha=np.where(ring&(soft<1.0),soft,alpha)
+out=np.zeros_like(a); out[:,:,:3]=rgb; out[:,:,3]=alpha*255
+save('com.qq.QQ',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('qq bbox',bbox_alpha(Image.open(ART/'com.qq.QQ.png')))
+
+# pupgui: drop the white circular backdrop and its shadow ring (radius <= 101);
+# keep the core logo (green arrow, PUPGUI text, orange spark)
+im=load('net.davidotek.pupgui2'); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]; H,W=rgb.shape[:2]
+diff=255.0-rgb.min(2)
+alpha=np.clip(diff/55.0,0,1)*(a[:,:,3]/255.0)
+yy,xx=np.mgrid[0:H,0:W]
+alpha=np.where(np.hypot(xx-127.5,yy-127.5)<=101.0,alpha,0.0)
+out=a.copy(); out[:,:,3]=alpha*255
+save('net.davidotek.pupgui2',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+print('pupgui bbox',bbox_alpha(Image.open(ART/'net.davidotek.pupgui2.png')))
+
+# colored core patterns on white/light rounded tiles: keep chroma, drop the tile
+for n in ['kelivo','quark-drive-lite-tauri','rustdesk','todesk']:
+    im=load(n); a=np.asarray(im).astype(np.float64); rgb=a[:,:,:3]
+    chroma=rgb.max(2)-rgb.min(2)
+    alpha=np.clip((chroma-6.0)/20.0,0,1)*(a[:,:,3]/255.0)
+    out=a.copy(); out[:,:,3]=alpha*255
+    save(n,Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+    print(n,'bbox',bbox_alpha(Image.open(ART/f'{n}.png')))
+
+# waydroid: use the original 512px icon, not the old Colloid white-tile redraw
+wd_src=pathlib.Path('/usr/share/icons/hicolor/512x512/apps/waydroid.png')
+wd_raw=ROOT/'raw_inputs'/'waydroid_original.png'
+wd_raw.write_bytes(wd_src.read_bytes())
+save('waydroid',Image.open(wd_raw).convert('RGBA'))
+print('waydroid bbox',bbox_alpha(Image.open(ART/'waydroid.png')))
+
+
+# ===== 2026-12-27 third batch =====
+# OBS: drop the white ring + soft shadow around the black disc (keep inner white swirl)
+im=load('com.obsproject.Studio'); a=np.asarray(im).astype(np.float64); H,W=a.shape[:2]
+yy,xx=np.mgrid[0:H,0:W]; rr=np.hypot(xx-127.5,yy-127.5)
+a[...,3]=a[...,3]*np.clip((104.5-rr)/1.0,0,1)
+save('com.obsproject.Studio',Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA'))
+print('obs bbox',bbox_alpha(Image.open(ART/'com.obsproject.Studio.png')))
+
+# BakaXL / Koodo: redraw the app background full-bleed (brand gradient taken from
+# Colloid's own background layers), then keep the original rounded artwork on top.
+# Low-alpha shadow padding is ignored via a soft threshold; the original layout/bbox
+# stays unchanged, so the Bezeline squircle clips the extended background (no white edge).
+def full_bleed_bg(im, c0, c1, lift=60.0, gain=190.0):
+    arr=np.asarray(im).astype(np.float64)
+    H,W=arr.shape[:2]
+    yy,xx=np.mgrid[0:H,0:W]
+    t=((xx/(W-1))+(yy/(H-1)))/2.0
+    bg=np.array(c0,dtype=np.float64)[None,None,:]*(1-t[...,None])+np.array(c1,dtype=np.float64)[None,None,:]*t[...,None]
+    a=np.clip((arr[...,3]-lift)/gain,0,1)[...,None]
+    out=arr[...,:3]*a+bg*(1-a)
+    return Image.fromarray(np.clip(np.dstack([out,np.full((H,W),255.0)]),0,255).astype(np.uint8),'RGBA')
+for n,c0,c1 in [
+    ('BakaXL',(0x2B,0xB3,0xEB),(0x0E,0x67,0xAB)),
+    ('io.github.troyeguo.koodo-reader',(0x4B,0x4B,0x4B),(0x24,0x24,0x24)),
+]:
+    save(n,full_bleed_bg(load(n),c0,c1))
+    print(n,'fullbleed bbox',bbox_alpha(Image.open(ART/f'{n}.png')))
+
+# Hust Network Auth: whole icon in original layout, but rebuild the blue background from
+# the source blue (#1e4db5) through Bezeline's container gradient. Remove the original
+# rounded blue plate + clip; cut out the blue monitor screen and avatar person so the
+# gradient background shows through; keep the white wave/text/logo untouched.
+hs=pathlib.Path('/usr/share/icons/hicolor/scalable/apps/io.github.jingyu520626.HustNetworkAuth.svg').read_text()
+h=hs.replace('  <g clip-path="url(#icon-clip)">','  <g>')
+h=h.replace('    <rect x="16" y="16" width="480" height="480" fill="#1e4db5"/>\n\n','')
+old='''    <rect x="87" y="74" width="331" height="215" rx="18" fill="#f7faff"/>
+    <rect x="108" y="94" width="290" height="169" rx="6" fill="#1e4db5"/>'''
+new='''    <rect x="87" y="74" width="331" height="215" rx="18" fill="#f7faff" mask="url(#monitor-screen-cutout)"/>'''
+assert old in h; h=h.replace(old,new,1)
+old='''    <circle cx="398" cy="251" r="78" fill="#1e4db5"/>
+    <circle cx="398" cy="251" r="65.5" fill="#f7faff"/>
+    <circle cx="398" cy="230" r="20" fill="#1e4db5"/>
+    <path d="M359 284 C359 267 371 254 388 252 L408 252 C425 254 437 267 437 284 C437 289 433 292 427 292 L369 292 C363 292 359 289 359 284 Z" fill="#1e4db5"/>'''
+new='''    <circle cx="398" cy="251" r="65.5" fill="#f7faff" mask="url(#avatar-cutout)"/>'''
+assert old in h; h=h.replace(old,new,1)
+masks='''
+    <mask id="monitor-screen-cutout">
+      <rect x="87" y="74" width="331" height="215" rx="18" fill="#fff"/>
+      <rect x="108" y="94" width="290" height="169" rx="6" fill="#000"/>
+    </mask>
+    <mask id="avatar-cutout">
+      <circle cx="398" cy="251" r="65.5" fill="#fff"/>
+      <circle cx="398" cy="230" r="20" fill="#000"/>
+      <path d="M359 284 C359 267 371 254 388 252 L408 252 C425 254 437 267 437 284 C437 289 433 292 427 292 L369 292 C363 292 359 289 359 284 Z" fill="#000"/>
+    </mask>
+'''
+assert '  </defs>' in h; h=h.replace('  </defs>', masks+'  </defs>',1)
+(ROOT/'raw_inputs'/'hust_network_auth_art.svg').write_text(h)
+render_svg(h,'io.github.jingyu520626.HustNetworkAuth',512)
+print('hust bbox',bbox_alpha(Image.open(ART/'io.github.jingyu520626.HustNetworkAuth.png')))
+
+# GNOME Tweaks: delete the light base panel, keep only the two toggle switches.
+tw=pathlib.Path('/usr/share/icons/hicolor/scalable/apps/org.gnome.tweaks.svg').read_text()
+i=tw.index('id="g1769"'); gs=tw.rfind('<g',0,i)
+depth=0; end=None
+for m in re.finditer(r'</?g\b[^>]*>', tw[gs:]):
+    depth += 1 if not m.group(0).startswith('</') else -1
+    if depth==0:
+        end=gs+m.end(); break
+assert end
+tw2=tw[:gs]+tw[end:]
+(ROOT/'raw_inputs'/'org.gnome.tweaks_switches.svg').write_text(tw2)
+render_svg(tw2,'org.gnome.tweaks',512)
+print('tweaks bbox',bbox_alpha(Image.open(ART/'org.gnome.tweaks.png')))
+
+# Motrix: keep only the central white drive ("core"); the purple outer sleeve is
+# redrawn to follow the Bezeline squircle in build_theme.py (with a narrow white gap).
+mim=load('motrix').convert('RGBA'); mw,mh=mim.size; S=4
+mm=Image.new('L',(mw*S,mh*S),0); ImageDraw.Draw(mm).rounded_rectangle([50*S,50*S,206*S,206*S],radius=19*S,fill=255)
+marr=np.asarray(mim).astype(np.float64); mrgb=marr[...,:3]
+alpha=(np.asarray(mm.resize((mw,mh),Image.LANCZOS)).astype(np.float64)/255.0)*(marr[...,3]/255.0)
+mpurple=((mrgb[...,0]-mrgb[...,1]>4)&(mrgb[...,2]-mrgb[...,1]>4))
+alpha[mpurple]=0
+alpha[:49,:]=0; alpha[:,:49]=0; alpha[207:,:]=0; alpha[:,207:]=0
+save('motrix', Image.fromarray(np.clip(np.dstack([mrgb,alpha*255.0]),0,255).astype(np.uint8),'RGBA'))
+print('motrix core bbox',bbox_alpha(Image.open(ART/'motrix.png')))
+
+print('done')
