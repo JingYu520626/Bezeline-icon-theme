@@ -11,11 +11,17 @@ User-facing overview, previews and installation instructions are in
 
 ### Install details and verification
 
-`Inherits=Adwaita,hicolor` in `index.theme` supplies missing application, UI
-and symbolic icons. There are no fixed-size directories. Icon-cache generation
-is skipped because some tools complain about cache keys for symlink targets
-containing spaces; do not keep `.icon-theme.cache` in the installed theme.
-Verify with GTK icon lookup instead:
+`Inherits=Adwaita,breeze,hicolor` in `index.theme` supplies missing application,
+UI and symbolic icons (Adwaita on GNOME, Breeze on KDE, then hicolor). There are
+no fixed-size directories. `install.sh` copies the repo's `scalable/apps`
+symlinks as regular SVG files with `rsync -aL`, excludes `src/` and the
+repository-only docs/tools, and refuses to delete into anything that is not
+empty or an existing Bezeline installation. `gtk-update-icon-cache` rejects
+the directory when an extra, unregistered `src/` directory is present, so
+installs must not contain it. Source filenames contain no spaces as a
+convention. Verify with `tools/verify.py` and GTK icon lookup. The same
+verification and an installer smoke test run in GitHub Actions
+(`.github/workflows/verify.yml`):
 
 ```python
 import gi
@@ -79,18 +85,18 @@ Bezeline-icon-theme/
 `src/apps/` contains natural-language names and no symlinks. Domestic
 software may use short Chinese names (`百度网盘.svg`, `夸克网盘.svg`,
 `微信.svg`, `腾讯会议.svg`, `校园网认证.svg`); long but low-information names
-are shortened (`OnlyOffice.svg`, `Ubisoft Connect.svg`, `Rime.svg`). Common
-brand names keep their usual spelling (`QQ.svg`, `deepseek harness.svg`,
+are shortened (`OnlyOffice.svg`, `Ubisoft-Connect.svg`, `Rime.svg`). Common
+brand names keep their usual spelling (`QQ.svg`, `deepseek-harness.svg`,
 `clash.svg`).
 
 `scalable/apps/` contains only symlinks, named for the IDs applications
 actually use; new applications get reverse-domain IDs. Third-party client
 IDs point to the shared source (`quark-drive-lite-tauri` → `夸克网盘.svg`,
-`lutris_ubisoft-connect` → `Ubisoft Connect.svg`). Aliases share one source:
+`lutris_ubisoft-connect` → `Ubisoft-Connect.svg`). Aliases share one source:
 
 | Icon IDs | Source file |
 | --- | --- |
-| `deepseek-harness`, `deepseek-harness-desktop` | `src/apps/deepseek harness.svg` |
+| `deepseek-harness`, `deepseek-harness-desktop` | `src/apps/deepseek-harness.svg` |
 | `clash-verge` and common Clash-family IDs | `src/apps/clash.svg` |
 
 The complete mapping is the set of symlinks in `scalable/apps/` and the
@@ -144,10 +150,13 @@ Bezeline 的开发文档：仓库结构、图标命名、构建与提取流水�
 
 ### 安装细节与验证
 
-`index.theme` 里的 `Inherits=Adwaita,hicolor` 负责补齐缺失的应用、UI 和
-symbolic 图标。仓库没有固定尺寸目录。软链目标含空格，部分工具生成的缓存会让
-`gtk-update-icon-cache` 报无效键，因此安装时不生成图标缓存，也不要保留
-`.icon-theme.cache`；用 GTK 图标查找验证：
+`index.theme` 里的 `Inherits=Adwaita,breeze,hicolor` 负责补齐缺失的应用、UI 和
+symbolic 图标（GNOME 用 Adwaita，KDE 用 Breeze，再回退 hicolor）。仓库没有固定
+尺寸目录。`install.sh` 会用 `rsync -aL` 把仓库的 `scalable/apps` 软链展开为
+实际 SVG 文件，排除 `src/` 和仓库专用的文档/工具，并在删除目标内容前确认目标为
+空目录或已有的 Bezeline 安装。`gtk-update-icon-cache` 失败的实际原因是安装目录
+里残留了未登记的 `src/` 目录，不是源文件名空格。用 `tools/verify.py` 和 GTK
+图标查找验证；同样的检查与安装脚本快速验证由 GitHub Actions（`.github/workflows/verify.yml`）运行：
 
 ```python
 import gi
@@ -209,17 +218,17 @@ Bezeline-icon-theme/
 `src/apps/` 使用自然语言命名，内部不放软链。国产软件可用简短中文名
 （`百度网盘.svg`、`夸克网盘.svg`、`微信.svg`、`腾讯会议.svg`、
 `校园网认证.svg`）；过长且信息量低的名称精简（`OnlyOffice.svg`、
-`Ubisoft Connect.svg`、`Rime.svg`）；常见品牌名保持常用写法
-（`QQ.svg`、`deepseek harness.svg`、`clash.svg`）。
+`Ubisoft-Connect.svg`、`Rime.svg`）；常见品牌名保持常用写法
+（`QQ.svg`、`deepseek-harness.svg`、`clash.svg`）。
 
 `scalable/apps/` 只放软链，名称是应用实际使用的 ID；新应用使用反域名 ID。
 第三方客户端的 ID 指向共用源文件（`quark-drive-lite-tauri` →
-`夸克网盘.svg`、`lutris_ubisoft-connect` → `Ubisoft Connect.svg`）；共用
+`夸克网盘.svg`、`lutris_ubisoft-connect` → `Ubisoft-Connect.svg`）；共用
 图案的别名指向同一源文件：
 
 | 图标 ID | 源文件 |
 | --- | --- |
-| `deepseek-harness`、`deepseek-harness-desktop` | `src/apps/deepseek harness.svg` |
+| `deepseek-harness`、`deepseek-harness-desktop` | `src/apps/deepseek-harness.svg` |
 | `clash-verge` 及常见 Clash 系 ID | `src/apps/clash.svg` |
 
 完整映射见 `scalable/apps/` 中的软链，以及 `processing/processing.csv`

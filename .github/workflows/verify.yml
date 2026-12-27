@@ -1,0 +1,21 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Verify theme structure and records
+        run: python3 tools/verify.py
+      - name: Check shell syntax
+        run: bash -n install.sh
+      - name: Smoke-test installer
+        run: ./install.sh --no-activate "$RUNNER_TEMP/Bezeline-smoke"

@@ -15,10 +15,17 @@ with the pipeline in [`tools/`](tools/). Original artwork, intermediate files
 and the working copy live in the separate `Bezeline-work` directory outside
 this repository.
 
-Several icon shapes were studied and adapted with reference to the Colloid
-icon theme (GPL-3.0), Dux Icons (MIT), Lisse (MIT), figma-squircle (MIT),
-Haru (artwork CC BY-SA 4.0, code GPL-3.0) and Numix Square (GPL-3.0).
-Design references are kept in the working directory, not in this repository.
+Design conventions were studied with reference to the Colloid icon theme
+(GPL-3.0), Dux Icons (MIT), Lisse (MIT), figma-squircle (MIT), Haru
+(artwork CC BY-SA 4.0, code GPL-3.0) and Numix Square (GPL-3.0).  The
+squircle container is adapted from Dux Icons (MIT; license included below);
+apart from that template, no code or artwork from those projects is included
+in this repository.  Earlier drafts that referenced Colloid artwork were
+replaced: the Clash cat is traced from the official Clash.Meta 512px logo,
+the Xmind ribbons are extracted from the application's own icon and
+recoloured with our own gradient, and the BakaXL/Koodo background colours
+are sampled from their own source icons.  Design references remain in the
+working directory, not in this repository.
 
 ## Container template
 

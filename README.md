@@ -28,8 +28,8 @@ unified. All icons are SVG and scale without fixed-size raster sets.
 ```
 
 `install.sh` copies the runtime files into
-`~/.local/share/icons/Bezeline` for the current user, removes any stale
-`.icon-theme.cache`, and switches the GNOME icon theme with `gsettings`.
+`~/.local/share/icons/Bezeline` for the current user, generates the icon cache
+(`gtk-update-icon-cache`), and switches the GNOME icon theme with `gsettings`.
 Use `./install.sh --no-activate` to skip the GSettings change, or pass a
 custom destination such as `sudo ./install.sh /usr/share/icons/Bezeline` for
 a system-wide install. Artwork stays in `src/apps/`; `scalable/apps/` contains
@@ -62,7 +62,7 @@ Bezeline 是一个 Linux/GNOME 应用图标主题：所有图标共用一个 Dux
 ```
 
 `install.sh` 把运行所需文件复制到当前用户的
-`~/.local/share/icons/Bezeline`，清掉旧 `.icon-theme.cache`，并用
+`~/.local/share/icons/Bezeline`，生成图标缓存（`gtk-update-icon-cache`），并用
 `gsettings` 切换到 GNOME 的 Bezeline 图标主题。`./install.sh --no-activate`
 只安装不切换；也可以指定目录，例如 `sudo ./install.sh /usr/share/icons/Bezeline`
 做系统级安装。图案仍在 `src/apps/`，`scalable/apps/` 只放指向它的相对软链。

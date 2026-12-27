@@ -209,9 +209,9 @@ PLATE_OVERRIDE = {
 }
 GRADIENT_PLATE_OVERRIDE = {
     'linglong-store': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#0B6BFF',1),(.55,'#025BFF',1),(1,'#0044E0',1)]),
-    # BakaXL / Koodo: 背景已铺满方形 art，用原图渐变色填底板，消除边界抗锯齿浅缝
-    'BakaXL': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#2BB3EB',1),(1,'#0E67AB',1)]),
-    'io.github.troyeguo.koodo-reader': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#4B4B4B',1),(1,'#242424',1)]),
+    # BakaXL / Koodo: 背景已铺满方形 art，用从原图取样的渐变色填底板，消除边界抗锯齿浅缝
+    'BakaXL': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#2DB6EC',1),(1,'#0E61A7',1)]),
+    'io.github.troyeguo.koodo-reader': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#484848',1),(1,'#1E1E1E',1)]),
     # Ptyxis: 从原图屏幕渐变取色（screen gradient #3d3846 -> #241f31）
     'org.gnome.Ptyxis': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#3d3846',1),(1,'#241f31',1)]),
 }

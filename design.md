@@ -24,7 +24,7 @@ that table is the authority when it differs from a general rule here.
   1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
-  `Inherits=Adwaita,hicolor`.
+  `Inherits=Adwaita,breeze,hicolor`.
 
 ### 2. Container geometry
 
@@ -189,10 +189,13 @@ Before claiming an icon is done: run the build, sync the repo, install into
 `~/.local/share/icons/Bezeline`, confirm each GTK lookup resolves to the
 installed SVG (`Gtk.IconTheme.lookup_icon`), check the container bounds, and
 regenerate `processing/processing.csv` + `processing/traces/` with
-`tools/generate_maintenance.py`. Some versions of `gtk-update-icon-cache`
-reject symlink keys containing spaces; do not keep `.icon-theme.cache` in the
-installed theme. Light-theme only; dark mode and UI/symbolic icons are
-separate future work.
+`tools/generate_maintenance.py`. `install.sh` dereferences the `scalable/apps`
+symlinks with `rsync -aL`, excludes `src/` and repository-only docs/tools, and
+then regenerates the cache; an unregistered `src/` directory in the installed
+theme — not spaces in source filenames — is what makes
+`gtk-update-icon-cache` reject the cache. Run `tools/verify.py` to check
+source/symlink integrity, and do not commit stale `icon-theme.cache` files.
+Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ## 中文
 
@@ -208,10 +211,10 @@ separate future work.
 - 所有图标为 SVG，viewBox 为 192 × 192，不含固定尺寸的位图档。
 - 84 个真实 SVG 源文件；`scalable/apps/` 通过软链暴露 94 个 ID（生成器
   工作集 85 项：84 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）。
-  其中 76 个 LOGO 图标（73 个按形状近似定尺，3 个按 alpha 加权质心定尺）、
-  8 个整图入容器（TILE）图标、生成器集合中 1 个别名。
+  其中 77 个 LOGO 图标（74 个按形状近似定尺，3 个按 alpha 加权质心定尺）、
+  7 个整图入容器（TILE）图标、生成器集合中 1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
-  `Inherits=Adwaita,hicolor` 回退。
+  `Inherits=Adwaita,breeze,hicolor` 回退。
 
 ### 2. 容器几何
 
@@ -342,6 +345,8 @@ python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 声称某个图标完成前：跑构建、同步仓库、安装到 `~/.local/share/icons/Bezeline`，
 用 `Gtk.IconTheme.lookup_icon` 确认每个 ID 都解析到已安装 SVG，检查容器边界，
 再用 `tools/generate_maintenance.py` 重生成 `processing/processing.csv` 和
-`processing/traces/`。部分版本的 `gtk-update-icon-cache` 会对含空格的软链
-缓存键报错；安装目录中不要保留 `.icon-theme.cache`。目前只有浅色主题；
-暗色和 UI/symbolic 图标属于后续工作。
+`processing/traces/`。`install.sh` 会用 `rsync -aL` 展开 `scalable/apps` 软链，
+排除 `src/` 和仓库专用文档/工具，再自动重建缓存；让 `gtk-update-icon-cache`
+报错的是安装目录中未登记的 `src/` 目录，不是源文件名空格。用
+`tools/verify.py` 检查源文件/软链完整性；不要把旧的 `icon-theme.cache` 提交进
+仓库。目前只有浅色主题；暗色和 UI/symbolic 图标属于后续工作。

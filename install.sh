@@ -54,30 +54,65 @@ if ! command -v rsync >/dev/null 2>&1; then
     exit 1
 fi
 
+# Refuse to --delete into a non-empty directory that is not already a Bezeline
+# theme (e.g. someone pointing at ~/.local/share/icons must not wipe other themes).
+if [[ -e "$DEST" ]]; then
+    if [[ ! -d "$DEST" ]]; then
+        echo "error: DEST is not a directory: $DEST" >&2
+        exit 1
+    fi
+    if [[ -n "$(ls -A -- "$DEST")" ]]; then
+        if [[ ! -f "$DEST/index.theme" ]] || ! grep -qx 'Name=Bezeline' "$DEST/index.theme"; then
+            echo "error: refusing to install into non-empty non-Bezeline directory: $DEST" >&2
+            echo "       choose an empty directory or the existing Bezeline theme directory" >&2
+            exit 1
+        fi
+    fi
+fi
+
 if ! mkdir -p -- "$DEST" 2>/dev/null || [[ ! -w "$DEST" ]]; then
     echo "error: cannot write to $DEST" >&2
     echo "       for a system-wide install run: sudo $0 $DEST" >&2
     exit 1
 fi
 
-# Runtime theme files only.  Keep src/apps because scalable/apps symlinks point
-# at ../../src/apps/*.svg; previews, processing records and tools stay in the repo.
-rsync -a --delete \
-    --exclude='.git' --exclude='.gitignore' --exclude='processing' \
-    --exclude='preview' --exclude='tools' --exclude='install.sh' \
+# Runtime theme only.  --copy-links turns the repo's scalable/apps symlinks into
+# regular SVG files in the installed theme; src/ is repository bookkeeping and
+# must NOT be installed (an extra src/ dir makes gtk-update-icon-cache's
+# validator reject the cache).  --delete is safe because DEST was checked above
+# to be empty or a previous Bezeline installation.
+rsync -aL --delete \
+    --exclude='.git' --exclude='.gitignore' --exclude='.github' \
+    --exclude='src' --exclude='processing' --exclude='preview' --exclude='tools' \
+    --exclude='install.sh' --exclude='README.md' --exclude='DEVELOPMENT.md' \
+    --exclude='design.md' --exclude='CREDITS.md' --exclude='licenses' \
     -- "$SRC/" "$DEST/"
-rm -rf -- "$DEST/processing" "$DEST/preview" "$DEST/tools" "$DEST/.icon-theme.cache"
+rm -rf -- "$DEST/src" "$DEST/processing" "$DEST/preview" "$DEST/tools" "$DEST/licenses" \
+    "$DEST/README.md" "$DEST/DEVELOPMENT.md" "$DEST/design.md" "$DEST/CREDITS.md" \
+    "$DEST/install.sh" "$DEST/.git" "$DEST/.github" "$DEST/.gitignore" \
+    "$DEST/.icon-theme.cache" "$DEST/icon-theme.cache"
 
-FIREFOX_LINK="$DEST/scalable/apps/firefox.svg"
-if [[ ! -f "$DEST/index.theme" || ! -L "$FIREFOX_LINK" ]] || \
-   ! HEADLESS_OK="$(realpath -e -- "$FIREFOX_LINK" 2>/dev/null)"; then
+FIREFOX_ICON="$DEST/scalable/apps/firefox.svg"
+if [[ ! -f "$DEST/index.theme" || ! -f "$FIREFOX_ICON" ]]; then
     echo "error: installed theme looks incomplete: $DEST" >&2
     exit 1
 fi
+if [[ -n "$(find "$DEST/scalable/apps" -maxdepth 1 -type l -print -quit)" ]]; then
+    echo "error: installed theme still contains symlinks: $DEST" >&2
+    exit 1
+fi
 
-# gtk-update-icon-cache can reject this theme because several symlink targets
-# contain spaces.  GTK reads scalable/apps without the cache; delete any stale
-# cache instead of generating one.
+# Source filenames contain no spaces and the installed theme has no extra src/
+# directory, so gtk-update-icon-cache can generate a valid theme cache.
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    if gtk-update-icon-cache -f -t --quiet "$DEST" >/dev/null 2>&1; then
+        echo "Updated icon cache: $DEST/icon-theme.cache"
+    else
+        echo "warning: gtk-update-icon-cache failed; removed stale cache" >&2
+        rm -f -- "$DEST/.icon-theme.cache" "$DEST/icon-theme.cache"
+    fi
+fi
+
 if [[ "$EUID" -eq 0 ]]; then
     echo "Installed to $DEST (system-wide)."
     if [[ "$ACTIVATE" -eq 1 ]]; then
@@ -97,4 +132,4 @@ else
         echo "gsettings not found; activate manually if needed."
     fi
 fi
-echo "No .icon-theme.cache was written; verify with Gtk.IconTheme.lookup_icon if needed."
+echo "Verify with Gtk.IconTheme.lookup_icon if needed."

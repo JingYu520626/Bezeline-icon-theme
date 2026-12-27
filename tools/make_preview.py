@@ -194,6 +194,17 @@ def make_geometry():
     return im.size
 
 
+def trace_path(icon_id):
+    link = REPO / 'scalable' / 'apps' / f'{icon_id}.svg'
+    try:
+        target = link.resolve(strict=True)
+    except FileNotFoundError:
+        target = None
+    if target is not None:
+        return REPO / 'processing' / 'traces' / f'{target.stem}.png'
+    return REPO / 'processing' / 'traces' / f'{icon_id}.png'
+
+
 def make_sizing():
     picks = [
         ('firefox', 'circle (MEC), tail excluded'),
@@ -201,7 +212,7 @@ def make_sizing():
         ('gimp', 'vertical trapezoid'),
         ('bilibili', 'rectangle = pink wordmark only'),
         ('steam', 'circle + rod reaching the edge'),
-        ('com.baidu.NetDisk', 'whole-tile exception'),
+        ('com.baidu.NetDisk', 'cloud core MEC + edge-hugging bar'),
     ]
     W, H = 1200, 900
     im = Image.new('RGB', (W, H), '#F4F6F9')
@@ -211,7 +222,7 @@ def make_sizing():
         r, c = divmod(i, 3)
         x, y = 12 + c * (cw + 2), 12 + r * (ch + 6)
         rounded_card(d, (x, y, x + cw, y + ch), 16)
-        tr = Image.open(REPO / 'processing' / 'traces' / f'{name}.png').convert('RGB')
+        tr = Image.open(trace_path(name)).convert('RGB')
         tr = tr.crop((0, 0, 768, 768)).resize((img, img), Image.LANCZOS)
         im.paste(tr, (x + (cw - img) // 2, y + 16))
         d.text((x + 16, y + 374), name, font=font(15), fill=(35, 46, 57))

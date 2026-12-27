@@ -2,7 +2,7 @@
 """Copy current built SVGs from Bezeline-work/theme into the Bezeline repo src tree.
 
 The repo's scalable/apps/* symlinks define which icon ID maps to which natural-named
-source file. For shared source files (clash.svg, deepseek harness.svg) prefer the
+source file. For shared source files (clash.svg, deepseek-harness.svg) prefer the
 regular built SVG over an alias symlink.
 """
 import json, pathlib, sys, os

@@ -1,0 +1,208 @@
+#!/usr/bin/env python3
+"""Lightweight integrity checks for the Bezeline icon theme repository.
+
+Checks source files, ID symlinks, processing records/traces and index.theme.
+Uses only the Python standard library so it can run in CI.
+"""
+from __future__ import annotations
+
+import csv
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+SRC = REPO / 'src' / 'apps'
+LINKS = REPO / 'scalable' / 'apps'
+PROCESSING = REPO / 'processing'
+CSV_PATH = PROCESSING / 'processing.csv'
+TRACES = PROCESSING / 'traces'
+INDEX = REPO / 'index.theme'
+
+errors: list[str] = []
+warnings: list[str] = []
+
+
+def err(msg: str) -> None:
+    errors.append(msg)
+
+
+def warn(msg: str) -> None:
+    warnings.append(msg)
+
+
+def check_index() -> list[str]:
+    if not INDEX.is_file():
+        err('missing index.theme')
+        return []
+    dirs: list[str] = []
+    inherits = ''
+    in_group = False
+    group = ''
+    for raw in INDEX.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if line.startswith('[') and line.endswith(']'):
+            group = line[1:-1]
+            in_group = False
+            continue
+        if '=' not in line or line.startswith('#'):
+            continue
+        key, value = (p.strip() for p in line.split('=', 1))
+        if group == 'Icon Theme' and key == 'Directories':
+            dirs = [d.strip() for d in value.split(',') if d.strip()]
+        if group == 'Icon Theme' and key == 'Inherits':
+            inherits = value
+        if group in dirs:
+            in_group = True
+    for d in dirs:
+        p = REPO / d
+        if not p.is_dir():
+            err(f'index.theme declares missing directory: {d}')
+        elif not any(p.iterdir()):
+            warn(f'index.theme directory is empty: {d}')
+    if 'scalable/apps' not in dirs:
+        err('index.theme must declare Directories=scalable/apps')
+    if not inherits:
+        warn('index.theme does not declare Inherits')
+    return dirs
+
+
+def check_sources() -> set[str]:
+    if not SRC.is_dir():
+        err('missing src/apps')
+        return set()
+    names: set[str] = set()
+    for p in sorted(SRC.iterdir()):
+        if p.is_symlink():
+            err(f'symlink inside src/apps: {p.name}')
+            continue
+        if not p.is_file() or p.suffix != '.svg':
+            err(f'unexpected entry in src/apps: {p.name}')
+            continue
+        if any(c.isspace() for c in p.name):
+            err(f'whitespace in source filename: {p.name!r}')
+        if p.name.casefold() in {n.casefold() for n in names}:
+            err(f'case-colliding source filename: {p.name}')
+        names.add(p.name)
+        if p.stat().st_size == 0:
+            err(f'empty source SVG: {p.name}')
+        try:
+            ET.parse(p)
+        except ET.ParseError as exc:
+            err(f'invalid SVG/XML {p.name}: {exc}')
+    return names
+
+
+def check_links(src_names: set[str]) -> set[str]:
+    if not LINKS.is_dir():
+        err('missing scalable/apps')
+        return set()
+    ids: set[str] = set()
+    linked_targets: set[str] = set()
+    for p in sorted(LINKS.iterdir()):
+        if not p.is_symlink():
+            err(f'not a symlink in scalable/apps: {p.name}')
+            continue
+        if p.suffix != '.svg':
+            warn(f'non-svg symlink name: {p.name}')
+        try:
+            target = p.resolve(strict=True)
+        except FileNotFoundError:
+            err(f'dangling symlink: {p.name}')
+            continue
+        if target.parent != SRC.resolve():
+            err(f'symlink points outside src/apps: {p.name} -> {target}')
+            continue
+        if not target.is_file():
+            err(f'symlink target is not a file: {p.name}')
+            continue
+        ids.add(p.name[:-4] if p.name.endswith('.svg') else p.name)
+        linked_targets.add(target.name)
+    unlinked = sorted(src_names - linked_targets)
+    if unlinked:
+        err('source SVG(s) with no theme ID symlink: ' + ', '.join(unlinked))
+    return ids
+
+
+def check_processing(src_names: set[str], ids: set[str]) -> None:
+    if not CSV_PATH.is_file():
+        err('missing processing/processing.csv')
+        return
+    try:
+        with CSV_PATH.open(encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.DictReader(f))
+    except OSError as exc:
+        err(f'cannot read processing/processing.csv: {exc}')
+        return
+    if not rows:
+        err('processing/processing.csv has no rows')
+        return
+    required = {'图标ID', '源文件', '定尺图', '模式'}
+    missing_cols = required - set(rows[0])
+    if missing_cols:
+        err('processing.csv missing columns: ' + ', '.join(sorted(missing_cols)))
+        return
+    trace_expected: set[str] = set()
+    csv_ids: set[str] = set()
+    for i, row in enumerate(rows, start=2):
+        icon_id = row['图标ID'].strip()
+        csv_ids.add(icon_id)
+        if icon_id not in ids:
+            err(f'processing.csv line {i}: 图标ID {icon_id!r} has no scalable/apps symlink')
+        source = (REPO / row['源文件'].strip()).resolve()
+        if source.parent != SRC.resolve() or not source.is_file():
+            err(f'processing.csv line {i}: 源文件 not found under src/apps: {row["源文件"]!r}')
+        trace_rel = row['定尺图'].strip()
+        trace = (PROCESSING / trace_rel).resolve()
+        try:
+            trace.relative_to(PROCESSING.resolve())
+        except ValueError:
+            err(f'processing.csv line {i}: 定尺图 escapes processing/: {trace_rel!r}')
+            continue
+        if not trace.is_file():
+            err(f'processing.csv line {i}: trace image missing: {trace_rel!r}')
+        if trace.parent != TRACES.resolve():
+            err(f'processing.csv line {i}: trace image not in processing/traces/: {trace_rel!r}')
+        trace_expected.add(trace.name)
+    csv_sources = {(REPO / r['源文件'].strip()).resolve().name for r in rows}
+    uncovered = sorted(src_names - csv_sources)
+    if uncovered:
+        err('source SVG(s) missing from processing.csv: ' + ', '.join(uncovered))
+    if TRACES.is_dir():
+        actual = {p.name for p in TRACES.iterdir() if p.is_file()}
+        extra = sorted(actual - trace_expected)
+        missing = sorted(trace_expected - actual)
+        if extra:
+            err('extra trace image(s) not referenced by processing.csv: ' + ', '.join(extra))
+        if missing:
+            err('trace image(s) referenced but missing: ' + ', '.join(missing))
+    else:
+        err('missing processing/traces')
+    # CSV ids are a subset of symlink ids; report ids exposed but not in the table.
+    extra_ids = sorted(ids - csv_ids)
+    if extra_ids:
+        warn('theme IDs without processing row (extra aliases): ' + ', '.join(extra_ids))
+
+
+def main() -> int:
+    dirs = check_index()
+    src_names = check_sources()
+    ids = check_links(src_names)
+    check_processing(src_names, ids)
+    for name in ('.icon-theme.cache', 'icon-theme.cache'):
+        if (REPO / name).exists():
+            err(f'cache file must not be committed in the repository: {name}')
+    for w in warnings:
+        print('warning:', w)
+    for e in errors:
+        print('error:', e)
+    if errors:
+        print(f'FAILED: {len(errors)} error(s)')
+        return 1
+    print(f'OK: {len(src_names)} source SVGs, {len(ids)} theme IDs, '
+          f'{len(list(TRACES.glob("*.png")))} trace PNGs, directories={",".join(dirs)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

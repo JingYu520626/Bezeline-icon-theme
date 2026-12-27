@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import re, base64, pathlib, subprocess, math, json, tempfile
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 from collections import deque
 
@@ -91,31 +91,49 @@ out=np.zeros_like(a); out[:,:,3]=alpha*255
 out[:,:,:3]=rgb
 save('com.github.marktext.marktext',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
 
-# xmind: use previous white/orange draft; extract ribbon layer + prebake shadow
-draft=(ROOT/'raw_inputs'/'xmind-swap-colloid-draft.svg').read_text()
-imgs=re.findall(r'<image[^>]+>',draft)
-art_tag=[t for t in imgs if 'filter="url(#ribshadow)"' in t][0]
-m=re.search(r'xlink:href="data:image/png;base64,([^"]+)"',art_tag); layer=base64.b64decode(m.group(1))
-(ART/'xmind_layer_raw.png').write_bytes(layer)
-lay=Image.open(ART/'xmind_layer_raw.png').convert('RGBA'); la=np.asarray(lay).copy()
-# remove faint remnants of the old plate shadow (low alpha)
-al=la[:,:,3]; al[al<40]=0; la[:,:,3]=al
-Image.fromarray(la,'RGBA').save(ART/'xmind_layer.png')
-layer=la.tobytes() if False else None
-# reload cleaned layer into a standalone SVG with original transform/filter
-import io
-buf=io.BytesIO(); Image.fromarray(la,'RGBA').save(buf,format='PNG')
-clean_b64=base64.b64encode(buf.getvalue()).decode()
-tag=re.sub(r'xlink:href="data:image/png;base64,[^"]+"', f'xlink:href="data:image/png;base64,{clean_b64}"', art_tag)
-mdefs=re.search(r'<defs>.*?</defs>',draft,re.S).group(0)
-art_svg=f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">{mdefs}{tag}</svg>'
-render_svg(art_svg,'xmind_art',512)
-ys,xs=np.where(la[:,:,3]>40)
-L=lay.width; s=56.002/L
-print('xmind layer bbox source', (int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1)))
-imbb=(4+xs.min()*s,3.9686+ys.min()*s,4+(xs.max()+1)*s,3.9686+(ys.max()+1)*s)
-print('xmind bbox in 64:',imbb,'in 512:',tuple(v*8 for v in imbb))
-save('net.xmind.XMind',Image.open(ART/'xmind_art.png').convert('RGBA'))
+# xmind: derive the ribbons from the app's own official 512px icon (source_png), not
+# from any third-party theme. Keep the native 512px resolution, use the official
+# white/pink shading as luminance modulation for our orange gradient, and give the
+# ribbons a two-layer soft shadow. The BBOX stays (101,101,411,412) at 512px.
+xm_im=load('net.xmind.XMind'); xm_a=np.asarray(xm_im).astype(np.float64)
+xm_rgb=xm_a[...,:3]; xm_al=xm_a[...,3]/255.0
+xm_mn=xm_rgb.min(2)
+xm_lum=0.299*xm_rgb[...,0]+0.587*xm_rgb[...,1]+0.114*xm_rgb[...,2]
+xm_alpha=np.clip((xm_mn-110.0)/50.0,0,1)*xm_al
+xm_region=np.zeros_like(xm_alpha); xm_region[101:412,101:411]=1.0
+xm_alpha*=xm_region
+# vertical base gradient over the official ribbon extent (312 px tall bbox)
+xm_stops=[(0.0,(246,142,68)),(0.35,(242,119,55)),(0.70,(226,86,43)),(1.0,(203,57,28))]
+xm_base=np.zeros((512,3))
+for yy in range(512):
+    tt=float(np.clip((yy-101)/311.0,0,1))
+    for i in range(len(xm_stops)-1):
+        o0,c0=xm_stops[i]; o1,c1=xm_stops[i+1]
+        if (o0<=tt<=o1) or i==len(xm_stops)-2:
+            k=float(np.clip((tt-o0)/(o1-o0),0,1))
+            xm_base[yy]=np.array(c0)*(1-k)+np.array(c1)*k
+            break
+xm_shade=np.clip((xm_lum/255.0-0.80)/(0.19),0,1)
+xm_factor=0.80+0.32*xm_shade
+xm_col=np.clip(xm_base[:,None,:]*xm_factor[...,None],0,255).astype(np.uint8)
+xm_rib=Image.fromarray(xm_col,'RGB').convert('RGBA')
+xm_layer=Image.fromarray((xm_alpha*255.0).clip(0,255).astype(np.uint8),'L')
+xm_rib.putalpha(xm_layer)
+def xm_shadow_layer(mask, dx, dy, color):
+    lay=Image.new('RGBA',(512,512),color+(0,)); lay.putalpha(mask)
+    out=Image.new('RGBA',(512,512),(0,0,0,0)); out.alpha_composite(lay,(dx,dy))
+    return out
+xm_close=xm_layer.filter(ImageFilter.GaussianBlur(3.0)).point(lambda v:int(v*0.22))
+xm_ambient=xm_layer.filter(ImageFilter.GaussianBlur(11.0)).point(lambda v:int(v*0.16))
+# third layer: broad downward drop shadow below the ribbons
+xm_drop=xm_layer.filter(ImageFilter.GaussianBlur(6.0)).point(lambda v:int(v*0.28))
+xm_out=Image.new('RGBA',(512,512),(0,0,0,0))
+xm_out.alpha_composite(xm_shadow_layer(xm_drop,0,10,(62,22,0)))
+xm_out.alpha_composite(xm_shadow_layer(xm_ambient,2,7,(118,35,0)))
+xm_out.alpha_composite(xm_shadow_layer(xm_close,1,2,(90,24,0)))
+xm_out.alpha_composite(xm_rib)
+save('net.xmind.XMind',xm_out)
+print('xmind bbox',bbox_alpha(xm_out))
 
 # audacity: extract pink logo from dark purple background
 im=load('org.audacityteam.Audacity'); a=np.asarray(im).astype(np.float64)
@@ -147,8 +165,8 @@ out=np.zeros_like(a); out[:,:,:3]=np.clip(grad*fac,0,255); out[:,:,3]=alpha*255
 save('com.tencent.wemeet',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
 print('meet bbox',bbox_alpha(Image.open(ART/'com.tencent.wemeet.png')))
 
-# clash-verge: original Clash classic grey sitting cat (vector from the old icon,
-# raw_inputs/clash_cat.svg; #333 cat with eyes/mouth holes)
+# clash-verge: official Clash.Meta logo (raw_inputs/clash-meta-official.png, 512px RGBA)
+# traced to vector by potrace into raw_inputs/clash_cat.svg; gradient #225088.. added by us
 render_svg((ROOT/'raw_inputs'/'clash_cat.svg').read_text(),'clash_cat_tmp',1024)
 save('clash-verge',Image.open(ART/'clash_cat_tmp.png').convert('RGBA'))
 (ROOT/'clash_cat_tmp.svg').unlink(missing_ok=True)
@@ -351,10 +369,10 @@ a[...,3]=a[...,3]*np.clip((104.5-rr)/1.0,0,1)
 save('com.obsproject.Studio',Image.fromarray(np.clip(a,0,255).astype(np.uint8),'RGBA'))
 print('obs bbox',bbox_alpha(Image.open(ART/'com.obsproject.Studio.png')))
 
-# BakaXL / Koodo: redraw the app background full-bleed (brand gradient taken from
-# Colloid's own background layers), then keep the original rounded artwork on top.
-# Low-alpha shadow padding is ignored via a soft threshold; the original layout/bbox
-# stays unchanged, so the Bezeline squircle clips the extended background (no white edge).
+# BakaXL / Koodo: redraw the app background full-bleed using colours sampled from the
+# app's own source icon; keep the original rounded artwork on top. Low-alpha shadow
+# padding is ignored via a soft threshold; the original layout/bbox stays unchanged, so
+# the Bezeline squircle clips the extended background (no white edge).
 def full_bleed_bg(im, c0, c1, lift=60.0, gain=190.0):
     arr=np.asarray(im).astype(np.float64)
     H,W=arr.shape[:2]
@@ -365,8 +383,8 @@ def full_bleed_bg(im, c0, c1, lift=60.0, gain=190.0):
     out=arr[...,:3]*a+bg*(1-a)
     return Image.fromarray(np.clip(np.dstack([out,np.full((H,W),255.0)]),0,255).astype(np.uint8),'RGBA')
 for n,c0,c1 in [
-    ('BakaXL',(0x2B,0xB3,0xEB),(0x0E,0x67,0xAB)),
-    ('io.github.troyeguo.koodo-reader',(0x4B,0x4B,0x4B),(0x24,0x24,0x24)),
+    ('BakaXL',(45,182,236),(14,97,167)),
+    ('io.github.troyeguo.koodo-reader',(72,72,72),(30,30,30)),
 ]:
     save(n,full_bleed_bg(load(n),c0,c1))
     print(n,'fullbleed bbox',bbox_alpha(Image.open(ART/f'{n}.png')))
