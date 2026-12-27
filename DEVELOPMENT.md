@@ -13,15 +13,45 @@ User-facing overview, previews and installation instructions are in
 
 `Inherits=Adwaita,breeze,hicolor` in `index.theme` supplies missing application,
 UI and symbolic icons (Adwaita on GNOME, Breeze on KDE, then hicolor). There are
-no fixed-size directories. `install.sh` copies the repo's `scalable/apps`
-symlinks as regular SVG files with `rsync -aL`, excludes `src/` and the
-repository-only docs/tools, and refuses to delete into anything that is not
-empty or an existing Bezeline installation. `gtk-update-icon-cache` rejects
-the directory when an extra, unregistered `src/` directory is present, so
-installs must not contain it. Source filenames contain no spaces as a
-convention. Verify with `tools/verify.py` and GTK icon lookup. The same
-verification and an installer smoke test run in GitHub Actions
-(`.github/workflows/verify.yml`):
+no fixed-size directories. `install.sh` needs only bash and coreutils (no
+`rsync`): it copies `scalable/apps` symlinks as regular SVG files while
+dereferencing them, installs `index.theme`, `LICENSE` and `licenses/`, and
+refuses to replace a non-empty directory that is not already a Bezeline
+installation. `src/`, `processing/`, `preview/`, `tools/` and repository docs
+are not installed. `gtk-update-icon-cache` rejects the directory when an extra,
+unregistered `src/` directory is present, so installs must not contain it; a
+failed cache update is treated as an error. `./uninstall.sh [DEST]` removes
+only a directory whose `index.theme` declares `Name=Bezeline` and does not
+change GSettings.
+
+Dependencies for the **build/verification tools** (the installed theme itself
+has no runtime dependencies beyond GTK's SVG loading):
+
+- Python 3.10+ with Pillow and NumPy — `pip install -r requirements.txt`.
+- SVG rendering (preview, traces, `verify_render.py`): PyGObject with Rsvg 2.0
+  and pycairo. Debian/Ubuntu: `python3-gi python3-cairo gir1.2-rsvg-2.0`
+  (plus `librsvg2-bin`); Fedora: `python3-gobject python3-cairo librsvg2`.
+- Optional GTK lookup checks: PyGObject typelibs `gir1.2-gtk-3.0` /
+  `gir1.2-gtk-4.0` (Debian/Ubuntu) or `gtk3`/`gtk4` (Fedora). Without a
+  display, run them under `xvfb-run -a` (package `xvfb` / `xorg-x11-server-Xvfb`).
+- Shell scripts need bash, coreutils, `gtk-update-icon-cache` (optional) and
+  `gsettings` (optional, for activation).
+
+Verification from the repository root:
+
+```sh
+python3 tools/verify.py                 # structure, CSV, traces, licence-register coverage
+python3 tools/generate_artwork_licenses.py   # regenerate the per-ID licence register
+python3 tools/verify_render.py          # Rsvg rendering of every exposed ID
+./install.sh --no-activate "$RUNNER_TEMP/xdg/icons/Bezeline"
+XDG_DATA_HOME="$RUNNER_TEMP/xdg" python3 tools/verify_gtk.py gtk3
+XDG_DATA_HOME="$RUNNER_TEMP/xdg" python3 tools/verify_gtk.py gtk4
+```
+
+The same structure check, artwork-register sync, Rsvg render, installer/cache
+smoke test (including `LICENSE` and `licenses/Dux-MIT.txt`), GTK 3/GTK 4
+lookups and uninstall smoke test run in GitHub Actions
+(`.github/workflows/verify.yml`). Direct lookup equivalent for GTK 3:
 
 ```python
 import gi
@@ -58,17 +88,21 @@ Bezeline-icon-theme/
 ├── DEVELOPMENT.md       this development documentation (bilingual)
 ├── design.md            bilingual design specification
 ├── install.sh           install/activate script, or install to a custom DEST
+├── uninstall.sh         remove an installed Bezeline directory (explicit)
+├── requirements.txt     Python packages for the build/maintenance tools
 ├── index.theme          GTK icon theme metadata
-├── LICENSE              MIT licence for Bezeline itself
+├── LICENSE              MIT licence for Bezeline's own code/docs
 ├── CREDITS.md           artwork sources, references and trademark notice
 ├── licenses/            third-party licence texts (Dux Icons MIT, …)
 ├── preview/             README/design illustrations (hero, gallery, geometry, …)
 ├── processing/
 │   ├── processing.md    processing-table guide and trace legend
 │   ├── processing.csv   per-icon sizing, background and reproduction records
+│   ├── artwork-licenses.csv   per-ID artwork provenance/licence register
 │   └── traces/          annotated sizing traces (84, one per src/apps SVG)
 ├── scalable/apps/       symlinks only; names are the IDs used by applications
 ├── src/apps/            real, hand-named SVG sources (84 files)
+├── .github/workflows/   verify.yml — structure, render, GTK and installer checks
 └── tools/               container template and the build/extraction pipeline
     ├── container.svg    reusable Dux squircle container
     ├── render_svg.py    SVG → PNG renderer (PyGObject/Rsvg)
@@ -77,7 +111,11 @@ Bezeline-icon-theme/
     ├── build_theme.py
     ├── sync_repo.py
     ├── make_preview.py
-    └── generate_maintenance.py
+    ├── generate_maintenance.py
+    ├── generate_artwork_licenses.py
+    ├── verify.py        structure and records check (stdlib)
+    ├── verify_render.py Rsvg render of all exposed IDs
+    └── verify_gtk.py    GTK 3 / GTK 4 lookup of all exposed IDs
 ```
 
 ### Naming
@@ -109,7 +147,13 @@ plate/background, figure-ground colour swap, artwork modification or partial
 use, extraction/redraw recipe, safe-zone size, approximation shape and
 parameters, centroid/anchor override, protrusions and edge-hugging parts,
 status and the matching trace. `processing/processing.md` documents the
-columns and the trace legend.
+columns and the trace legend. `processing/artwork-licenses.csv` is the
+per-ID artwork provenance/licence register generated by
+`tools/generate_artwork_licenses.py`; third-party brand artwork is explicitly
+marked `待核实` until a licence or authorisation is actually verified (an
+application's software licence or this repository's MIT licence does not by
+itself grant artwork rights). `tools/verify.py` checks that every exposed ID
+has a register row.
 
 The pipeline that produced the icons is included in `tools/`:
 
@@ -120,28 +164,37 @@ python3 tools/build_theme.py
 python3 tools/sync_repo.py
 python3 tools/make_preview.py
 python3 tools/generate_maintenance.py
+python3 tools/generate_artwork_licenses.py
 ```
 
-Build scripts use Python 3 with Pillow and NumPy; `render_svg.py` needs
-PyGObject/Rsvg. Source artwork and intermediate files stay in
-`Bezeline-work/`; the repository contains the reproducible records, scripts,
-sources and previews. The comparison experiments were dropped from
-the repository once their decisions were recorded in `processing.csv`.
+Build scripts use Python 3 with Pillow and NumPy (`requirements.txt`);
+`render_svg.py` needs PyGObject/Rsvg and pycairo. Source artwork and
+intermediate files stay in `Bezeline-work/`; the repository contains the
+reproducible records, scripts, sources and previews. The artwork register is
+regenerated with:
+
+```sh
+python3 tools/generate_artwork_licenses.py
+```
 
 ### Documentation
 
 - [design.md](design.md) — container geometry, sizing, colour and background rules
 - [processing/processing.md](processing/processing.md) — processing columns, trace legend and update workflow
 - [processing/processing.csv](processing/processing.csv) — per-icon records
+- [processing/artwork-licenses.csv](processing/artwork-licenses.csv) — per-ID artwork provenance and licence status
 - [processing/traces/](processing/traces/) — annotated sizing traces
 - [CREDITS.md](CREDITS.md) — artwork sources, reference projects and licences
 
 ### License
 
-The Bezeline theme structure and documentation are MIT licensed
-(see [LICENSE](LICENSE)). Third-party application artwork and brands remain
-the property of their respective owners. Dux Icons' MIT notice is in
-[licenses/Dux-MIT.txt](licenses/Dux-MIT.txt).
+The Bezeline theme structure, documentation and scripts are MIT licensed
+(see [LICENSE](LICENSE)). That licence does not cover third-party application
+artwork or brands; provenance and per-icon licence status are recorded in
+`processing/artwork-licenses.csv`, and third-party artwork is marked for
+verification where no explicit licence has been confirmed. Dux Icons' MIT
+notice is in [licenses/Dux-MIT.txt](licenses/Dux-MIT.txt) and is included in
+installed themes.
 
 ## 中文
 
@@ -152,11 +205,40 @@ Bezeline 的开发文档：仓库结构、图标命名、构建与提取流水�
 
 `index.theme` 里的 `Inherits=Adwaita,breeze,hicolor` 负责补齐缺失的应用、UI 和
 symbolic 图标（GNOME 用 Adwaita，KDE 用 Breeze，再回退 hicolor）。仓库没有固定
-尺寸目录。`install.sh` 会用 `rsync -aL` 把仓库的 `scalable/apps` 软链展开为
-实际 SVG 文件，排除 `src/` 和仓库专用的文档/工具，并在删除目标内容前确认目标为
-空目录或已有的 Bezeline 安装。`gtk-update-icon-cache` 失败的实际原因是安装目录
-里残留了未登记的 `src/` 目录，不是源文件名空格。用 `tools/verify.py` 和 GTK
-图标查找验证；同样的检查与安装脚本快速验证由 GitHub Actions（`.github/workflows/verify.yml`）运行：
+尺寸目录。`install.sh` 只依赖 bash 和 coreutils（不需要 `rsync`）：它把
+`scalable/apps` 软链展开为普通 SVG 文件，安装 `index.theme`、`LICENSE` 和
+`licenses/`，并在覆盖前确认目标为空目录或已有的 Bezeline 安装；
+`src/`、`processing/`、`preview/`、`tools/` 和仓库文档不安装。
+`gtk-update-icon-cache` 失败的实际原因是安装目录里残留了未登记的 `src/`
+目录，不是源文件名空格；缓存更新失败现在按错误处理。`./uninstall.sh [DEST]`
+只删除 `index.theme` 声明 `Name=Bezeline` 的目录，不会自动改 GSettings。
+
+**构建/验证工具**依赖（安装后的主题本身只需 GTK 的 SVG 支持）：
+
+- Python 3.10+、Pillow、NumPy：`pip install -r requirements.txt`。
+- SVG 渲染（预览、定尺图、`verify_render.py`）：PyGObject + Rsvg 2.0 与
+  pycairo。Debian/Ubuntu：`python3-gi python3-cairo gir1.2-rsvg-2.0`
+  （另可装 `librsvg2-bin`）；Fedora：`python3-gobject python3-cairo librsvg2`。
+- 可选 GTK 查找检查：PyGObject typelib（Debian/Ubuntu：`gir1.2-gtk-3.0`、
+  `gir1.2-gtk-4.0`；Fedora：`gtk3`、`gtk4`）。无显示环境时用
+  `xvfb-run -a`（软件包 `xvfb` / `xorg-x11-server-Xvfb`）。
+- Shell 脚本需要 bash、coreutils；`gtk-update-icon-cache`（可选）和
+  `gsettings`（可选，用于切换主题）。
+
+在仓库根目录验证：
+
+```sh
+python3 tools/verify.py                 # 结构、CSV、定尺图、许可登记覆盖
+python3 tools/generate_artwork_licenses.py   # 重新生成每 ID 图稿许可登记
+python3 tools/verify_render.py          # 用 Rsvg 渲染所有暴露的图标 ID
+./install.sh --no-activate "$RUNNER_TEMP/xdg/icons/Bezeline"
+XDG_DATA_HOME="$RUNNER_TEMP/xdg" python3 tools/verify_gtk.py gtk3
+XDG_DATA_HOME="$RUNNER_TEMP/xdg" python3 tools/verify_gtk.py gtk4
+```
+
+GitHub Actions（`.github/workflows/verify.yml`）会运行同样的结构检查、图稿登记
+同步检查、Rsvg 渲染、安装/缓存快速验证（含 `LICENSE` 与
+`licenses/Dux-MIT.txt`）、GTK 3/GTK 4 查找和卸载快速验证。GTK 3 的直接查找写法：
 
 ```python
 import gi
@@ -191,17 +273,21 @@ Bezeline-icon-theme/
 ├── DEVELOPMENT.md       本开发文档（中英双语）
 ├── design.md            设计规范（中英双语）
 ├── install.sh           安装/切换脚本（或安装到指定目录）
+├── uninstall.sh        卸载已安装的 Bezeline 目录（显式操作）
+├── requirements.txt    构建/维护工具的 Python 依赖
 ├── index.theme          GTK 图标主题元数据
-├── LICENSE              Bezeline 自身的 MIT 许可
+├── LICENSE              Bezeline 自有代码/文档的 MIT 许可
 ├── CREDITS.md           图案来源、参考项目与商标声明
 ├── licenses/            第三方许可文本（Dux Icons MIT 等）
 ├── preview/             README/设计文档用预览图（总览、几何图等）
 ├── processing/
 │   ├── processing.md    处理表说明与作图痕迹图例
 │   ├── processing.csv   每个图标定尺、背景与复现记录
+│   ├── artwork-licenses.csv   每个 ID 的图稿来源/许可登记
 │   └── traces/          定尺作图痕迹（84 张，与 src/apps SVG 同名）
 ├── scalable/apps/       只放软链，名称为应用实际使用的 ID
 ├── src/apps/            真实 SVG 源文件（84 个，自然语言命名）
+├── .github/workflows/   verify.yml：结构、渲染、GTK 与安装检查
 └── tools/               容器模板与构建/提取流水线
     ├── container.svg    可复用的 Dux squircle 容器模板
     ├── render_svg.py    SVG → PNG 渲染器（PyGObject/Rsvg）
@@ -210,7 +296,11 @@ Bezeline-icon-theme/
     ├── build_theme.py
     ├── sync_repo.py
     ├── make_preview.py
-    └── generate_maintenance.py
+    ├── generate_maintenance.py
+    ├── generate_artwork_licenses.py
+    ├── verify.py        结构/记录检查（标准库）
+    ├── verify_render.py 全部暴露 ID 的 Rsvg 渲染检查
+    └── verify_gtk.py    GTK 3 / GTK 4 查找检查
 ```
 
 ### 命名
@@ -240,6 +330,10 @@ Bezeline-icon-theme/
 图案与背景颜色、图案修改/局部使用、图案处理记录、安全区大小、近似形状与参数、
 质心/锚点覆盖、突出部或贴边部件、状态，以及对应的定尺图。
 `processing/processing.md` 说明各列口径和作图痕迹图例。
+`processing/artwork-licenses.csv` 是由 `tools/generate_artwork_licenses.py`
+生成的每 ID 图稿来源/许可登记；第三方品牌图稿在取得并核实明确许可/授权前
+一律标 `待核实`（应用自身代码的许可证或本仓库的 MIT 许可都不能代替图稿授权）。
+`tools/verify.py` 会检查每个暴露 ID 都有登记行。
 
 生成这些图标与记录的流水线位于 `tools/`：
 
@@ -250,22 +344,31 @@ python3 tools/build_theme.py
 python3 tools/sync_repo.py
 python3 tools/make_preview.py
 python3 tools/generate_maintenance.py
+python3 tools/generate_artwork_licenses.py
 ```
 
-构建脚本需要 Python 3、Pillow 和 NumPy；`render_svg.py` 需要 PyGObject/Rsvg。
-原版素材和中间文件留在 `Bezeline-work/`；发布仓库保存可复现的记录、脚本、
-图标源文件和预览图。对比实验在结论写入 `processing.csv` 后已从仓库删除。
+构建脚本需要 Python 3、Pillow 和 NumPy（见 `requirements.txt`）；
+`render_svg.py` 需要 PyGObject/Rsvg 和 pycairo。原版素材和中间文件留在
+`Bezeline-work/`；发布仓库保存可复现的记录、脚本、图标源文件和预览图。
+图稿许可登记用下列命令重新生成：
+
+```sh
+python3 tools/generate_artwork_licenses.py
+```
 
 ### 文档
 
 - [design.md](design.md) — 容器几何、定尺、颜色与背景规则
 - [processing/processing.md](processing/processing.md) — 处理表列说明、作图痕迹图例与更新流程
 - [processing/processing.csv](processing/processing.csv) — 每个图标的处理记录
+- [processing/artwork-licenses.csv](processing/artwork-licenses.csv) — 每个 ID 的图稿来源与许可状态
 - [processing/traces/](processing/traces/) — 定尺作图痕迹
 - [CREDITS.md](CREDITS.md) — 图案来源、参考项目与许可
 
 ### 许可
 
-Bezeline 的主题结构与文档采用 MIT 许可（见 [LICENSE](LICENSE)）。
-第三方应用的图案与品牌归各自权利人所有；Dux Icons 的 MIT 声明保存在
-[licenses/Dux-MIT.txt](licenses/Dux-MIT.txt)。
+Bezeline 的主题结构、文档与脚本采用 MIT 许可（见 [LICENSE](LICENSE)）。
+该许可不涵盖第三方应用图案与品牌；各图标的来源与许可状态见
+`processing/artwork-licenses.csv`（未确认明确许可的第三方图稿标为待核实）。
+Dux Icons 的 MIT 声明保存在 [licenses/Dux-MIT.txt](licenses/Dux-MIT.txt)，也会
+随主题安装到 `licenses/` 目录。

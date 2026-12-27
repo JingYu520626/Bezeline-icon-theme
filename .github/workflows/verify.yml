@@ -5,17 +5,62 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      XDG_DATA_HOME: ${{ runner.temp }}/xdg
+      GDK_BACKEND: x11
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Verify theme structure and records
+
+      - name: Install check dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-gi python3-cairo gir1.2-rsvg-2.0 \
+            gir1.2-gtk-3.0 gir1.2-gtk-4.0 gtk-update-icon-cache xvfb
+
+      - name: Verify theme structure, processing records and licence register
         run: python3 tools/verify.py
+
+      - name: Check artwork licence register is in sync
+        run: |
+          python3 tools/generate_artwork_licenses.py
+          git diff --exit-code -- processing/artwork-licenses.csv
+
+      - name: Render every exposed icon with Rsvg
+        run: /usr/bin/python3 tools/verify_render.py
+
       - name: Check shell syntax
-        run: bash -n install.sh
-      - name: Smoke-test installer
-        run: ./install.sh --no-activate "$RUNNER_TEMP/Bezeline-smoke"
+        run: |
+          bash -n install.sh
+          bash -n uninstall.sh
+
+      - name: Smoke-test installer, cache and bundled licences
+        run: |
+          ./install.sh --no-activate
+          DEST="$XDG_DATA_HOME/icons/Bezeline"
+          test -s "$DEST/icon-theme.cache"
+          test -f "$DEST/LICENSE"
+          test -f "$DEST/licenses/Dux-MIT.txt"
+          test ! -e "$DEST/src"
+          test -f "$DEST/scalable/apps/firefox.svg"
+          test ! -L "$DEST/scalable/apps/firefox.svg"
+
+      - name: GTK 3 lookup of every exposed icon ID
+        run: xvfb-run -a /usr/bin/python3 tools/verify_gtk.py gtk3
+
+      - name: GTK 4 lookup of every exposed icon ID
+        run: xvfb-run -a /usr/bin/python3 tools/verify_gtk.py gtk4
+
+      - name: Smoke-test uninstall
+        run: |
+          ./uninstall.sh "$XDG_DATA_HOME/icons/Bezeline"
+          test ! -e "$XDG_DATA_HOME/icons/Bezeline"

@@ -17,6 +17,7 @@ LINKS = REPO / 'scalable' / 'apps'
 PROCESSING = REPO / 'processing'
 CSV_PATH = PROCESSING / 'processing.csv'
 TRACES = PROCESSING / 'traces'
+ARTWORK_LICENSES = PROCESSING / 'artwork-licenses.csv'
 INDEX = REPO / 'index.theme'
 
 errors: list[str] = []
@@ -184,11 +185,75 @@ def check_processing(src_names: set[str], ids: set[str]) -> None:
         warn('theme IDs without processing row (extra aliases): ' + ', '.join(extra_ids))
 
 
+
+def check_artwork_licenses(ids: set[str], src_names: set[str]) -> None:
+    """Every exposed icon ID must have a provenance/licence record.
+
+    The licence status itself may be '待核实' for third-party brand artwork;
+    this check only guarantees that the audit register is complete and
+    internally consistent, not that redistribution rights have been granted.
+    """
+    if not ARTWORK_LICENSES.is_file():
+        err('missing processing/artwork-licenses.csv')
+        return
+    try:
+        with ARTWORK_LICENSES.open(encoding='utf-8-sig', newline='') as f:
+            rows = list(csv.DictReader(f))
+    except OSError as exc:
+        err(f'cannot read processing/artwork-licenses.csv: {exc}')
+        return
+    if not rows:
+        err('processing/artwork-licenses.csv has no rows')
+        return
+    required = {'图标ID', '源文件', '原版来源', '来源类型',
+                '图稿许可证/授权状态', '核实说明'}
+    missing_cols = required - set(rows[0])
+    if missing_cols:
+        err('artwork-licenses.csv missing columns: ' + ', '.join(sorted(missing_cols)))
+        return
+    seen: set[str] = set()
+    pending = 0
+    for i, row in enumerate(rows, start=2):
+        icon_id = row['图标ID'].strip()
+        if icon_id in seen:
+            err(f'artwork-licenses.csv line {i}: duplicate 图标ID {icon_id!r}')
+        seen.add(icon_id)
+        if icon_id not in ids:
+            err(f'artwork-licenses.csv line {i}: unknown 图标ID {icon_id!r}')
+        link = LINKS / f'{icon_id}.svg'
+        row_src = row['源文件'].strip()
+        if not link.is_symlink():
+            err(f'artwork-licenses.csv line {i}: no symlink for {icon_id!r}')
+        else:
+            try:
+                target = link.resolve(strict=True)
+            except FileNotFoundError:
+                err(f'artwork-licenses.csv line {i}: dangling symlink for {icon_id!r}')
+            else:
+                if target.name != Path(row_src).name or target.parent != SRC.resolve():
+                    err(f'artwork-licenses.csv line {i}: 源文件 {row_src!r} does not match {icon_id}.svg target')
+        if not row['原版来源'].strip() or row['原版来源'].strip() == '—':
+            err(f'artwork-licenses.csv line {i}: empty 原版来源 for {icon_id!r}')
+        if not row['图稿许可证/授权状态'].strip():
+            err(f'artwork-licenses.csv line {i}: empty 图稿许可证/授权状态 for {icon_id!r}')
+        if row['图稿许可证/授权状态'].strip().startswith('待核实'):
+            pending += 1
+    missing = sorted(ids - seen)
+    if missing:
+        err('theme ID(s) missing from artwork-licenses.csv: ' + ', '.join(missing))
+    extra = sorted(seen - ids)
+    if extra:
+        err('artwork-licenses.csv has IDs without symlink: ' + ', '.join(extra))
+    if pending:
+        warn(f'artwork-licenses.csv: {pending} of {len(rows)} artwork entries are still 待核实 (third-party artwork licence/authorisation not verified)')
+
+
 def main() -> int:
     dirs = check_index()
     src_names = check_sources()
     ids = check_links(src_names)
     check_processing(src_names, ids)
+    check_artwork_licenses(ids, src_names)
     for name in ('.icon-theme.cache', 'icon-theme.cache'):
         if (REPO / name).exists():
             err(f'cache file must not be committed in the repository: {name}')

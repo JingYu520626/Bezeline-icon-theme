@@ -301,6 +301,7 @@ NOTE_EXTRA = {
 # gradient, no swap, no modification, safe zone 126. Only special cases are annotated
 # so the table can be scanned quickly; details are in these notes.
 SOURCE_OVERRIDE = {
+    'clash-verge': 'MetaCubeX/Clash.Meta 官方 logo（docs/logo.png；工作区副本 Gnome-AppIndicator-Icons/sources/clash-meta.png，512×512）；应用原图标 clash-verge.png 仅作尺寸参考',
     'lutris_ubisoft-connect':
         'Lutris 自带 Ubisoft Connect 图标（source_png/lutris_ubisoft-connect.png；sources.json 的 src=image-missing 已失效）',
     'waydroid':

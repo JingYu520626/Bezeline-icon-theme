@@ -1,0 +1,4 @@
+# Python packages used by the Bezeline build/maintenance scripts.
+# SVG rendering and GTK lookup tests also need system packages; see DEVELOPMENT.md.
+Pillow>=10.0
+numpy>=1.26

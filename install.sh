@@ -2,6 +2,11 @@
 # Install the Bezeline icon theme.
 #   ./install.sh [--no-activate] [DEST]
 # Default DEST: ${XDG_DATA_HOME:-$HOME/.local/share}/icons/Bezeline
+#
+# No rsync dependency: the runtime theme is staged with cp. Symlinks in
+# scalable/apps are dereferenced to regular SVG files. Repository-only files
+# (src/, processing/, preview/, tools/, docs) are not installed; the theme
+# LICENSE and third-party licence texts (Dux Icons MIT) are included.
 set -euo pipefail
 
 usage() {
@@ -26,8 +31,8 @@ for arg in "$@"; do
 done
 
 SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-if [[ ! -f "$SRC/index.theme" || ! -d "$SRC/scalable/apps" || ! -d "$SRC/src/apps" ]]; then
-    echo "error: run install.sh from the Bezeline-icon-theme repository root" >&2
+if [[ ! -f "$SRC/index.theme" || ! -f "$SRC/LICENSE" || ! -f "$SRC/licenses/Dux-MIT.txt" || ! -d "$SRC/scalable/apps" || ! -d "$SRC/src/apps" ]]; then
+    echo "error: incomplete Bezeline-icon-theme repository: $SRC" >&2
     exit 1
 fi
 if [[ -z "$DEST" ]]; then
@@ -44,19 +49,18 @@ esac
 
 SRC_REAL="$(realpath -m -- "$SRC")"
 DEST_REAL="$(realpath -m -- "$DEST")"
-if [[ "$SRC_REAL" == "$DEST_REAL" ]]; then
-    echo "error: DEST is the source repository itself: $DEST" >&2
+if [[ "$SRC_REAL" == "$DEST_REAL" || "$DEST_REAL" == "$SRC_REAL"/* ]]; then
+    echo "error: DEST must not be inside the source repository: $DEST" >&2
+    exit 1
+fi
+if [[ "$DEST_REAL" == "/" || "$DEST_REAL" == "$HOME" ]]; then
+    echo "error: refusing dangerous DEST: $DEST" >&2
     exit 1
 fi
 
-if ! command -v rsync >/dev/null 2>&1; then
-    echo "error: rsync is required" >&2
-    exit 1
-fi
-
-# Refuse to --delete into a non-empty directory that is not already a Bezeline
-# theme (e.g. someone pointing at ~/.local/share/icons must not wipe other themes).
-if [[ -e "$DEST" ]]; then
+# Refuse to replace a non-empty directory that is not already a Bezeline theme
+# (e.g. someone pointing at ~/.local/share/icons must not wipe other themes).
+if [[ -e "$DEST" || -L "$DEST" ]]; then
     if [[ ! -d "$DEST" ]]; then
         echo "error: DEST is not a directory: $DEST" >&2
         exit 1
@@ -76,24 +80,43 @@ if ! mkdir -p -- "$DEST" 2>/dev/null || [[ ! -w "$DEST" ]]; then
     exit 1
 fi
 
-# Runtime theme only.  --copy-links turns the repo's scalable/apps symlinks into
-# regular SVG files in the installed theme; src/ is repository bookkeeping and
-# must NOT be installed (an extra src/ dir makes gtk-update-icon-cache's
-# validator reject the cache).  --delete is safe because DEST was checked above
-# to be empty or a previous Bezeline installation.
-rsync -aL --delete \
-    --exclude='.git' --exclude='.gitignore' --exclude='.github' \
-    --exclude='src' --exclude='processing' --exclude='preview' --exclude='tools' \
-    --exclude='install.sh' --exclude='README.md' --exclude='DEVELOPMENT.md' \
-    --exclude='design.md' --exclude='CREDITS.md' --exclude='licenses' \
-    -- "$SRC/" "$DEST/"
-rm -rf -- "$DEST/src" "$DEST/processing" "$DEST/preview" "$DEST/tools" "$DEST/licenses" \
-    "$DEST/README.md" "$DEST/DEVELOPMENT.md" "$DEST/design.md" "$DEST/CREDITS.md" \
-    "$DEST/install.sh" "$DEST/.git" "$DEST/.github" "$DEST/.gitignore" \
-    "$DEST/.icon-theme.cache" "$DEST/icon-theme.cache"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/bezeline-stage.XXXXXX")"
+trap 'rm -rf -- "$STAGE"' EXIT
+mkdir -p -- "$STAGE/scalable/apps" "$STAGE/licenses"
+cp -- "$SRC/index.theme" "$SRC/LICENSE" "$STAGE/"
+cp -a -- "$SRC/licenses/." "$STAGE/licenses/"
+chmod 0644 -- "$STAGE/index.theme" "$STAGE/LICENSE" "$STAGE/licenses/"*.txt
+
+# Dereference the repo's scalable/apps symlinks into regular SVG files.
+# src/ is repository bookkeeping and is not installed (an extra src/ directory
+# makes gtk-update-icon-cache's validator reject the cache).
+count=0
+shopt -s nullglob
+for link in "$SRC"/scalable/apps/*.svg; do
+    if [[ ! -L "$link" ]]; then
+        echo "error: scalable/apps entry is not a symlink: $link" >&2
+        exit 1
+    fi
+    name="${link##*/}"
+    if [[ ! -f "$link" ]]; then
+        echo "error: dangling symlink in scalable/apps: $link" >&2
+        exit 1
+    fi
+    cp -L -- "$link" "$STAGE/scalable/apps/$name"
+    count=$((count + 1))
+done
+if [[ "$count" -eq 0 ]]; then
+    echo "error: no icons found in $SRC/scalable/apps" >&2
+    exit 1
+fi
+
+# DEST was checked above to be empty or a previous Bezeline installation.
+rm -rf -- "$DEST"
+mkdir -p -- "$DEST"
+cp -a -- "$STAGE/." "$DEST/"
 
 FIREFOX_ICON="$DEST/scalable/apps/firefox.svg"
-if [[ ! -f "$DEST/index.theme" || ! -f "$FIREFOX_ICON" ]]; then
+if [[ ! -f "$DEST/index.theme" || ! -f "$DEST/LICENSE" || ! -f "$DEST/licenses/Dux-MIT.txt" || ! -f "$FIREFOX_ICON" ]]; then
     echo "error: installed theme looks incomplete: $DEST" >&2
     exit 1
 fi
@@ -102,15 +125,21 @@ if [[ -n "$(find "$DEST/scalable/apps" -maxdepth 1 -type l -print -quit)" ]]; th
     exit 1
 fi
 
-# Source filenames contain no spaces and the installed theme has no extra src/
-# directory, so gtk-update-icon-cache can generate a valid theme cache.
+# Remove any stale cache and regenerate it. A failed cache update is an error
+# when the tool exists: the installed theme should be usable immediately.
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-    if gtk-update-icon-cache -f -t --quiet "$DEST" >/dev/null 2>&1; then
-        echo "Updated icon cache: $DEST/icon-theme.cache"
-    else
-        echo "warning: gtk-update-icon-cache failed; removed stale cache" >&2
-        rm -f -- "$DEST/.icon-theme.cache" "$DEST/icon-theme.cache"
+    rm -f -- "$DEST/.icon-theme.cache" "$DEST/icon-theme.cache"
+    if ! gtk-update-icon-cache -f -t --quiet "$DEST" >/dev/null 2>&1; then
+        echo "error: gtk-update-icon-cache failed for $DEST (cache not generated)" >&2
+        exit 1
     fi
+    if [[ ! -s "$DEST/icon-theme.cache" ]]; then
+        echo "error: gtk-update-icon-cache succeeded but $DEST/icon-theme.cache is missing/empty" >&2
+        exit 1
+    fi
+    echo "Updated icon cache: $DEST/icon-theme.cache"
+else
+    echo "warning: gtk-update-icon-cache not found; skipped cache generation" >&2
 fi
 
 if [[ "$EUID" -eq 0 ]]; then
@@ -132,4 +161,4 @@ else
         echo "gsettings not found; activate manually if needed."
     fi
 fi
-echo "Verify with Gtk.IconTheme.lookup_icon if needed."
+echo "Verify with tools/verify.py and the GTK lookup checks in DEVELOPMENT.md."

@@ -14,8 +14,13 @@ that table is the authority when it differs from a general rule here.
 
 - Application icons only. Each icon keeps its application's original
   logo/artwork; Bezeline unifies the container and surface.
-- All icons are SVG, 192 × 192 viewBox. There are no fixed-size raster
-  variants.
+- Each icon is delivered as one SVG (192 × 192 viewBox) and there are no
+  fixed-size raster directories. The container, gradient, shadow, bezel and
+  sizing geometry are vector; the application artwork embedded in the SVG is
+  a base64 PNG. Embedded artwork is kept at its source resolution (typically
+  256 or 512 px), so sharpness beyond that is limited by the source image.
+  Per-icon provenance and artwork licence status are tracked in
+  `processing/artwork-licenses.csv`.
 - 84 real SVG sources; `scalable/apps/` exposes 94 IDs via symlinks (the
   generator working set has 85 entries: 84 real sources + 1 alias, plus 9
   extra Clash-family aliases). 77 are logo (LOGO) icons, including 74 sized
@@ -189,12 +194,16 @@ Before claiming an icon is done: run the build, sync the repo, install into
 `~/.local/share/icons/Bezeline`, confirm each GTK lookup resolves to the
 installed SVG (`Gtk.IconTheme.lookup_icon`), check the container bounds, and
 regenerate `processing/processing.csv` + `processing/traces/` with
-`tools/generate_maintenance.py`. `install.sh` dereferences the `scalable/apps`
-symlinks with `rsync -aL`, excludes `src/` and repository-only docs/tools, and
-then regenerates the cache; an unregistered `src/` directory in the installed
-theme — not spaces in source filenames — is what makes
-`gtk-update-icon-cache` reject the cache. Run `tools/verify.py` to check
-source/symlink integrity, and do not commit stale `icon-theme.cache` files.
+`tools/generate_maintenance.py` and regenerate `processing/artwork-licenses.csv`
+with `tools/generate_artwork_licenses.py`. `install.sh` needs only bash and
+coreutils (no `rsync`): it dereferences the `scalable/apps` symlinks into
+regular SVG files, copies `LICENSE` and `licenses/`, and then regenerates the
+cache; a failed cache update is an error. An unregistered `src/` directory in
+the installed theme — not spaces in source filenames — is what makes
+`gtk-update-icon-cache` reject the cache. Run `tools/verify.py` for structure
+and register integrity, `tools/verify_render.py` for actual Rsvg rendering of
+all exposed IDs, and `tools/verify_gtk.py gtk3|gtk4` (under `xvfb-run -a` when
+headless) for GTK icon lookup. Do not commit stale `icon-theme.cache` files.
 Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ## 中文
@@ -208,7 +217,10 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 ### 1. 适用范围
 
 - 只做应用图标。每个图标保留应用原本的 logo/图案；Bezeline 统一容器与底板。
-- 所有图标为 SVG，viewBox 为 192 × 192，不含固定尺寸的位图档。
+- 每个图标只交付一个 SVG，viewBox 为 192 × 192，不含固定尺寸的 PNG 目录。
+  容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
+  并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
+  每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
 - 84 个真实 SVG 源文件；`scalable/apps/` 通过软链暴露 94 个 ID（生成器
   工作集 85 项：84 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）。
   其中 77 个 LOGO 图标（74 个按形状近似定尺，3 个按 alpha 加权质心定尺）、
@@ -345,8 +357,12 @@ python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 声称某个图标完成前：跑构建、同步仓库、安装到 `~/.local/share/icons/Bezeline`，
 用 `Gtk.IconTheme.lookup_icon` 确认每个 ID 都解析到已安装 SVG，检查容器边界，
 再用 `tools/generate_maintenance.py` 重生成 `processing/processing.csv` 和
-`processing/traces/`。`install.sh` 会用 `rsync -aL` 展开 `scalable/apps` 软链，
-排除 `src/` 和仓库专用文档/工具，再自动重建缓存；让 `gtk-update-icon-cache`
+`processing/traces/`，并用 `tools/generate_artwork_licenses.py` 重生成
+`processing/artwork-licenses.csv`。`install.sh` 只依赖 bash 和 coreutils
+（不用 `rsync`）：把 `scalable/apps` 软链展开为普通 SVG，复制 `LICENSE` 和
+`licenses/`，再重建缓存；缓存更新失败按错误处理。让 `gtk-update-icon-cache`
 报错的是安装目录中未登记的 `src/` 目录，不是源文件名空格。用
-`tools/verify.py` 检查源文件/软链完整性；不要把旧的 `icon-theme.cache` 提交进
-仓库。目前只有浅色主题；暗色和 UI/symbolic 图标属于后续工作。
+`tools/verify.py` 检查结构/许可登记，用 `tools/verify_render.py` 检查全部暴露
+ID 能被 Rsvg 渲染，用 `xvfb-run -a tools/verify_gtk.py gtk3|gtk4` 做 GTK 查找
+检查；不要把旧的 `icon-theme.cache` 提交进仓库。目前只有浅色主题；暗色和
+UI/symbolic 图标属于后续工作。
