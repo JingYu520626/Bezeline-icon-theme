@@ -51,8 +51,15 @@ jobs:
           test -f "$DEST/LICENSE"
           test -f "$DEST/licenses/Dux-MIT.txt"
           test ! -e "$DEST/src"
+          test ! -e "$DEST/alternative"
           test -f "$DEST/scalable/apps/firefox.svg"
           test ! -L "$DEST/scalable/apps/firefox.svg"
+          cmp "$DEST/scalable/apps/org.gnome.Software.svg" alternative/blue/GNOME-Software.svg
+          ./install.sh --no-activate --color green
+          cmp "$DEST/scalable/apps/org.gnome.Software.svg" alternative/green/GNOME-Software.svg
+          ./install.sh --no-activate --color red
+          cmp "$DEST/scalable/apps/org.gnome.Software.svg" alternative/red/GNOME-Software.svg
+          ./install.sh --no-activate
 
       - name: GTK 3 lookup of every exposed icon ID
         run: xvfb-run -a /usr/bin/python3 tools/verify_gtk.py gtk3

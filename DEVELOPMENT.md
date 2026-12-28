@@ -13,12 +13,14 @@ User-facing overview, previews and installation instructions are in
 
 `Inherits=Adwaita,breeze,hicolor` in `index.theme` supplies missing application,
 UI and symbolic icons (Adwaita on GNOME, Breeze on KDE, then hicolor). There are
-no fixed-size directories. `install.sh` needs only bash and coreutils (no
-`rsync`): it copies `scalable/apps` symlinks as regular SVG files while
-dereferencing them, installs `index.theme`, `LICENSE` and `licenses/`, and
+no fixed-size directories. `install.sh [--color blue|green|orange|purple|red]`
+needs only bash and coreutils (no `rsync`): it copies `scalable/apps` symlinks
+as regular SVG files while dereferencing them, substituting the chosen colour
+for the `alternative/blue` part of white-icon links (default blue), installs
+`index.theme`, `LICENSE` and `licenses/`, and
 refuses to replace a non-empty directory that is not already a Bezeline
-installation. `src/`, `processing/`, `preview/`, `tools/` and repository docs
-are not installed. `gtk-update-icon-cache` rejects the directory when an extra,
+installation. `src/`, `alternative/`, `processing/`, `preview/`, `tools/` and
+repository docs are not installed. `gtk-update-icon-cache` rejects the directory when an extra,
 unregistered `src/` directory is present, so installs must not contain it; a
 failed cache update is treated as an error. `./uninstall.sh [DEST]` removes
 only a directory whose `index.theme` declares `Name=Bezeline` and does not
@@ -60,23 +62,35 @@ from gi.repository import Gtk
 Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 ```
 
-### Current state (2026-12-27)
+### Current state (2026-12-29)
 
-- 84 real SVG sources; `scalable/apps/` exposes 94 icon IDs via symlinks.
+- 84 unique real SVG source names: 77 in `src/apps/`, plus the 7 white-icon
+  sources stored in all five colours under `alternative/{blue,green,orange,purple,red}/`
+  (35 SVGs). `scalable/apps/` exposes 94 icon IDs via symlinks; the 7
+  white-icon symlinks point to `alternative/blue/` by default.
 - The generator's working set has 85 entries (84 real sources + 1 alias
   `deepseek-harness-desktop`), plus 9 extra Clash-family aliases that share
   `src/apps/clash.svg`.
-- 77 logo icons and 7 whole-image (`TILE`) icons. All 7 TILE icons are
+- 76 logo icons and 8 whole-image (`TILE`) icons. 73 of the 76 logo icons
+  use the optical-keyline rule (`S=108`, circle 120, rectangle ratio 0.8,
+  aspect growth `k=0.09`, `e0=0.25`, 1.5 px container-clearance guard);
+  the other 3 are documented legacy exceptions (Steam, Baidu Netdisk and
+  Motrix). All 8 TILE icons are
   approved, background-adapted exceptions (HustNetworkAuth, BakaXL, Koodo
-  Reader and the four WPS components). Baidu Netdisk is now a logo: its cloud
+  Reader, the four WPS components and gThumb). Baidu Netdisk is now a logo: its cloud
   core is MEC-sized and its detached bottom bar is edge-hugging at the
   container bottom, scaled together with the core.
-- The seven GNOME apps (Calendar, Characters, Contacts, Nautilus, SimpleScan,
-  font-viewer, gthumb) and LibreOffice Writer are finalized as whole-logo
-  rectangular approximations; they are no longer pending.
-- The 16 remaining main-shape candidates were reviewed and approved as-is on
-  2026-12-27: they keep the current bbox sizing (`已定稿（当前 bbox 定尺）` in
-  `processing/processing.csv`). There are no pending approximation decisions.
+- White/light artwork uses a five-colour plate family. All five colours —
+  blue `#0067DF` (default), green `#2EAA79`, orange `#D49057`, purple
+  `#8231BF`, red `#D33068` — live in `alternative/<color>/` for GNOME
+  Software (full shopping-bag artwork), Decibels, Logs, Yelp, Disk Utility,
+  Weather and Calendar. The repository stores all 35 SVGs; the white-icon
+  symlinks default to `alternative/blue/`, and
+  `install.sh --color <blue|green|orange|purple|red>` installs the chosen
+  colour (default blue). The repository's `alternative/` directory itself is
+  not installed. Application-owned backgrounds are preserved (e.g. Boxes
+  uses the green PCB artwork from its welcome page, gThumb keeps its blue
+  framed tile as a TILE with `#5E6AFE` squircle plate).
 - Light theme only; a dark variant is planned later. UI and symbolic icons
   are not included and fall back to Adwaita.
 
@@ -95,13 +109,14 @@ Bezeline-icon-theme/
 ├── CREDITS.md           artwork sources, references and trademark notice
 ├── licenses/            third-party licence texts (Dux Icons MIT, …)
 ├── preview/             README/design illustrations (hero, gallery, geometry, …)
+├── alternative/         white-icon plate colours: blue/green/orange/purple/red (5×7 SVGs; blue is default; not installed)
 ├── processing/
 │   ├── processing.md    processing-table guide and trace legend
 │   ├── processing.csv   per-icon sizing, background and reproduction records
 │   ├── artwork-licenses.csv   per-ID artwork provenance/licence register
-│   └── traces/          annotated sizing traces (84, one per src/apps SVG)
+│   └── traces/          annotated sizing traces (84, one per unique source SVG)
 ├── scalable/apps/       symlinks only; names are the IDs used by applications
-├── src/apps/            real, hand-named SVG sources (84 files)
+├── src/apps/            real, hand-named SVG sources (77 files; white icons live under alternative/blue)
 ├── .github/workflows/   verify.yml — structure, render, GTK and installer checks
 └── tools/               container template and the build/extraction pipeline
     ├── container.svg    reusable Dux squircle container
@@ -109,6 +124,7 @@ Bezeline-icon-theme/
     ├── collect_sources.py
     ├── extract_review_arts.py
     ├── build_theme.py
+    ├── bezeline_geometry.py  optical-keyline constants and geometry
     ├── sync_repo.py
     ├── make_preview.py
     ├── generate_maintenance.py
@@ -120,7 +136,9 @@ Bezeline-icon-theme/
 
 ### Naming
 
-`src/apps/` contains natural-language names and no symlinks. Domestic
+`src/apps/` contains natural-language names and no symlinks; the 7
+white-icon sources are instead stored under `alternative/blue/` (and their
+five colour variants under `alternative/<color>/`). Domestic
 software may use short Chinese names (`百度网盘.svg`, `夸克网盘.svg`,
 `微信.svg`, `腾讯会议.svg`, `校园网认证.svg`); long but low-information names
 are shortened (`OnlyOffice.svg`, `Ubisoft-Connect.svg`, `Rime.svg`). Common
@@ -128,7 +146,8 @@ brand names keep their usual spelling (`QQ.svg`, `deepseek-harness.svg`,
 `clash.svg`).
 
 `scalable/apps/` contains only symlinks, named for the IDs applications
-actually use; new applications get reverse-domain IDs. Third-party client
+actually use; new applications get reverse-domain IDs. The 7 white-icon
+symlinks point to `alternative/blue/` by default. Third-party client
 IDs point to the shared source (`quark-drive-lite-tauri` → `夸克网盘.svg`,
 `lutris_ubisoft-connect` → `Ubisoft-Connect.svg`). Aliases share one source:
 
@@ -168,7 +187,10 @@ python3 tools/generate_artwork_licenses.py
 ```
 
 Build scripts use Python 3 with Pillow and NumPy (`requirements.txt`);
-`render_svg.py` needs PyGObject/Rsvg and pycairo. Source artwork and
+`render_svg.py` needs PyGObject/Rsvg and pycairo. `sync_repo.py` writes the
+regular sources to `src/apps/` and all five white-icon colours to
+`alternative/<color>/`; `install.sh --color COLOR` selects the installed
+colour. Source artwork and
 intermediate files stay in `Bezeline-work/`; the repository contains the
 reproducible records, scripts, sources and previews. The artwork register is
 regenerated with:
@@ -205,10 +227,12 @@ Bezeline 的开发文档：仓库结构、图标命名、构建与提取流水�
 
 `index.theme` 里的 `Inherits=Adwaita,breeze,hicolor` 负责补齐缺失的应用、UI 和
 symbolic 图标（GNOME 用 Adwaita，KDE 用 Breeze，再回退 hicolor）。仓库没有固定
-尺寸目录。`install.sh` 只依赖 bash 和 coreutils（不需要 `rsync`）：它把
-`scalable/apps` 软链展开为普通 SVG 文件，安装 `index.theme`、`LICENSE` 和
+尺寸目录。`install.sh [--color blue|green|orange|purple|red]` 只依赖 bash 和
+coreutils（不需要 `rsync`）：它把 `scalable/apps` 软链展开为普通 SVG 文件，
+遇到白色图标软链时按所选颜色（默认 blue）复制
+`alternative/<color>/` 下的对应文件；同时安装 `index.theme`、`LICENSE` 和
 `licenses/`，并在覆盖前确认目标为空目录或已有的 Bezeline 安装；
-`src/`、`processing/`、`preview/`、`tools/` 和仓库文档不安装。
+`src/`、`alternative/`、`processing/`、`preview/`、`tools/` 和仓库文档不安装。
 `gtk-update-icon-cache` 失败的实际原因是安装目录里残留了未登记的 `src/`
 目录，不是源文件名空格；缓存更新失败现在按错误处理。`./uninstall.sh [DEST]`
 只删除 `index.theme` 声明 `Name=Bezeline` 的目录，不会自动改 GSettings。
@@ -247,21 +271,28 @@ from gi.repository import Gtk
 Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 ```
 
-### 当前状态（2026-12-27）
+### 当前状态（2026-12-29）
 
-- 84 个真实 SVG 源文件；`scalable/apps/` 通过软链暴露 94 个图标 ID。
+- 84 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，7 个白色图标源文件以
+  五色底板形式存放在 `alternative/{blue,green,orange,purple,red}/`（35 个
+  SVG）。`scalable/apps/` 通过软链暴露 94 个图标 ID；7 个白色图标的软链
+  默认指向 `alternative/blue/`。
 - 生成器工作集 85 项（84 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
   另有 9 个 Clash 系别名共用 `src/apps/clash.svg`。
-- 77 个 LOGO 图标、7 个整图入容器（TILE）图标。7 个 TILE 均已获批准
-  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套）。
+- 76 个 LOGO 图标、8 个整图入容器（TILE）图标。其中 73 个 LOGO 使用
+  光学 keyline 规则（`S=108`、圆 120、矩形短长边比 0.8、长宽比增长
+  `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 3 个为记录在案的
+  遗留例外（Steam、百度网盘、Motrix）。8 个 TILE 均已获批准
+  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb）。
   百度网盘已改为 LOGO：中央云朵核心按最小外接圆定尺，下方独立红蓝条作为
   贴边部件贴容器底边，与核心同比例联动。
-- 7 个 GNOME 应用（Calendar、Characters、Contacts、Nautilus、SimpleScan、
-  font-viewer、gthumb）与 LibreOffice Writer 已最终定为整图矩形近似，
-  不再是待决项。
-- 其余 16 个主形近似候选已于 2026-12-27 复核通过并保持当前实现：
-  `processing/processing.csv` 中标为“已定稿（当前 bbox 定尺）”，不再有
-  待决的近似选择。
+- 白色/浅色图案使用五色底板族：蓝 `#0067DF`（默认）、绿 `#2EAA79`、橙
+  `#D49057`、紫 `#8231BF`、红 `#D33068` 全部存放在 `alternative/<color>/`，
+  用于 GNOME Software（完整购物袋图案）、Decibels、Logs、Yelp、磁盘、天气、
+  日历。仓库保存 35 个 SVG；白色图标软链默认指向 `alternative/blue/`，
+  `install.sh --color <blue|green|orange|purple|red>` 安装时选取颜色（默认蓝）。
+  仓库的 `alternative/` 目录本身不安装。应用自带背景保留（Boxes 使用欢迎页绿色 PCB 图案，gThumb 保持蓝色
+  圆角方形整图 TILE 并以 `#5E6AFE` squircle 底板重绘）。
 - 目前只有浅色主题；暗色变体计划后续整理。不含 UI/symbolic 图标，
   缺失时回退 Adwaita。
 
@@ -280,13 +311,14 @@ Bezeline-icon-theme/
 ├── CREDITS.md           图案来源、参考项目与商标声明
 ├── licenses/            第三方许可文本（Dux Icons MIT 等）
 ├── preview/             README/设计文档用预览图（总览、几何图等）
+├── alternative/         白色图标底板：blue/green/orange/purple/red（5×7 SVG；blue 为默认；不安装）
 ├── processing/
 │   ├── processing.md    处理表说明与作图痕迹图例
 │   ├── processing.csv   每个图标定尺、背景与复现记录
 │   ├── artwork-licenses.csv   每个 ID 的图稿来源/许可登记
-│   └── traces/          定尺作图痕迹（84 张，与 src/apps SVG 同名）
+│   └── traces/          定尺作图痕迹（84 张，与唯一源 SVG 同名）
 ├── scalable/apps/       只放软链，名称为应用实际使用的 ID
-├── src/apps/            真实 SVG 源文件（84 个，自然语言命名）
+├── src/apps/            真实 SVG 源文件（77 个，自然语言命名；白色图标在 alternative/blue）
 ├── .github/workflows/   verify.yml：结构、渲染、GTK 与安装检查
 └── tools/               容器模板与构建/提取流水线
     ├── container.svg    可复用的 Dux squircle 容器模板
@@ -294,6 +326,7 @@ Bezeline-icon-theme/
     ├── collect_sources.py
     ├── extract_review_arts.py
     ├── build_theme.py
+    ├── bezeline_geometry.py  光学 keyline 常数与几何
     ├── sync_repo.py
     ├── make_preview.py
     ├── generate_maintenance.py
@@ -305,13 +338,15 @@ Bezeline-icon-theme/
 
 ### 命名
 
-`src/apps/` 使用自然语言命名，内部不放软链。国产软件可用简短中文名
+`src/apps/` 使用自然语言命名，内部不放软链；7 个白色图标源文件改放在
+`alternative/blue/`（另见其余四色 `alternative/<color>/`）。国产软件可用简短中文名
 （`百度网盘.svg`、`夸克网盘.svg`、`微信.svg`、`腾讯会议.svg`、
 `校园网认证.svg`）；过长且信息量低的名称精简（`OnlyOffice.svg`、
 `Ubisoft-Connect.svg`、`Rime.svg`）；常见品牌名保持常用写法
 （`QQ.svg`、`deepseek-harness.svg`、`clash.svg`）。
 
 `scalable/apps/` 只放软链，名称是应用实际使用的 ID；新应用使用反域名 ID。
+7 个白色图标的软链默认指向 `alternative/blue/`。
 第三方客户端的 ID 指向共用源文件（`quark-drive-lite-tauri` →
 `夸克网盘.svg`、`lutris_ubisoft-connect` → `Ubisoft-Connect.svg`）；共用
 图案的别名指向同一源文件：
@@ -348,7 +383,9 @@ python3 tools/generate_artwork_licenses.py
 ```
 
 构建脚本需要 Python 3、Pillow 和 NumPy（见 `requirements.txt`）；
-`render_svg.py` 需要 PyGObject/Rsvg 和 pycairo。原版素材和中间文件留在
+`render_svg.py` 需要 PyGObject/Rsvg 和 pycairo。`sync_repo.py` 把普通源文件
+写到 `src/apps/`，把五色白色图标写到 `alternative/<color>/`；
+`install.sh --color COLOR` 选取安装颜色。原版素材和中间文件留在
 `Bezeline-work/`；发布仓库保存可复现的记录、脚本、图标源文件和预览图。
 图稿许可登记用下列命令重新生成：
 

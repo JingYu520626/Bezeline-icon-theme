@@ -1,7 +1,14 @@
 #!/usr/bin/env python3
-import base64, json, pathlib, re, math, os
+import base64, json, pathlib, re, math, os, shutil
 from PIL import Image
 import numpy as np
+
+from bezeline_geometry import (
+    KEYLINE_CIRCLE,
+    KEYLINE_EXCEPTIONS,
+    SquircleField,
+    compute_keyline_geometry,
+)
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO_ROOT.parent / 'Bezeline-work'))
@@ -29,6 +36,32 @@ BEZEL_U = 0.15
 BEZEL_L = 16.0
 BEZEL_K = 1.0
 
+# --- 白色（浅色）图案的五色底板（2026-12-29，2026-12-29 晚归并到 alternative）---
+# 五色（blue 为默认）全部输出到 alternative/<color>/；主主题安装时按所选颜色取用。
+WHITE_ICON_COLORS = {
+    'blue': '#0067DF',
+    'green': '#2EAA79',
+    'orange': '#D49057',
+    'purple': '#8231BF',
+    'red': '#D33068',
+}
+WHITE_ICON_DEFAULT_COLOR = 'blue'
+WHITE_ICON_COLOR_ORDER = ('blue', 'green', 'orange', 'purple', 'red')
+WHITE_ICON_IDS = {
+    'org.gnome.Software', 'org.gnome.Decibels', 'org.gnome.Logs',
+    'org.gnome.Yelp', 'org.gnome.DiskUtility', 'org.gnome.Weather',
+    'org.gnome.Calendar',
+}
+
+_SQUIRCLE_FIELD = None
+
+
+def get_squircle_field():
+    global _SQUIRCLE_FIELD
+    if _SQUIRCLE_FIELD is None:
+        _SQUIRCLE_FIELD = SquircleField(dux_d, TX, TY, SCALE)
+    return _SQUIRCLE_FIELD
+
 dux_svg = (ROOT / 'reference/assets/corners/dux/squircle.svg').read_text()
 dux_d = re.search(r'<path\s+d="([^"]+)"', dux_svg).group(1)
 TRANS = f'translate({TX} {TY}) scale({SCALE:.8f})'
@@ -55,7 +88,6 @@ ART_OVERRIDE = {
     'rime-desktop': ART/'rime-desktop.png',
     'com.tencent.WeChat': ART/'com.tencent.WeChat.png',
     'org.gnome.Settings': ART/'org.gnome.Settings.png',
-    'org.gnome.Software': ART/'org.gnome.Software.png',
     'org.gnome.Ptyxis': ART/'org.gnome.Ptyxis.png',
     'steam': ART/'steam.png',
     'co.hyprlab.Hylki': ART/'co.hyprlab.Hylki.png',
@@ -100,7 +132,8 @@ MODE_OVERRIDE = {
     'org.gnome.Nautilus':'LOGO',
     'org.gnome.SimpleScan':'LOGO',
     'org.gnome.font-viewer':'LOGO',
-    'org.gnome.gthumb':'LOGO',
+    # gthumb: 整图入容器（原圆角方形 tile 铺满容器，外框按 squircle 重绘）
+    'org.gnome.gthumb':'TILE',
     'org.gnome.tweaks':'LOGO',
     'motrix':'LOGO',
     'com.baidu.NetDisk':'LOGO',
@@ -162,6 +195,8 @@ BBOX_OVERRIDE = {
     'io.github.troyeguo.koodo-reader': (13,13,243,243),
     # GNOME Logs: 矩形 bbox 排除左侧放大镜柄（纸张/镜片主体 x24..232, y16..232）
     'org.gnome.Logs': (24,16,232,232),
+    # GNOME gThumb: 原图自带圆角方形外框，tile 区间(16..240)映射到容器（TILE 整图）
+    'org.gnome.gthumb': (16,16,240,240),
     # GNOME TextEditor: 排除右侧笔尾（笔帽），保留文档主体 x40..216
     'org.gnome.TextEditor': (40,15,216,240),
     # GNOME Tweaks: 去掉原底座后两个开关的 bbox
@@ -171,32 +206,21 @@ BBOX_OVERRIDE = {
     # Baidu Netdisk: cloud core MEC c=(451.5,481.408), r=387.950 @891x937; bar excluded from sizing
     'com.baidu.NetDisk': (63.549921,93.457992,839.450079,869.358151),
 }
-# per-icon safe zone (max side of the pattern inside the 192 canvas), default SAFE=126
+# Legacy exceptions only (motrix / baidu / steam); standard LOGO icons use the
+# optical keyline geometry from bezeline_geometry.py.
 SAFE_OVERRIDE = {
-    'bilibili': 132.0,
-    'com.github.marktext.marktext': 114.0,
-    'SPlayer-Next': 120.0,
     'steam': 126.0,
-    'io.github.koimsurai.Arke': 120.0,
-    'org.gnome.Logs': 120.0,
-    'org.gnome.tweaks': 114.0,
-    'org.gnome.TextEditor': 120.0,
-    'waydroid': 120.0,
     'motrix': 104.0,
     'com.baidu.NetDisk': 126.0,
 }
-# asymmetric marks: anchor point in 512px art coords placed at canvas centre
-# org.gnome.Software: 视觉重心 = bbox 中心 (248, 275) 与面积质心 (264.94, 270.18)
-# 的折中（λ=0.5 水平，垂直取 bbox 中心）
-VISUAL_CENTER = {'org.gnome.Software': (256.47112979545923, 275.0)}
-# alpha 加权视觉重心自动计算后放到画布中心（整幅图案含突出，不按方近似）
-CENTROID_CENTER = {'com.mattjakeman.ExtensionManager', 'com.github.marktext.marktext', 'deepseek-harness'}
-# fit the whole pattern inside the SAFE box (edges reach safe zone, bbox may be off-centre)
-SAFE_FIT = {'org.gnome.Software'}
-# ExtensionManager 已推翻“按方近似”：整幅图案按默认 126 安全区定尺、alpha 质心居中
+# Legacy anchor overrides; kept for the documented exceptions and future manual rules.
+VISUAL_CENTER = {}
+CENTROID_CENTER = set()
+SAFE_FIT = set()
 CONTAIN_FIT = set()
 PLATE_OVERRIDE = {
-    'org.gnome.Boxes': ('#5E81AC', 0.18),
+    # 白色图案的五色底板：默认蓝色进主主题，其余四色见 theme/alternative/<color>/
+    **{name: (WHITE_ICON_COLORS[WHITE_ICON_DEFAULT_COLOR], 0.18) for name in sorted(WHITE_ICON_IDS)},
     'com.github.marktext.marktext': ('#1A1A1A', 0.0),
     'bilibili': ('#FFFFFF', 1.0),
     'co.hyprlab.Hylki': ('#005BFF', 0.18),
@@ -214,6 +238,8 @@ GRADIENT_PLATE_OVERRIDE = {
     'io.github.troyeguo.koodo-reader': dict(x1='0',y1='0',x2='1',y2='1',stops=[(0,'#484848',1),(1,'#1E1E1E',1)]),
     # Ptyxis: 从原图屏幕渐变取色（screen gradient #3d3846 -> #241f31）
     'org.gnome.Ptyxis': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#3d3846',1),(1,'#241f31',1)]),
+    # gThumb: 原图自带蓝色圆角方形外框，背景用同色均匀蓝铺满底板并沿 squircle 重绘边框
+    'org.gnome.gthumb': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#5E6AFE',1),(1,'#5E6AFE',1)]),
 }
 SYMLINK_ALIASES = {'deepseek-harness-desktop':'deepseek-harness.svg'}
 # extra canvas translation (canvas px) after normal centring; used to put edge-hugging parts on the container edge
@@ -281,12 +307,16 @@ def get_full_alpha_bbox(im):
     if len(xs)==0: return (0,0,im.width,im.height)
     return (int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1))
 
-def make_icon(name, im, mode, bbox):
+def make_icon(name, im, mode, bbox, plate_override=None, geo=None):
     art_path = ART_OVERRIDE.get(name, SRC/f'{name}.png')
     art_im = Image.open(art_path).convert('RGBA')
     b64 = base64.b64encode(art_path.read_bytes()).decode()
     grad = GRADIENT_PLATE_OVERRIDE.get(name)
-    if grad:
+    if plate_override is not None:
+        plate_bg, top_grad = plate_override
+        mid = 0.50
+        grad = None
+    elif grad:
         plate_bg = '#F6F6F3'; top_grad = TOP_GRADIENT; mid=0.35
     elif name in PLATE_OVERRIDE:
         plate_bg, top_grad = PLATE_OVERRIDE[name]; mid=0.50
@@ -310,29 +340,33 @@ def make_icon(name, im, mode, bbox):
         base_bg = f'<path d="{dux_d}" transform="{TRANS}" fill="{plate_bg}"/><path d="{dux_d}" transform="{TRANS}" fill="url(#bgGrad)"/>'
     x0,y0,x1,y1 = bbox
     bw, bh = x1-x0, y1-y0
-    cx, cy = (x0+x1)/2.0, (y0+y1)/2.0
-    if name in VISUAL_CENTER:
-        cx, cy = VISUAL_CENTER[name]
-    if name in CENTROID_CENTER:
-        arr = np.asarray(art_im, dtype=float)
-        aa = arr[:,:,3] / 255.0
-        ysg, xsg = np.mgrid[0:aa.shape[0], 0:aa.shape[1]]
-        wsum = aa.sum()
-        if wsum > 0:
-            cx = float((xsg * aa).sum() / wsum)
-            cy = float((ysg * aa).sum() / wsum)
-    if mode == 'TILE':
-        s = PLATE / max(bw, bh)
+    if geo is not None and geo.get('method') == 'keyline':
+        cx, cy = geo['anchor']
+        s = geo['scale']
     else:
-        s = SAFE_OVERRIDE.get(name, SAFE) / max(bw, bh)
-        if name in SAFE_FIT:
-            fx0,fy0,fx1,fy1 = get_full_alpha_bbox(art_im)
-            ext = max(cx-fx0, fx1-cx, cy-fy0, fy1-cy)
-            s = min(s, (SAFE_OVERRIDE.get(name, SAFE)/2)/ext)
-        if name in CONTAIN_FIT:
-            fx0,fy0,fx1,fy1 = get_full_alpha_bbox(art_im)
-            ext = max(cx-fx0, fx1-cx, cy-fy0, fy1-cy)
-            s = min(s, (PLATE/2 - 1.5)/ext)
+        cx, cy = (x0+x1)/2.0, (y0+y1)/2.0
+        if name in VISUAL_CENTER:
+            cx, cy = VISUAL_CENTER[name]
+        if name in CENTROID_CENTER:
+            arr = np.asarray(art_im, dtype=float)
+            aa = arr[:,:,3] / 255.0
+            ysg, xsg = np.mgrid[0:aa.shape[0], 0:aa.shape[1]]
+            wsum = aa.sum()
+            if wsum > 0:
+                cx = float((xsg * aa).sum() / wsum)
+                cy = float((ysg * aa).sum() / wsum)
+        if mode == 'TILE':
+            s = PLATE / max(bw, bh)
+        else:
+            s = SAFE_OVERRIDE.get(name, SAFE) / max(bw, bh)
+            if name in SAFE_FIT:
+                fx0,fy0,fx1,fy1 = get_full_alpha_bbox(art_im)
+                ext = max(cx-fx0, fx1-cx, cy-fy0, fy1-cy)
+                s = min(s, (SAFE_OVERRIDE.get(name, SAFE)/2)/ext)
+            if name in CONTAIN_FIT:
+                fx0,fy0,fx1,fy1 = get_full_alpha_bbox(art_im)
+                ext = max(cx-fx0, fx1-cx, cy-fy0, fy1-cy)
+                s = min(s, (PLATE/2 - 1.5)/ext)
     iw = art_im.width * s
     ih = art_im.height * s
     ix = CX - cx * s
@@ -373,14 +407,38 @@ def main():
             bbox = BBOX_OVERRIDE[name]
         else:
             mode, bbox = classify(name, im)
-        svg = make_icon(name, im, mode, bbox)
+        geo = None
+        if mode == 'LOGO' and name not in KEYLINE_EXCEPTIONS:
+            geo = compute_keyline_geometry(name, im, bbox, get_squircle_field(), CX, CY)
+        svg = make_icon(name, im, mode, bbox, geo=geo)
         (OUT/f'{name}.svg').write_text(svg)
         meta[name] = {'mode': mode, 'bbox': bbox, 'source': data[name].get('src'), 'art': str(art_path) if name in ART_OVERRIDE else None}
+        if geo is not None:
+            meta[name]['keyline'] = geo
     for alias,target in SYMLINK_ALIASES.items():
         lp = OUT/f'{alias}.svg'
         if lp.exists() or lp.is_symlink(): lp.unlink()
         lp.symlink_to(target)
         meta[alias] = {'mode':'ALIAS','target':target,'source':data.get(alias,{}).get('src')}
+
+    # --- alternative plate colours for the white-icon set (all five, blue first) ---
+    alt_root = ROOT / 'theme' / 'alternative'
+    if alt_root.exists():
+        shutil.rmtree(alt_root)
+    for color in WHITE_ICON_COLOR_ORDER:
+        color_dir = alt_root / color
+        color_dir.mkdir(parents=True, exist_ok=True)
+        for name in sorted(WHITE_ICON_IDS):
+            if name not in meta or name not in data:
+                continue
+            art_path = ART_OVERRIDE.get(name, SRC/f'{name}.png')
+            im = Image.open(art_path).convert('RGBA')
+            bbox = meta[name]['bbox']
+            mode = meta[name]['mode']
+            geo = meta[name].get('keyline')
+            svg = make_icon(name, im, mode, bbox,
+                            plate_override=(WHITE_ICON_COLORS[color], 0.18), geo=geo)
+            (color_dir / f'{name}.svg').write_text(svg)
     (ROOT/'build_meta.json').write_text(json.dumps(meta, ensure_ascii=False, indent=2))
     print('generated', len(meta), 'aliases', list(SYMLINK_ALIASES), 'TILE', sum(1 for v in meta.values() if v['mode']=='TILE'), 'LOGO', sum(1 for v in meta.values() if v['mode']=='LOGO'))
 

@@ -12,25 +12,25 @@ to the sibling `../Bezeline-work` and can be overridden with `BEZELINE_WORK`.
 | Column | Meaning |
 | --- | --- |
 | `图标ID` | Icon ID, i.e. the symlink name in `scalable/apps/` (or alias ID) |
-| `源文件` | Real source SVG in `src/apps/` |
+| `源文件` | Real source SVG in `src/apps/` (or `alternative/blue/` for the 7 white/light icons) |
 | `模式` | `LOGO`, whole-image `TILE`, or `ALIAS` |
 | `原版来源` | Original artwork source (installed package/upstream file); recorded verbatim |
 | `底板/背景` | Non-default surface/plate/gradient; blank = default `#F6F6F3` + whole-container gradient |
 | `是否交换图案与背景颜色` | Filled `是` only when figure/ground colours were swapped; blank = no |
 | `图案修改/局部使用` | Short flags (`修改`, `局部`, `局部+修改`); blank = no such handling. Background-only removal is not counted |
 | `图案处理记录` | Extraction/redraw recipe, including thresholds and intermediate files where relevant; blank = source used directly |
-| `安全区_画布px` | Safe-area width on the 192 canvas (default 126; overrides and `SAFE_FIT` shown) |
-| `定尺方式` | Shape approximation, centroid rule, approved whole-image exception, or alias |
-| `近似形状` | `正圆`, `矩形`, `梯形`, or `—` (centroid/whole-image/alias) |
-| `近似依据` | Main-shape approximation description or centroid override |
-| `定尺参数_art_px` | Bbox, MEC centre/radius/diameter, trapezoid parameters, or centroid coordinates in art pixels |
+| `安全区_画布px` | Legacy safe-area width on the 192 canvas (default 126), or the optical-keyline container clearance in px (with the 1.5 px guard) |
+| `定尺方式` | `光学 keyline`, legacy shape approximation, approved whole-image exception, or alias |
+| `近似形状` | `正圆`, `方形`, `竖矩形`, `横矩形`, legacy `矩形`, or `—` (whole-image/alias) |
+| `近似依据` | Optical-keyline class/parameters (or legacy main-shape approximation) and anchor mode |
+| `定尺参数_art_px` | Bbox and keyline box/scale (or MEC centre/radius/diameter in legacy rows) in art pixels |
 | `近似锚点_画布px` | Anchor mapped into the 192 canvas |
-| `质心_art_px` | Alpha-weighted centroid when centroid sizing is enabled |
+| `质心_art_px` | Uniform-alpha centroid recorded by the optical-keyline rows (anchor blend reference) |
 | `突出部/裁切` | Protrusions excluded from approximation, and whether they are clipped |
 | `贴边部件` | Parts intentionally flush with the container edge and excluded from sizing/centroid |
 | `其他定位/定尺覆盖` | Special per-icon overrides (SAFE, bbox, visual centre, shape, background, etc.) |
 | `状态` | Current implementation/verification state |
-| `定尺图` | Matching annotated trace image (`traces/<source-stem>.png`, same base name as the SVG in `src/apps/`) |
+| `定尺图` | Matching annotated trace image (`traces/<source-stem>.png`, same base name as the real source SVG) |
 | `备注` | Extra concise notes for that icon |
 
 Blank `是否交换图案与背景颜色`, `图案修改/局部使用` and `图案处理记录` mean
@@ -59,44 +59,51 @@ authorised. Regenerate it with `python3 tools/generate_artwork_licenses.py`.
 
 ## Trace images
 
-Each `traces/<source-stem>.png` is 768 × 1028, named after the real SVG in
-`src/apps/` (same stem): the upper 768 × 768 shows the built icon at 4×
+Each `traces/<source-stem>.png` is 768 × 1028, named after the real source SVG
+(same stem; regular sources in `src/apps/`, white/light sources default in
+`alternative/blue/`): the upper 768 × 768 shows the built icon at 4×
 canvas scale with annotations; the footer records the key processing fields.
 
-- red rectangle = rectangle/bbox approximation;
-- blue circle + centre cross = minimum enclosing circle (MEC);
-- purple outline = trapezoid approximation (GIMP);
-- magenta crosshair = alpha-weighted centroid (override);
-- green crosshair = `VISUAL_CENTER` anchor;
+- blue rectangle/circle + magenta crosshair = optical-keyline box/circle and the
+  bbox-centre / 0.5-centroid anchor;
+- red rectangle or blue circle + centre cross = legacy exception approximation
+  (Motrix bbox; Steam / Baidu Netdisk MEC);
 - dashed grey rectangle = whole-image TILE (approved and background-adapted).
-- `状态` records whether the approximation is implemented. The 16 candidates
-  reviewed on 2026-12-27 were approved as-is and are marked
-  `已定稿（当前 bbox 定尺）`; there are no pending approximation choices.
+- `状态` records whether the rule is implemented; keyline rows are marked
+  `已实现（光学 keyline）`.
 
-## Current statistics (2026-12-27)
+## Current statistics (2026-12-29)
 
 85 rows (84 unique sources + 1 alias), 84 traces. `scalable/apps/` also
 contains 9 additional Clash-family aliases that share `clash.svg`; those
 are not separate rows because they reuse the same source.
 
-- Approximate shapes: 正圆 21, 矩形 52, 梯形 1, `—` 11
-  (7 approved TILE + 3 centroid + 1 alias).
-- Methods: 近似形状 74, 整图入容器（已批准·背景适配）7,
-  质心定尺 3, 别名 1.
-- TILE: all 7 approved with dedicated background processing
-  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components).
+- Shapes: 正圆 23 (21 keyline + Steam / Baidu legacy MEC), 方形 25, 竖矩形 16,
+  横矩形 11, 矩形 1 (Motrix legacy), `—` 9 (8 approved TILE + 1 alias).
+- Methods: 光学 keyline 73, 整图入容器（已批准·背景适配）8, 近似形状 3
+  (Steam, Baidu Netdisk, Motrix legacy), 别名 1.
+- TILE: all 8 approved with dedicated background processing
+  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components, gThumb).
 - Baidu Netdisk is a logo: cloud core MEC-sized, detached bottom bar
   edge-hugging at the container bottom (same scale and relative layout).
-- Final whole-logo rectangular approximations: GNOME Calendar, Characters,
-  Contacts, Nautilus, SimpleScan, font-viewer, gthumb and LibreOffice Writer.
+- Optical-keyline parameters: `S=108`, circle diameter `120` (`rc=20/18`),
+  rectangle ratio `rr=0.8`, aspect growth `k=0.09`, `e0=0.25`, container
+  guard `1.5 px`; class counts above exclude the 3 legacy rows.
 - Colour-swap flags: Bilibili, Clash Verge, WeChat, Tencent Meeting, Xmind,
   Steam.
-- Current `梯形`: GIMP.
+- White/light icons use the five-colour plate family: blue `#0067DF`
+  (default), green `#2EAA79`, orange `#D49057`, purple `#8231BF`, red
+  `#D33068` — all 5×7 SVGs live in `alternative/<color>/`. The 7 white-icon
+  `scalable/apps` symlinks default to `alternative/blue/`;
+  `install.sh --color <blue|green|orange|purple|red>` selects the installed
+  colour (default blue). The repository `alternative/` directory itself is not
+  installed.
 
 ## Updating records
 
 After changing an icon, its background, safe area or sizing: rebuild,
-install with `./install.sh` (or stage with `./install.sh --no-activate DEST`),
+install with `./install.sh` (or stage with
+`./install.sh --no-activate [--color COLOR] DEST`),
 regenerate the processing table and traces with
 `tools/generate_maintenance.py`, regenerate the artwork licence register with
 `tools/generate_artwork_licenses.py`, and check that `processing.csv`, `traces/`
@@ -107,5 +114,5 @@ Run all commands from the repository root:
 python3 tools/generate_maintenance.py
 python3 tools/generate_artwork_licenses.py
 python3 tools/make_preview.py
-./install.sh
+./install.sh                 # default blue; add --color green etc. to switch
 ```

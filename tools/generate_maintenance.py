@@ -13,7 +13,7 @@ The trace images are rendered from the currently built SVG, then annotated with:
   * blue circle = minimum enclosing circle (MEC) approximation
   * purple outline = trapezoid approximation (none currently)
   * magenta crosshair = alpha-weighted centroid (overrides shape rule)
-  * green crosshair = visual-centre anchor (org.gnome.Software)
+  * green crosshair = visual-centre anchor (if any)
   * dashed grey rectangle = TILE / unclassifiable whole-icon-in-container (redraw needed)
 """
 import os
@@ -32,6 +32,8 @@ from types import SimpleNamespace
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
+from bezeline_geometry import KEYLINE_EXCEPTIONS
+
 REPO = pathlib.Path(__file__).resolve().parent.parent
 ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO.parent / 'Bezeline-work'))
 OUT = REPO / 'processing'
@@ -47,8 +49,8 @@ FONT_PATH = '/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc'
 
 # --- keep in sync with build_theme.py ---
 CENTROID_CENTER = {'com.mattjakeman.ExtensionManager', 'com.github.marktext.marktext', 'deepseek-harness'}
-VISUAL_CENTER = {'org.gnome.Software': (256.47112979545923, 275.0)}
-SAFE_FIT = {'org.gnome.Software'}
+VISUAL_CENTER = {}
+SAFE_FIT = set()
 SAFE = 126.0
 SAFE_OVERRIDE = {
     'bilibili': 132.0,
@@ -92,7 +94,6 @@ SHAPES = {
     'org.gnome.Nautilus': '矩形',
     'org.gnome.SimpleScan': '矩形',
     'org.gnome.font-viewer': '矩形',
-    'org.gnome.gthumb': '矩形',
     'org.gnome.tweaks': '矩形',
     'gimp': '梯形',
     'io.github.celluloid_player.Celluloid': '矩形',
@@ -201,6 +202,7 @@ TILE_APPROVED = {
     'io.github.troyeguo.koodo-reader',
     'wps-office2023-etmain', 'wps-office2023-pdfmain',
     'wps-office2023-wppmain', 'wps-office2023-wpsmain',
+    'org.gnome.gthumb',
 }
 SHELVED = set()
 
@@ -227,7 +229,6 @@ EDGE_HUG = {
 SPECIAL_NOTE = {
     'com.github.marktext.marktext': '质心定尺（覆盖近似形状）；SAFE_OVERRIDE=114',
     'com.mattjakeman.ExtensionManager': '质心定尺（覆盖近似形状）；SAFE=126',
-    'org.gnome.Software': 'VISUAL_CENTER=(256.47112979545923,275.0)（水平 λ=0.5）；SAFE_FIT',
     'bilibili': 'SAFE_OVERRIDE=132',
     'SPlayer-Next': 'SAFE_OVERRIDE=120；主圆定尺，忽略右上音符',
     'steam': 'SAFE_OVERRIDE=126；MEC 定尺，忽略左杆；左杆延至容器左边框',
@@ -266,6 +267,7 @@ SPECIAL_NOTE = {
     'deepseek-harness': '质心定尺=alpha 加权质心 (126.9843,129.6305)@256；覆盖近似形状；bbox=(52,74,213,193)',
     'motrix': '核心白色驱动器矩形定尺 SAFE=104；外圈紫色按 squircle 重绘（scale 0.921875，白色窄边约6.56px）；保留原版边框交界纹理（外缘浅紫带 + 内侧深紫嵌线 scale 0.8672）与核心投影；原图核心/紫色比例不变',
     'com.baidu.NetDisk': 'BBOX_OVERRIDE=(63.549921,93.457992,839.450079,869.358151)（云朵 MEC，r=387.95@891）；CANVAS_OFFSET=(0,+10.0155) 让底条贴容器底边；原图整体等比，未改图案',
+    'org.gnome.gthumb': 'BBOX_OVERRIDE=(16,16,240,240)；整图入容器，原圆角方形外框按 squircle 重绘为均匀 #5E6AFE 底板',
 }
 NOTE_EXTRA = {
     'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
@@ -293,6 +295,7 @@ NOTE_EXTRA = {
     'deepseek-harness': '已采用质心定尺（用户 m01923）；原 bbox 版本已不再随库保存',
     'motrix': '核心白盘为图案（矩形定尺，安全区 104）；紫色套环随容器 squircle 重绘并保留窄白边；原版内嵌深紫线/外缘浅紫带纹理与核心投影已保留；紫色宽度比 236/256',
     'com.baidu.NetDisk': '云朵核心正圆 MEC（d≈775.9→126）；底条贴容器底边、不参与近似；核心与底条同比例（原布局等比，整体下移使底条贴边）',
+    'org.gnome.gthumb': '整图入容器已批准；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
 }
 
 
@@ -306,9 +309,17 @@ SOURCE_OVERRIDE = {
         'Lutris 自带 Ubisoft Connect 图标（source_png/lutris_ubisoft-connect.png；sources.json 的 src=image-missing 已失效）',
     'waydroid':
         '原版 512px 图标：/usr/share/icons/hicolor/512x512/apps/waydroid.png（复制为 raw_inputs/waydroid_original.png）',
+    'org.gnome.Boxes':
+        'gnome-boxes 50.2 GResource：/org/gnome/Boxes/icons/empty-boxes.png（应用欢迎页绿色 PCB 图案，提取为 source_png/org.gnome.Boxes.png）',
 }
 PLATE_INFO = {
-    'org.gnome.Boxes': '#5E81AC 品牌蓝底板（top_grad=0.18）',
+    'org.gnome.Software': '#0067DF 默认蓝底板（top_grad=0.18）；完整购物袋图案未修改；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Decibels': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Logs': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Yelp': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.DiskUtility': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Weather': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Calendar': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
     'com.github.marktext.marktext': '#1A1A1A 底板（top_grad=0.0）',
     'bilibili': '#FFFFFF 纯白底板（top_grad=1.0）；电视内部按白底压平',
     'co.hyprlab.Hylki': '#005BFF 品牌蓝底板（top_grad=0.18）',
@@ -322,6 +333,7 @@ PLATE_INFO = {
     'wps-office2023-wppmain': '主色底板 #F5670F（top_grad=0）',
     'wps-office2023-wpsmain': '主色底板 #1D70F5（top_grad=0）',
     'motrix': '白色容器底 + 紫色 squircle 层（#CD9FDE→#BB93DC→#7666CA→#5459C2 对角渐变，缩放 0.921875，窄白边）',
+    'org.gnome.gthumb': '均匀蓝底板 #5E6AFE（与原图外框同色；整图入容器，圆角方形外框按 squircle 重绘）',
 }
 SWAP = {'bilibili', 'clash-verge', 'com.tencent.WeChat', 'com.tencent.wemeet', 'net.xmind.XMind', 'steam'}
 MODIFIED = {
@@ -334,7 +346,6 @@ MODIFIED = {
     'no.mifi.losslesscut': '修改',
     'org.gnome.Ptyxis': '局部+修改',
     'org.gnome.Settings': '修改',
-    'org.gnome.Software': '局部',
     'rime-desktop': '局部',
     'steam': '修改',
     'bilibili': '修改',
@@ -358,7 +369,7 @@ PROCESS = {
     'rime-desktop': 'extract_review_arts.py：raw_inputs/rime_glyph.png（玄宗体草书字形），透明底，黑字形；仅保留字形，弃原白色圆角 tile',
     'com.tencent.WeChat': 'extract_review_arts.py：min(RGB) 提取白气泡 alpha，重绘绿纵向渐变 #02E26F→#05CE66；眼睛镂空',
     'org.gnome.Settings': 'extract_review_arts.py：源 SVG 渲染 512；亮度线性映射（246→178、153→108.6）灰度化；保留高光/内阴影/投影',
-    'org.gnome.Software': 'extract_review_arts.py：源 SVG 只取三条渐变形状 path（去购物袋），渲染 512；VISUAL_CENTER λ=0.5 + SAFE_FIT',
+    'org.gnome.gthumb': '无提取；原图整图入容器；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
     'org.gnome.Ptyxis': 'extract_review_arts.py：只取源 SVG 的 >_ 两个 path，手调 transform 置于左下；填 GNOME 绿 #3a944a；深色渐变底板 #3d3846→#241f31',
     'steam': 'extract_review_arts.py：raw_inputs/steam_logo.svg 第 2 条活塞 path；按原蓝圆底七段纵向渐变 #111d2e→#051839→#0a1b48→#132e62→#144b7e→#136497→#1387b8 填充；去蓝圆底；左杆两端盖删除、两平行边延长至 xL=-0.3，容器左边框裁切；主形 MEC',
     'co.hyprlab.Hylki': 'extract_review_arts.py：raw_inputs/hylki_logo.svg（官方 2.2.0 矢量）渲染 1024 透明底；蓝底板由 build_theme.py 重建',
@@ -607,7 +618,9 @@ def fmt_num(v):
 def main():
     names = sorted(META)
     real_names = [n for n in names if META[n]['mode'] != 'ALIAS']
-    check_unknown = [n for n, v in META.items() if v['mode'] == 'LOGO' and n not in SHAPES and n not in CENTROID_CENTER]
+    check_unknown = [n for n, v in META.items()
+                     if v['mode'] == 'LOGO' and n not in SHAPES and n not in CENTROID_CENTER
+                     and not v.get('keyline')]
     if check_unknown:
         raise SystemExit('missing shape decision: ' + ', '.join(check_unknown))
     extra = [n for n in SHAPES if n not in META or META[n]['mode'] != 'LOGO']
@@ -718,6 +731,40 @@ def main():
             draw_geom = ('tile', map_box(bbox))
             approx_bw = bbox[2] - bbox[0]
             approx_bh = bbox[3] - bbox[1]
+        elif mode == 'LOGO' and info.get('keyline'):
+            geo = info['keyline']
+            p = geo['params']
+            shape = {'circle': '正圆', 'square': '方形',
+                     'vertical': '竖矩形', 'horizontal': '横矩形'}[geo['shape_class']]
+            method = '光学 keyline'
+            bbox = tuple(geo['bbox'])
+            kw, kh = geo['keyline_w'], geo['keyline_h']
+            ax, ay = geo['anchor']
+            ucx, ucy = geo['uniform_centroid']
+            cx, cy = map_pt(ax, ay)
+            anchor_text = f'({cx:.2f},{cy:.2f})'
+            centroid_text = f'({ucx:.4f},{ucy:.4f})'
+            geom_text = (f'bbox=({fmt_num(bbox[0])},{fmt_num(bbox[1])},{fmt_num(bbox[2])},{fmt_num(bbox[3])})'
+                         f'；keyline={fmt_num(kw)}×{fmt_num(kh)}；s={geo["scale"]:.5f}')
+            anchor_mode = geo['anchor_mode']
+            basis = (f'光学 keyline：S={p["S"]:g}，rc={p["rc"]:.4f}，rr={p["rr"]:g}，'
+                     f'k={p["k"]:g}，e0={p["e0"]:g}；{shape} keyline '
+                     f'{fmt_num(kw)}×{fmt_num(kh)}px；锚点 {anchor_mode}（aspect={geo["aspect"]:.3f}）')
+            safe_text = f'容器余量 {geo["clearance"]:.2f}px（guard {p["guard"]:g}）'
+            special = f'光学 keyline（S={p["S"]:g},k={p["k"]:g}）；锚点 {anchor_mode}'
+            status = '已实现（光学 keyline）' if not geo['limited'] else '已实现（光学 keyline，容器限制）'
+            note = (f'bbox {bbox[2]-bbox[0]:g}×{bbox[3]-bbox[1]:g}；s={geo["scale"]:.5f}；'
+                    f'锚点 {anchor_mode}；clearance={geo["clearance"]:.2f}px；limited={geo["limited"]}')
+            cxp, cyp = to_px(cx), to_px(cy)
+            if geo['shape_class'] == 'circle':
+                draw_geom = ('keyline_circle', (cxp, cyp, to_px(kw / 2.0)))
+            else:
+                draw_geom = ('keyline_box',
+                             (to_px(cx - kw / 2.0), to_px(cy - kh / 2.0),
+                              to_px(cx + kw / 2.0), to_px(cy + kh / 2.0)))
+            protr = ('有（记录在案；keyline 按完整 bbox 定尺，容器 guard 保护）'
+                     if name in PROTRUSION else '无（整幅图案参与 keyline）')
+            hug = EDGE_HUG.get(name, '无')
         elif name in CENTROID_CENTER:
             method = '质心定尺'
             shape = '—'
@@ -778,8 +825,6 @@ def main():
                     basis = '矩形 bbox（仅粉色字样；白色小电视不参与近似）'
                 elif name == 'com.qq.QQ':
                     basis = '矩形 bbox（企鹅核心；去白色圆角 tile）'
-                elif name == 'org.gnome.Software':
-                    basis = '矩形 bbox（含视觉中心覆盖与 SAFE_FIT）'
                 elif name == 'org.gnome.Ptyxis':
                     basis = '矩形 bbox（整画布，保留左下 >_ 构图）'
                 elif name == 'no.mifi.losslesscut':
@@ -797,9 +842,7 @@ def main():
                 else:
                     basis = '矩形 bbox（主轮廓有≥2条水平/垂直直边或明显长宽比）'
                 draw_geom = ('rect', map_box(bbox))
-                if name == 'org.gnome.Software':
-                    status = '已实现（bbox + VISUAL_CENTER/SAFE_FIT）'
-                elif name == 'io.github.koimsurai.Arke':
+                if name == 'io.github.koimsurai.Arke':
                     status = '已实现（主形 bbox，忽略翅膀）'
                 elif name == 'no.mifi.losslesscut':
                     status = '已实现（bbox 已排除阴影）'
@@ -820,8 +863,6 @@ def main():
                 note = f'当前 bbox {bw}×{bh}；目标矩形 bbox {bbox[2]-bbox[0]:g}×{bbox[3]-bbox[1]:g}'
                 if name in APPROVED_BBOX:
                     note += '；用户 m02920 确认通过，保持当前 bbox 定尺'
-                if name == 'org.gnome.Software':
-                    draw_geom = ('rect_visual', (map_box(bbox), map_pt(*VISUAL_CENTER[name])))
             elif shape == '梯形':
                 xL, yLt, yLb, xR, yRt, yRb = TRAPEZOIDS[name]
                 bbox = tuple(info['bbox'])
@@ -839,7 +880,7 @@ def main():
             else:
                 raise RuntimeError(f'unknown shape {shape!r} for {name}')
 
-        if name in NOTE_EXTRA:
+        if name in NOTE_EXTRA and method != '光学 keyline':
             note = (note + '；' if note else '') + NOTE_EXTRA[name]
 
         # ---- draw trace ----
@@ -875,6 +916,19 @@ def main():
                 cx, cy, ax, ay = data
                 draw_cross(d, cx, cy, (192, 33, 154), 50, 7,
                            f'质心 ({ax:.2f},{ay:.2f}) art', shape_font)
+            elif kind == 'keyline_box':
+                x0, y0, x1, y1 = data
+                d.rectangle(data, outline=(0, 120, 215), width=4)
+                tag(d, (x0 + 8, y0 + 8), 'keyline 框', (0, 120, 215), shape_font)
+                draw_cross(d, (x0 + x1) / 2, (y0 + y1) / 2, (192, 33, 154), 36, 5,
+                           f'锚点 {geo["anchor_mode"]}', shape_font)
+            elif kind == 'keyline_circle':
+                cxp, cyp, rr = data
+                d.ellipse([cxp - rr, cyp - rr, cxp + rr, cyp + rr],
+                          outline=(0, 120, 215), width=4)
+                tag(d, (cxp - rr + 8, cyp - rr + 8), 'keyline 圆', (0, 120, 215), shape_font)
+                draw_cross(d, cxp, cyp, (192, 33, 154), 36, 5,
+                           f'锚点 {geo["anchor_mode"]}', shape_font)
             elif kind == 'tile':
                 draw_dashed_rect(d, data, (130, 130, 130), 4)
                 tile_label = ('搁置（待重新设计）' if name in SHELVED else

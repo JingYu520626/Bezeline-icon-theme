@@ -271,15 +271,6 @@ render_svg(steam_svg, 'steam', 1024)
 print('steam bbox',bbox_alpha(Image.open(ART/'steam.png')))
 
 
-# software: drop the shopping bag, keep only the three colorful shapes
-soft_src = pathlib.Path(json.loads((ROOT/'sources.json').read_text())['org.gnome.Software']['src'])
-soft_svg = soft_src.read_text()
-shapes = re.findall(r'<path[^>]*fill="url\(#[abc]\)"[^>]*/>', soft_svg)
-assert len(shapes) == 3, len(shapes)
-soft_shapes = soft_svg[:soft_svg.index('<path')] + ''.join(shapes) + '</svg>'
-render_svg(soft_shapes, 'org.gnome.Software', 512)
-print('software bbox', bbox_alpha(Image.open(ART/'org.gnome.Software.png')))
-
 # ptyxis: drop the original gray rounded tile; the container plate is painted
 # with a gradient sampled from the source screen (#3d3846 -> #241f31). Only the
 # prompt glyphs (> and _) are kept, recolored to the GNOME green accent

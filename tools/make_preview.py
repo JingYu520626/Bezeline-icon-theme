@@ -6,7 +6,7 @@ Outputs (Bezeline-icon-theme/preview/):
   hero.png        — matching showcase banner
   icon-sizes.png  — legibility at 128..16 px
   geometry.png    — container and safe-area diagram
-  sizing.png      — examples of rectangle/MEC/trapezoid/centroid/TILE rules
+  sizing.png      — examples of optical-keyline, centroid blend and legacy rules
   backgrounds.png — whole-image background exceptions
 """
 import os
@@ -207,12 +207,12 @@ def trace_path(icon_id):
 
 def make_sizing():
     picks = [
-        ('firefox', 'circle (MEC), tail excluded'),
-        ('deepseek-harness', 'alpha centroid override'),
-        ('gimp', 'vertical trapezoid'),
-        ('bilibili', 'rectangle = pink wordmark only'),
-        ('steam', 'circle + rod reaching the edge'),
-        ('com.baidu.NetDisk', 'cloud core MEC + edge-hugging bar'),
+        ('firefox', 'optical keyline circle (120 px)'),
+        ('deepseek-harness', 'keyline square + 0.5 centroid blend'),
+        ('gimp', 'keyline square (bbox 256×232)'),
+        ('bilibili', 'keyline square; white TV outside bbox'),
+        ('steam', 'legacy exception: circle + rod'),
+        ('com.baidu.NetDisk', 'legacy exception: cloud MEC + bar'),
     ]
     W, H = 1200, 900
     im = Image.new('RGB', (W, H), '#F4F6F9')

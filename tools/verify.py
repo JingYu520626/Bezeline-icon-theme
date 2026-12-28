@@ -19,6 +19,13 @@ CSV_PATH = PROCESSING / 'processing.csv'
 TRACES = PROCESSING / 'traces'
 ARTWORK_LICENSES = PROCESSING / 'artwork-licenses.csv'
 INDEX = REPO / 'index.theme'
+ALTERNATIVE = REPO / 'alternative'
+ALT_COLORS = ('blue', 'green', 'orange', 'purple', 'red')
+ALT_DEFAULT = ALTERNATIVE / 'blue'
+ALT_SOURCES = {
+    'GNOME-Calendar.svg', 'GNOME-Decibels.svg', 'GNOME-Disk-Utility.svg',
+    'GNOME-Help.svg', 'GNOME-Logs.svg', 'GNOME-Software.svg', 'GNOME-Weather.svg',
+}
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -111,8 +118,9 @@ def check_links(src_names: set[str]) -> set[str]:
         except FileNotFoundError:
             err(f'dangling symlink: {p.name}')
             continue
-        if target.parent != SRC.resolve():
-            err(f'symlink points outside src/apps: {p.name} -> {target}')
+        allowed = {SRC.resolve(), ALT_DEFAULT.resolve()}
+        if target.parent not in allowed:
+            err(f'symlink points outside src/apps or alternative/blue: {p.name} -> {target}')
             continue
         if not target.is_file():
             err(f'symlink target is not a file: {p.name}')
@@ -151,8 +159,9 @@ def check_processing(src_names: set[str], ids: set[str]) -> None:
         if icon_id not in ids:
             err(f'processing.csv line {i}: 图标ID {icon_id!r} has no scalable/apps symlink')
         source = (REPO / row['源文件'].strip()).resolve()
-        if source.parent != SRC.resolve() or not source.is_file():
-            err(f'processing.csv line {i}: 源文件 not found under src/apps: {row["源文件"]!r}')
+        allowed = {SRC.resolve(), ALT_DEFAULT.resolve()}
+        if source.parent not in allowed or not source.is_file():
+            err(f'processing.csv line {i}: 源文件 not found under src/apps or alternative/blue: {row["源文件"]!r}')
         trace_rel = row['定尺图'].strip()
         trace = (PROCESSING / trace_rel).resolve()
         try:
@@ -230,7 +239,8 @@ def check_artwork_licenses(ids: set[str], src_names: set[str]) -> None:
             except FileNotFoundError:
                 err(f'artwork-licenses.csv line {i}: dangling symlink for {icon_id!r}')
             else:
-                if target.name != Path(row_src).name or target.parent != SRC.resolve():
+                allowed = {SRC.resolve(), ALT_DEFAULT.resolve()}
+                if target.name != Path(row_src).name or target.parent not in allowed:
                     err(f'artwork-licenses.csv line {i}: 源文件 {row_src!r} does not match {icon_id}.svg target')
         if not row['原版来源'].strip() or row['原版来源'].strip() == '—':
             err(f'artwork-licenses.csv line {i}: empty 原版来源 for {icon_id!r}')
@@ -248,12 +258,49 @@ def check_artwork_licenses(ids: set[str], src_names: set[str]) -> None:
         warn(f'artwork-licenses.csv: {pending} of {len(rows)} artwork entries are still 待核实 (third-party artwork licence/authorisation not verified)')
 
 
+def check_alternative() -> set[str]:
+    """White-icon plate-colour alternatives (blue/green/orange/purple/red)."""
+    if not ALTERNATIVE.is_dir():
+        err('missing alternative/')
+        return set()
+    blue_names: set[str] = set()
+    for color in ALT_COLORS:
+        d = ALTERNATIVE / color
+        if not d.is_dir():
+            err(f'alternative: missing colour directory {color}')
+            continue
+        names = {p.name for p in d.iterdir() if p.is_file() and p.suffix == '.svg'}
+        missing = sorted(ALT_SOURCES - names)
+        if missing:
+            err(f'alternative/{color}: missing SVGs: ' + ', '.join(missing))
+        extra_names = sorted(names - ALT_SOURCES)
+        if extra_names:
+            err(f'alternative/{color}: unexpected SVGs: ' + ', '.join(extra_names))
+        if color == 'blue':
+            blue_names = names & ALT_SOURCES
+        for p in sorted(d.glob('*.svg')):
+            if p.name not in ALT_SOURCES:
+                err(f'alternative/{color}: unexpected SVG {p.name}')
+            try:
+                ET.parse(p)
+            except ET.ParseError as exc:
+                err(f'alternative/{color}/{p.name}: invalid SVG/XML: {exc}')
+    for p in sorted(ALTERNATIVE.iterdir()):
+        if p.is_file():
+            err(f'alternative: unexpected file {p.name}')
+        elif p.name not in ALT_COLORS:
+            err(f'alternative: unexpected colour directory {p.name}')
+    return blue_names
+
+
 def main() -> int:
     dirs = check_index()
     src_names = check_sources()
-    ids = check_links(src_names)
-    check_processing(src_names, ids)
-    check_artwork_licenses(ids, src_names)
+    alt_names = check_alternative()
+    all_sources = src_names | alt_names
+    ids = check_links(all_sources)
+    check_processing(all_sources, ids)
+    check_artwork_licenses(ids, all_sources)
     for name in ('.icon-theme.cache', 'icon-theme.cache'):
         if (REPO / name).exists():
             err(f'cache file must not be committed in the repository: {name}')
@@ -264,7 +311,7 @@ def main() -> int:
     if errors:
         print(f'FAILED: {len(errors)} error(s)')
         return 1
-    print(f'OK: {len(src_names)} source SVGs, {len(ids)} theme IDs, '
+    print(f'OK: {len(src_names)} src/apps + {len(alt_names)} alternative/blue SVGs, {len(ids)} theme IDs, '
           f'{len(list(TRACES.glob("*.png")))} trace PNGs, directories={",".join(dirs)}')
     return 0
 

@@ -21,12 +21,15 @@ that table is the authority when it differs from a general rule here.
   256 or 512 px), so sharpness beyond that is limited by the source image.
   Per-icon provenance and artwork licence status are tracked in
   `processing/artwork-licenses.csv`.
-- 84 real SVG sources; `scalable/apps/` exposes 94 IDs via symlinks (the
-  generator working set has 85 entries: 84 real sources + 1 alias, plus 9
-  extra Clash-family aliases). 77 are logo (LOGO) icons, including 74 sized
-  by a shape approximation and 3 by an alpha-weighted centroid; 7 are
-  whole-image (TILE) icons (all approved background-adapted exceptions);
-  1 is an alias in the generator set.
+- 84 unique real SVG source names: 77 live in `src/apps/` and the 7
+  white-icon sources live in all five plate colours under
+  `alternative/{blue,green,orange,purple,red}/` (35 SVG files). `scalable/apps/`
+  exposes 94 IDs via symlinks (the generator working set has 85 entries:
+  84 real sources + 1 alias, plus 9 extra Clash-family aliases); the 7
+  white-icon symlinks point to `alternative/blue/` by default. 76 are logo (LOGO) icons, including 73 sized
+  by the optical-keyline rule and 3 documented legacy exceptions (Steam,
+  Baidu Netdisk, Motrix); 8 are whole-image (TILE) icons (all approved
+  background-adapted exceptions); 1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
   `Inherits=Adwaita,breeze,hicolor`.
@@ -39,7 +42,7 @@ that table is the authority when it differs from a general rule here.
 | Shape | Dux squircle, plate width `168.006` |
 | Placement transform | `translate(12, 11.9058) scale(2.62509375)` |
 | Default surface | `#F6F6F3` |
-| Safe area | `126 × 126`, centred at `(96, 96)` → `33..159`; a visual guide, not a hard crop |
+| Safe area | `126 × 126`, centred at `(96, 96)` → `33..159`; a visual guide (legacy exceptions only) |
 | Hard crop | the squircle container path (`plateClip`) |
 
 Layer order in the generated SVG:
@@ -63,60 +66,38 @@ The reusable container template is [`tools/container.svg`](tools/container.svg).
 
 ![Sizing examples](preview/sizing.png)
 
-The pattern is scaled so that its chosen main-shape dimension fills the safe
-area (`SAFE_OVERRIDE` may lower or raise this per icon), then positioned by
-its anchor. The safe area is a guide, not a crop.
+Standard LOGO icons (73 of the 76) use the **optical-keyline** rule
+(`tools/bezeline_geometry.py`, parameters approved 2026-12-29):
 
-Anchor choice order:
+- keyline constants: `S=108`, circle diameter `rc*S` with `rc=20/18`
+  (120 px), rectangle short/long-side ratio `rr=0.8`, aspect growth
+  `k=0.09`, saturation `e0=0.25`;
+- the main-shape bounding box (from `BBOX_OVERRIDE` or the `alpha>0.05`
+  bbox) is classified as circle (reviewed `KEYLINE_CIRCLE` list), square
+  (keyline `S×S`), vertical rectangle (`rr*rc*S × rc*S`) or horizontal
+  rectangle (`rc*S × rr*rc*S`); vertical/horizontal keylines are enlarged
+  by `g = 1 + k*e/(e+e0)` where `e = max(aspect, 1/aspect) - 1`;
+- the icon is scaled so its bounding box fits that keyline box
+  (`s_key = min(kw/bw, kh/bh)`);
+- anchor: circles use the bbox centre; other shapes use the bbox centre
+  when the uniform-alpha centroid is within 2 % of the bbox centre in both
+  axes, otherwise the 0.5 blend of bbox centre and uniform-alpha centroid;
+- a hard container guard then checks every pixel with `alpha>0.5`: the
+  minimum signed distance to the squircle must be ≥ 1.5 px. If the
+  keyline size would violate it, the scale is binary-searched down.
 
-1. **bbox centre** (default): the main shape's bounding box is centred.
-2. **alpha-weighted centroid** (`CENTROID_CENTER`) when the bbox centre
-   visibly misbalances the artwork. Current examples: ExtensionManager,
-   MarkText and DeepSeek Harness. The centroid is
-   `(Σx·α/Σα, Σy·α/Σα)` in art pixels; the value is recorded in
-   `processing.csv`.
-3. **another explicit anchor** (`VISUAL_CENTER`, or a documented manual
-   rule) only when neither bbox nor centroid works. `org.gnome.Software`
-   uses a horizontal λ = 0.5 blend of bbox-centre and centroid coordinates,
-   with the vertical bbox centre. Every such use is recorded per icon.
-
-The centroid rule overrides the generic shape approximation for icons where
-it is enabled. There is no global optical upward shift.
-
-#### Main-shape approximation
-
-For icons with an exposed protruding part, or where the whole silhouette is
-not a good sizing unit, choose the main shape and approximate it as:
-
-- **Rectangle / trapezoid (bbox)** when the main outline has at least two
-  fully horizontal or vertical straight edges, or a clear aspect ratio
-  (non-nearly-square; screening threshold ≥ 1.4). Long or asymmetric examples
-  include Tencent Meeting, the WPS W mark, Rime's glyph and Bilibili's pink
-  wordmark (the white TV is excluded from sizing).
-- **Minimum enclosing circle (MEC)** otherwise: fit the main shape after
-  excluding protrusions, then use the circle's square bbox
-  `(cx-r, cy-r, cx+r, cy+r)` as the sizing box, with diameter `2r` equal to
-  the safe area. Examples: Firefox (tail excluded), OBS (own white rim
-  removed), Ohvital Map (upper-right tab excluded), QQ-like overlaps,
-  Kelivo, ProtonUP, Lutris (head excluded), RustDesk, ToDesk, Waydroid
-  (antennae excluded), Baidu Netdisk (cloud core; bottom bar edge-hugging).
-- **Trapezoid** when a two-parallel-vertical-side approximation is judged
-  better. GIMP uses the left vertical x=0 (y 65..200), right vertical x=256
-  (y 8..240), bbox 256×232, scaling 126/256.
-
+The three documented legacy exceptions keep their earlier reviewed rules:
+Steam and Baidu Netdisk use a main-shape MEC (Baidu's cloud core, with the
+bottom bar edge-hugging via `CANVAS_OFFSET`), and Motrix uses the 104 px
+safe area for its white core plus the redrawn purple squircle sleeve.
+`SAFE_OVERRIDE` therefore only lists Motrix 104, Steam 126 and Baidu 126.
+TILE icons use the whole-image rule in §4. The 126 × 126 safe area remains
+a visual guide for the legacy exceptions and for protrusion checks.
 Protrusions (e.g. Krita's brush, Steam's left rod, Arke's wing, Firefox's
 tail, ProtonUP's arrow above the core, Waydroid's antennae, GNOME Logs'
-magnifier handle, GNOME TextEditor's pencil tail) are excluded from sizing
-and may extend beyond the 126 guide, but stay inside the container unless an
-approved edge-hugging rule says otherwise. Edge-hugging parts (Baidu
-Netdisk's bottom bar, HustNetworkAuth's white lower wave, Steam's left rod)
-are excluded from approximation/centroid and may sit flush against the
-container edge.
-
-`SAFE_OVERRIDE` currently includes: MarkText 114; SPlayer-Next 120; Bilibili
-132; Arke 120; Waydroid 120; GNOME Logs 120; GNOME TextEditor 120; GNOME
-Tweaks 114; Motrix 104; `org.gnome.Software` uses `SAFE_FIT` with 126. Float
-overrides are recorded in `processing.csv`.
+magnifier handle, GNOME TextEditor's pencil tail) are excluded from
+`BBOX_OVERRIDE` sizing where documented, are still included in the
+container guard, and may sit closer to the container edge than the keyline.
 
 ### 4. Whole-image exceptions
 
@@ -126,12 +107,14 @@ Embedding an unmodified rounded tile is normally forbidden (white fringes
 and aliasing against the squircle). Exceptions are allowed only after per-icon
 review and background adaptation, recorded as `TILE` in `processing.csv`:
 
-- **Approved and background-adapted (7)**: HustNetworkAuth (original layout,
+- **Approved and background-adapted (8)**: HustNetworkAuth (original layout,
   blue plate `#1E4DB5` + gradient, transparent screen/avatar shapes, white
   wave flush to the bottom), BakaXL (three-blue background redrawn to fill
   the square, "9" untouched), Koodo Reader (dark gradient redrawn, original
-  layout kept) and the four WPS components (matched plate colours filling
-  clip seams).
+  layout kept), the four WPS components (matched plate colours filling
+  clip seams) and gThumb (whole original tile filling the container; its
+  rounded-square frame is redrawn as a uniform `#5E6AFE` squircle plate
+  along the container edge, inner picture unchanged).
 - **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
   126); the detached bottom bar is edge-hugging at the container bottom,
   scaled with the same factor as the core. The complete artwork keeps its
@@ -146,7 +129,19 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
 ### 5. Colour, background and modification policy
 
 - Default surface: `#F6F6F3`; transparent-background logos keep their
-  colours. Brand-coloured surfaces may be kept and rebuilt in the container.
+  colours. Application-owned backgrounds are preserved and rebuilt as a
+  full-container gradient/surface (e.g. Boxes keeps the green PCB artwork
+  from its welcome page, gThumb keeps its blue framed tile as a TILE).
+- **White/light artwork** (GNOME Software with the full shopping-bag
+  artwork, Decibels, Logs, Yelp, Disk Utility, Weather, Calendar) uses the
+  five-colour plate family. All five variants live in
+  `alternative/{blue,green,orange,purple,red}/` with blue `#0067DF`
+  (default, top_grad 0.18), green `#2EAA79`, orange `#D49057`, purple
+  `#8231BF`, red `#D33068`. The repository stores all 35 SVGs there and
+  the 7 white-icon `scalable/apps` symlinks point to `alternative/blue/`.
+  `install.sh --color <blue|green|orange|purple|red>` copies the selected
+  colour into the installed theme; the default is blue. The repository's
+  `alternative/` directory itself is not installed.
 - Swapping a white pattern and a brand-coloured background into a coloured
   pattern on the default light surface is only done per icon and recorded in
   the `是否交换图案与背景颜色` column. Currently marked: Bilibili, Clash
@@ -175,14 +170,21 @@ The build/extraction pipeline lives in [`tools/`](tools/):
 export BEZELINE_WORK=/share/Icon/Bezeline-work   # optional; default is ../Bezeline-work
 python3 tools/extract_review_arts.py   # optional re-extraction of artwork
 python3 tools/build_theme.py           # build built SVG from sources/config
-python3 tools/sync_repo.py             # copy built SVG into src/apps
+python3 tools/sync_repo.py             # sync built SVG into src/apps + alternative/
 python3 tools/make_preview.py          # regenerate preview/
 python3 tools/generate_maintenance.py  # regenerate processing.csv + traces/
 ```
 
 `tools/build_theme.py` holds the per-icon configuration (`ART_OVERRIDE`,
 `MODE_OVERRIDE`, `BBOX_OVERRIDE`, `SAFE_OVERRIDE`, `PLATE_OVERRIDE`,
-`CENTROID_CENTER`, `VISUAL_CENTER`, `SAFE_FIT`, …). Source artwork and
+`WHITE_ICON_COLORS`, …); the optical-keyline constants and
+`compute_keyline_geometry` live in `tools/bezeline_geometry.py`.
+`build_theme.py` writes all five colour SVGs (blue first) to
+`Bezeline-work/theme/alternative/<color>/`, and `sync_repo.py` copies them
+to the repository's `alternative/<color>/` directory with the natural
+source filenames (e.g. `alternative/blue/GNOME-Software.svg`); the default
+symlinks for the 7 white icons point to `alternative/blue/`.
+`verify.py` checks all five alternative directories as well. Source artwork and
 intermediate files stay in `Bezeline-work/`; the repository contains the
 sources, tools, records, traces and preview images needed to reproduce the
 committed SVGs. Original comparison experiments were removed once their
@@ -195,9 +197,11 @@ Before claiming an icon is done: run the build, sync the repo, install into
 installed SVG (`Gtk.IconTheme.lookup_icon`), check the container bounds, and
 regenerate `processing/processing.csv` + `processing/traces/` with
 `tools/generate_maintenance.py` and regenerate `processing/artwork-licenses.csv`
-with `tools/generate_artwork_licenses.py`. `install.sh` needs only bash and
-coreutils (no `rsync`): it dereferences the `scalable/apps` symlinks into
-regular SVG files, copies `LICENSE` and `licenses/`, and then regenerates the
+with `tools/generate_artwork_licenses.py`. `install.sh [--color COLOR]` needs
+only bash and coreutils (no `rsync`): it dereferences the `scalable/apps`
+symlinks into regular SVG files, replacing the `alternative/blue` part of
+white-icon links with the chosen colour (default blue), copies `LICENSE` and
+`licenses/`, and then regenerates the
 cache; a failed cache update is an error. An unregistered `src/` directory in
 the installed theme — not spaces in source filenames — is what makes
 `gtk-update-icon-cache` reject the cache. Run `tools/verify.py` for structure
@@ -221,10 +225,14 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
   并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
-- 84 个真实 SVG 源文件；`scalable/apps/` 通过软链暴露 94 个 ID（生成器
-  工作集 85 项：84 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）。
-  其中 77 个 LOGO 图标（74 个按形状近似定尺，3 个按 alpha 加权质心定尺）、
-  7 个整图入容器（TILE）图标、生成器集合中 1 个别名。
+- 84 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，7 个白色图标源文件
+  以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
+  （共 35 个 SVG 文件）。`scalable/apps/` 通过软链暴露 94 个 ID（生成器
+  工作集 85 项：84 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
+  7 个白色图标的软链默认指向 `alternative/blue/`。
+  其中 76 个 LOGO 图标（73 个按光学 keyline 定尺，3 个记录在案的遗留例外：
+  Steam、百度网盘、Motrix）、8 个整图入容器（TILE）图标、生成器集合中
+  1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
   `Inherits=Adwaita,breeze,hicolor` 回退。
 
@@ -236,7 +244,7 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 | 形状 | Dux squircle，底板宽 `168.006` |
 | 放置变换 | `translate(12, 11.9058) scale(2.62509375)` |
 | 默认底色 | `#F6F6F3` |
-| 安全区 | `126 × 126`，中心 `(96, 96)` → `33..159`；是视觉引导，不是硬裁剪 |
+| 安全区 | `126 × 126`，中心 `(96, 96)` → `33..159`；视觉引导（仅遗留例外使用） |
 | 硬裁剪 | squircle 容器路径（`plateClip`） |
 
 生成 SVG 的图层顺序：
@@ -256,46 +264,31 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ![定尺规则示例](preview/sizing.png)
 
-图案按其选定的主形尺寸缩放，使主形撑满安全区（`SAFE_OVERRIDE` 可按图标
-减小或增大），再用锚点定位。安全区只是引导，不是裁剪。
+标准 LOGO 图标（76 个中的 73 个）使用**光学 keyline**规则
+（`tools/bezeline_geometry.py`，参数于 2026-12-29 定稿）：
 
-锚点选择顺序：
+- keyline 常数：`S=108`、圆直径 `rc*S`（`rc=20/18`，即 120 px）、矩形
+  短长边比 `rr=0.8`、长宽比增长 `k=0.09`、饱和项 `e0=0.25`；
+- 主形外接框（来自 `BBOX_OVERRIDE` 或 `alpha>0.05` 的 bbox）分为四类：
+  正圆（`KEYLINE_CIRCLE` 审核列表）、方形（keyline `S×S`）、竖矩形
+  （`rr*rc*S × rc*S`）、横矩形（`rc*S × rr*rc*S`）；竖/横矩形按
+  `g = 1 + k*e/(e+e0)`（`e = max(aspect, 1/aspect) - 1`）增长；
+- 图案缩放到外接框刚好放入该类 keyline 框（`s_key = min(kw/bw, kh/bh)`）；
+- 锚点：正圆用 bbox 中心；非圆时若均匀 alpha 质心在两轴上都偏离 bbox
+  中心不超过 2 %，用 bbox 中心，否则取 bbox 中心与均匀 alpha 质心的 0.5
+  混合；
+- 容器硬保护：对 `alpha>0.5` 的全部像素检查到 squircle 边界的有符号距离，
+  最小值必须 ≥ 1.5 px；若 keyline 尺寸会越界，则二分降低缩放直到满足。
 
-1. **bbox 中心**（默认）：主形的外接框中心居中。
-2. **alpha 加权质心**（`CENTROID_CENTER`）：当 bbox 中心在视觉上明显失衡时
-   改用质心。当前例子：ExtensionManager、MarkText、DeepSeek Harness。
-   质心为美术像素中的 `(Σx·α/Σα, Σy·α/Σα)`，数值记在 `processing.csv`。
-3. **其他显式锚点**（`VISUAL_CENTER` 或记录在案的人工规则）：只有 bbox
-   与质心都不适用时才使用。`org.gnome.Software` 水平取 bbox 中心与质心的
-   中点（λ = 0.5），垂直取 bbox 中心；每个例子逐图标记录。
-
-启用质心定尺的图标，质心规则覆盖一般形状近似规则；不做全局光学上移。
-
-#### 主形近似
-
-对带有外露突出部、或整个轮廓不适合直接定尺的图标，选取主形后近似为：
-
-- **矩形/梯形（bbox）**：主形轮廓已有至少两条完全水平或垂直的直边，或
-  有明显长宽比（非近方形，初筛阈值 ≥ 1.4）。例子：腾讯会议、WPS W 标记、
-  Rime 字形、Bilibili 粉色字样（白色小电视不参与定尺）。
-- **最小外接圆（MEC）**：其余情况在排除突出部后拟合主形，取圆的正方形外接框
-  `(cx-r, cy-r, cx+r, cy+r)` 为定尺框，直径 `2r` 等于安全区。例子：
-  Firefox（排除尾）、OBS（去掉自带白环）、奥维地图（排除右上小角）、
-  QQ 一类、Kelivo、ProtonUP、Lutris（排除头部）、RustDesk、ToDesk、
-  Waydroid（排除天线）、百度网盘（云朵核心；底条贴边）。
-- **梯形**：当两条纵向平行边的近似更合适时使用。GIMP 左竖边 x=0
-  （y 65..200）、右竖边 x=256（y 8..240），bbox 256×232，缩放 126/256。
-
-突出部（如 Krita 画笔、Steam 左杆、Arke 翅膀、Firefox 尾、ProtonUP 上伸箭头、
-Waydroid 天线、GNOME Logs 放大镜柄、GNOME TextEditor 铅笔尾）不参与定尺，
-可以超出 126 安全区，但除非贴边规则另有明确记录，不得越出容器。贴边部件
-（百度网盘底条、校园网认证底部白波纹、Steam 左杆）不参与近似或质心计算，
-可以贴住容器边缘。
-
-当前 `SAFE_OVERRIDE`：MarkText 114；SPlayer-Next 120；Bilibili 132；
-Arke 120；Waydroid 120；GNOME Logs 120；GNOME TextEditor 120；
-GNOME Tweaks 114；Motrix 104；`org.gnome.Software` 使用 `SAFE_FIT` 与
-126。其余例外逐项记录在 `processing.csv`。
+3 个记录在案的遗留例外保持此前复核的规则：Steam、百度网盘使用主形最小
+外接圆（百度以云朵核心定尺，底条通过 `CANVAS_OFFSET` 贴住底边），
+Motrix 以 104 px 安全区定尺白色驱动器并重绘外圈紫色 squircle 套环。
+`SAFE_OVERRIDE` 因此只列 Motrix 104、Steam 126、百度网盘 126。TILE
+图标使用第 4 节的整图规则。`126 × 126` 安全区继续作为遗留例外与突出部
+检查的视觉引导。突出部（如 Krita 画笔、Steam 左杆、Arke 翅膀、Firefox
+尾、ProtonUP 上伸箭头、Waydroid 天线、GNOME Logs 放大镜柄、GNOME
+TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但仍受容器
+硬保护约束，可以比 keyline 更贴近容器边缘。
 
 ### 4. 整图入容器例外
 
@@ -304,10 +297,11 @@ GNOME Tweaks 114；Motrix 104；`org.gnome.Software` 使用 `SAFE_FIT` 与
 一般禁止把未处理的圆角 tile 整张塞进容器（会出现白边和 squircle 锯齿）。
 只有逐图标审核并完成背景适配后才允许，在 `processing.csv` 中记为 `TILE`：
 
-- **已批准并完成背景适配（7 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
+- **已批准并完成背景适配（8 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
   + 渐变，屏幕/头像蓝色形状改透明，白波纹贴底）、BakaXL（三条蓝色背景
   按原图重绘铺满，“9”不动）、Koodo Reader（深灰渐变重绘，保留原布局）、
-  WPS 四件套（主色底板填补 clip 缝）。
+  WPS 四件套（主色底板填补 clip 缝）、gThumb（原图整图入容器；原圆角方形
+  外框按 squircle 重绘为均匀 `#5E6AFE` 底板并沿容器边缘，内景不变）。
 - **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
   下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
   原比例与相对布局，只整体下移使底条底部落在容器底边上。
@@ -318,6 +312,13 @@ GNOME Tweaks 114；Motrix 104；`org.gnome.Software` 使用 `SAFE_FIT` 与
 ### 5. 颜色、背景与修改口径
 
 - 默认底色 `#F6F6F3`；透明背景图案保留原色。品牌色底可以保留并在容器中重建。
+- 白色/浅色图案（GNOME Software 完整购物袋图案、Decibels、Logs、Yelp、
+  磁盘、天气、日历）使用五色底板族：全部五色（蓝 `#0067DF` 默认，top_grad
+  0.18；绿 `#2EAA79`、橙 `#D49057`、紫 `#8231BF`、红 `#D33068`）都放在
+  `alternative/{blue,green,orange,purple,red}/`，仓库保存 35 个 SVG，7 个
+  白色图标的 `scalable/apps` 软链默认指向 `alternative/blue/`。
+  `install.sh --color <blue|green|orange|purple|red>` 把所选颜色复制进安装
+  后的主题，默认蓝色；仓库的 `alternative/` 目录本身不安装。
 - “白色图案 + 品牌色背景”改成“默认浅色底 + 有色图案”必须逐图标确认，
   并记在 `是否交换图案与背景颜色` 列；当前为：Bilibili、Clash Verge、
   微信、腾讯会议、Xmind、Steam。
@@ -341,14 +342,19 @@ GNOME Tweaks 114；Motrix 104；`org.gnome.Software` 使用 `SAFE_FIT` 与
 export BEZELINE_WORK=/share/Icon/Bezeline-work   # 可选；默认用上一级的 Bezeline-work
 python3 tools/extract_review_arts.py   # 需要时重新提取图案
 python3 tools/build_theme.py           # 按配置构建 SVG
-python3 tools/sync_repo.py             # 同步到 src/apps
+python3 tools/sync_repo.py             # 同步到 src/apps + alternative/
 python3 tools/make_preview.py          # 重生成 preview/
 python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 ```
 
 逐图标配置在 `tools/build_theme.py`（`ART_OVERRIDE`、`MODE_OVERRIDE`、
-`BBOX_OVERRIDE`、`SAFE_OVERRIDE`、`PLATE_OVERRIDE`、`CENTROID_CENTER`、
-`VISUAL_CENTER`、`SAFE_FIT` 等）。原版素材与中间文件保留在 `Bezeline-work/`；
+`BBOX_OVERRIDE`、`SAFE_OVERRIDE`、`PLATE_OVERRIDE`、`WHITE_ICON_COLORS`
+等）；光学 keyline 常数与 `compute_keyline_geometry` 位于
+`tools/bezeline_geometry.py`。`build_theme.py` 把五色（蓝色在前）SVG 写到
+`Bezeline-work/theme/alternative/<color>/`，`sync_repo.py` 复制到仓库的
+`alternative/<color>/`（使用自然源文件名，如 `alternative/blue/GNOME-Software.svg`），
+7 个白色图标的默认软链指向 `alternative/blue/`；
+`verify.py` 同时检查全部五个 alternative 目录。原版素材与中间文件保留在 `Bezeline-work/`；
 发布仓库保存图标源文件、工具、处理记录、作图痕迹与预览图，足以从原版图标复现。
 对比实验在结论写入 `processing.csv` 与作图痕迹后已删除。
 
@@ -358,9 +364,10 @@ python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 用 `Gtk.IconTheme.lookup_icon` 确认每个 ID 都解析到已安装 SVG，检查容器边界，
 再用 `tools/generate_maintenance.py` 重生成 `processing/processing.csv` 和
 `processing/traces/`，并用 `tools/generate_artwork_licenses.py` 重生成
-`processing/artwork-licenses.csv`。`install.sh` 只依赖 bash 和 coreutils
-（不用 `rsync`）：把 `scalable/apps` 软链展开为普通 SVG，复制 `LICENSE` 和
-`licenses/`，再重建缓存；缓存更新失败按错误处理。让 `gtk-update-icon-cache`
+`processing/artwork-licenses.csv`。`install.sh [--color COLOR]` 只依赖 bash
+和 coreutils（不用 `rsync`）：把 `scalable/apps` 软链展开为普通 SVG，
+白色图标按所选颜色（默认蓝）替换 `alternative/blue` 路径后复制，同时复制
+`LICENSE` 和 `licenses/`，再重建缓存；缓存更新失败按错误处理。让 `gtk-update-icon-cache`
 报错的是安装目录中未登记的 `src/` 目录，不是源文件名空格。用
 `tools/verify.py` 检查结构/许可登记，用 `tools/verify_render.py` 检查全部暴露
 ID 能被 Rsvg 渲染，用 `xvfb-run -a tools/verify_gtk.py gtk3|gtk4` 做 GTK 查找

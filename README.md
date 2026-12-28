@@ -29,7 +29,8 @@ large sizes is limited by that source image.
 ### Install
 
 ```sh
-./install.sh
+./install.sh                 # default blue plates for white icons
+./install.sh --color green   # blue | green | orange | purple | red
 ```
 
 `install.sh` copies the runtime files into
@@ -38,8 +39,12 @@ large sizes is limited by that source image.
 It needs only bash and coreutils (no `rsync`); `gtk-update-icon-cache` and
 `gsettings` are optional commands. The installed theme contains `index.theme`,
 `scalable/apps/*.svg`, `LICENSE` and the third-party licence texts under
-`licenses/`. Artwork stays in `src/apps/`; `scalable/apps/` contains relative
-symlinks to it in the repository.
+`licenses/`. Regular artwork stays in `src/apps/`; the 7 white/light icons have
+all five plate colours under `alternative/{blue,green,orange,purple,red}/`
+and their `scalable/apps/` symlinks point to `alternative/blue/` by default.
+`install.sh --color <blue|green|orange|purple|red>` copies the selected colour
+into the installed theme (default blue); the repository `alternative/` tree
+itself is not installed.
 Use `./install.sh --no-activate` to skip the GSettings change, or pass a
 custom destination such as `sudo ./install.sh /usr/share/icons/Bezeline` for
 a system-wide install. Removal is explicit: `./uninstall.sh [DEST]` removes
@@ -76,7 +81,8 @@ Bezeline 是一个 Linux/GNOME 应用图标主题：所有图标共用一个 Dux
 ### 安装
 
 ```sh
-./install.sh
+./install.sh                 # 白色图标默认用蓝色底板
+./install.sh --color green   # blue | green | orange | purple | red
 ```
 
 `install.sh` 把运行所需文件复制到当前用户的
@@ -84,8 +90,11 @@ Bezeline 是一个 Linux/GNOME 应用图标主题：所有图标共用一个 Dux
 `gsettings` 切换到 GNOME 的 Bezeline 图标主题。它只依赖 bash 和 coreutils
 （不需要 `rsync`）；`gtk-update-icon-cache` 和 `gsettings` 是可选命令。
 安装结果包含 `index.theme`、`scalable/apps/*.svg`、`LICENSE` 和
-`licenses/` 下的第三方许可文本。图案源文件在 `src/apps/`，发布仓库的
-`scalable/apps/` 只放指向它的相对软链。
+`licenses/` 下的第三方许可文本。普通图案源文件在 `src/apps/`；7 个白色/浅色
+图标采用五色底板，全部存放在 `alternative/{blue,green,orange,purple,red}/`，
+其 `scalable/apps/` 软链默认指向 `alternative/blue/`。
+`install.sh --color <blue|green|orange|purple|red>` 安装时选取颜色（默认蓝）；
+仓库的 `alternative/` 目录本身不安装。
 `./install.sh --no-activate` 只安装不切换；也可以指定目录，例如
 `sudo ./install.sh /usr/share/icons/Bezeline` 做系统级安装。卸载是显式操作：
 `./uninstall.sh [DEST]` 只删除 `index.theme` 声明 `Name=Bezeline` 的安装目录，

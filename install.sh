@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Install the Bezeline icon theme.
-#   ./install.sh [--no-activate] [DEST]
+#   ./install.sh [--no-activate] [--color blue|green|orange|purple|red] [DEST]
 # Default DEST: ${XDG_DATA_HOME:-$HOME/.local/share}/icons/Bezeline
+# Default colour for the five-colour white-icon set: blue.
 #
 # No rsync dependency: the runtime theme is staged with cp. Symlinks in
 # scalable/apps are dereferenced to regular SVG files. Repository-only files
@@ -10,28 +11,50 @@
 set -euo pipefail
 
 usage() {
-    printf 'Usage: %s [--no-activate] [DEST]\n\n' "${0##*/}"
+    printf 'Usage: %s [--no-activate] [--color COLOR] [DEST]\n\n' "${0##*/}"
     printf '  --no-activate  Do not change the current user icon-theme GSetting\n'
+    printf '  --color COLOR  Plate colour for the white-icon set\n'
+    printf '                 (blue, green, orange, purple, red; default: blue)\n'
     printf '  DEST           Target icon theme directory (default: %s)\n' \
         "${XDG_DATA_HOME:-$HOME/.local/share}/icons/Bezeline"
 }
 
 ACTIVATE=1
+COLOR="blue"
 DEST=""
-for arg in "$@"; do
-    case "$arg" in
+while [[ $# -gt 0 ]]; do
+    case "$1" in
         --no-activate) ACTIVATE=0 ;;
+        --color)
+            if [[ $# -lt 2 ]]; then
+                echo "error: --color requires a value" >&2
+                usage >&2
+                exit 2
+            fi
+            COLOR="$2"
+            shift
+            ;;
+        --color=*) COLOR="${1#--color=}" ;;
         -h|--help) usage; exit 0 ;;
         -*) usage >&2; exit 2 ;;
         *)
             if [[ -n "$DEST" ]]; then usage >&2; exit 2; fi
-            DEST="$arg"
+            DEST="$1"
             ;;
     esac
+    shift
 done
 
+case "$COLOR" in
+    blue|green|orange|purple|red) ;;
+    *)
+        echo "error: invalid --color '$COLOR' (choose blue, green, orange, purple or red)" >&2
+        exit 2
+        ;;
+esac
+
 SRC="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-if [[ ! -f "$SRC/index.theme" || ! -f "$SRC/LICENSE" || ! -f "$SRC/licenses/Dux-MIT.txt" || ! -d "$SRC/scalable/apps" || ! -d "$SRC/src/apps" ]]; then
+if [[ ! -f "$SRC/index.theme" || ! -f "$SRC/LICENSE" || ! -f "$SRC/licenses/Dux-MIT.txt" || ! -d "$SRC/scalable/apps" || ! -d "$SRC/src/apps" || ! -d "$SRC/alternative/$COLOR" ]]; then
     echo "error: incomplete Bezeline-icon-theme repository: $SRC" >&2
     exit 1
 fi
@@ -88,8 +111,9 @@ cp -a -- "$SRC/licenses/." "$STAGE/licenses/"
 chmod 0644 -- "$STAGE/index.theme" "$STAGE/LICENSE" "$STAGE/licenses/"*.txt
 
 # Dereference the repo's scalable/apps symlinks into regular SVG files.
-# src/ is repository bookkeeping and is not installed (an extra src/ directory
-# makes gtk-update-icon-cache's validator reject the cache).
+# For white-icon IDs whose links point into alternative/blue, copy the chosen
+# colour variant instead. Repository bookkeeping (src/, alternative/) is not
+# installed (an extra src/ directory makes gtk-update-icon-cache reject the cache).
 count=0
 shopt -s nullglob
 for link in "$SRC"/scalable/apps/*.svg; do
@@ -102,7 +126,20 @@ for link in "$SRC"/scalable/apps/*.svg; do
         echo "error: dangling symlink in scalable/apps: $link" >&2
         exit 1
     fi
-    cp -L -- "$link" "$STAGE/scalable/apps/$name"
+    target="$(readlink -f -- "$link")"
+    case "$target" in
+        "$SRC"/alternative/*/*.svg)
+            file="$SRC/alternative/$COLOR/${target##*/}"
+            if [[ ! -f "$file" ]]; then
+                echo "error: missing alternative colour file: $file" >&2
+                exit 1
+            fi
+            cp -- "$file" "$STAGE/scalable/apps/$name"
+            ;;
+        *)
+            cp -L -- "$link" "$STAGE/scalable/apps/$name"
+            ;;
+    esac
     count=$((count + 1))
 done
 if [[ "$count" -eq 0 ]]; then
@@ -152,7 +189,7 @@ else
     echo "Installed to $DEST."
     if [[ "$ACTIVATE" -eq 1 ]] && command -v gsettings >/dev/null 2>&1; then
         if gsettings set org.gnome.desktop.interface icon-theme Bezeline 2>/dev/null; then
-            echo "Activated icon theme: Bezeline"
+            echo "Activated icon theme: Bezeline (white-icon colour: $COLOR)"
         else
             echo "Could not set GSettings; activate manually with:"
             echo "  gsettings set org.gnome.desktop.interface icon-theme Bezeline"
