@@ -270,7 +270,7 @@ SPECIAL_NOTE = {
     'com.baidu.NetDisk': 'BBOX_OVERRIDE=(63.549921,93.457992,839.450079,869.358151)（云朵 MEC，r=387.95@891）；CANVAS_OFFSET=(0,+10.0155) 让底条贴容器底边；原图整体等比，未改图案',
     'org.gnome.gthumb': 'BBOX_OVERRIDE=(16,16,240,240)；整图入容器，原圆角方形外框按 squircle 重绘为均匀 #5E6AFE 底板',
     'io.github.flattool.Warehouse': 'BBOX_OVERRIDE=(0,0,512,512)；整图入容器，图案按 Dux squircle 同心重绘，浅蓝 8 字框（外框+中横条）等宽 14px 画布，由 #62A0EA 底板透出',
-    'kook-linux': 'BBOX_OVERRIDE=(0,0,512,512)；整图入容器，原绿色圆角方形背景按 Dux squircle 重绘为均匀品牌绿 #87EB00 底板；黑色气泡＋白 K 保留原位置/比例',
+    'kook-linux': 'BBOX_OVERRIDE=(0,0,512,512)；整图入容器，原绿色圆角方形背景按 Dux squircle 重绘为均匀品牌绿 #87EB00 底板；黑色气泡＋白色 KOOK 字标保留原位置/比例',
 }
 NOTE_EXTRA = {
     'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
@@ -300,7 +300,7 @@ NOTE_EXTRA = {
     'com.baidu.NetDisk': '云朵核心正圆 MEC（d≈775.9→126）；底条贴容器底边、不参与近似；核心与底条同比例（原布局等比，整体下移使底条贴边）',
     'org.gnome.gthumb': '整图入容器已批准；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
     'io.github.flattool.Warehouse': '整图入容器已批准；extract_review_arts.py 按 Dux squircle 重绘抽屉图案：浅蓝外框与中横条等宽 14px 画布（#62A0EA 底板），内窗与抽屉面板沿 squircle 向内偏移裁切，布局/标签比例不变',
-    'kook-linux': '整图入容器已批准；原绿色圆角方形背景按 Bezeline squircle 重绘（均匀 #87EB00 品牌绿底板），黑色气泡与白 K 原位置/比例不变',
+    'kook-linux': '整图入容器已批准；原绿色圆角方形背景按 Bezeline squircle 重绘（均匀 #87EB00 品牌绿底板），黑色气泡与白色 KOOK 字标原位置/比例不变',
 }
 
 
@@ -309,7 +309,7 @@ NOTE_EXTRA = {
 # gradient, no swap, no modification, safe zone 126. Only special cases are annotated
 # so the table can be scanned quickly; details are in these notes.
 SOURCE_OVERRIDE = {
-    'kook-linux': '官方客户端 512px 图标 /usr/share/icons/hicolor/512x512/apps/kook-linux.png（复制为 raw_inputs/kook-linux-original-512.png 与 source_png/kook-linux.png）',
+    'kook-linux': '新版 KOOK 气泡字标：homarr-labs/dashboard-icons svg/kook.svg（https://github.com/homarr-labs/dashboard-icons/blob/main/svg/kook.svg；Apache-2.0；复制为 raw_inputs/kook-linux-new-logo.svg，按 512×512 渲染为 source_png/kook-linux.png）',
     'venera-next': '官方已安装 512px 图标 /usr/share/icons/hicolor/256x256/apps/venera-next.png（实为 512×512 RGBA；复制为 raw_inputs/venera-next-original-512.png 与 source_png/venera-next.png）',
     'nutstore': '坚果云官方应用内置图标 /home/jingyu/.nutstore/dist/app-icon/nutstore.png（512×512 透明底；复制为 raw_inputs/nutstore-official-512.png 与 art_png/nutstore.png）',
     'clash-verge': 'MetaCubeX/Clash.Meta 官方 logo（docs/logo.png；工作区副本 Gnome-AppIndicator-Icons/sources/clash-meta.png，512×512）；应用原图标 clash-verge.png 仅作尺寸参考',
@@ -364,7 +364,7 @@ MODIFIED = {
     'clash-verge': '修改',
 }
 PROCESS = {
-    'kook-linux': 'extract_review_arts.py：按 G/B 色相识别绿色圆角 tile；按 G/235 反算绿色覆盖率（黑底混合）得到气泡柔边 alpha，丢弃原 tile 边缘半透明杂色环，保留黑色气泡与白 K 的颜色；均匀品牌绿 #87EB00 底板由 build_theme.py 重建（TILE，原布局/比例不变）',
+    'kook-linux': 'extract_review_arts.py：从新版 KOOK 字标 512px 渲染图按 G/B 色相识别绿色圆角 tile；按 G/235 反算绿色覆盖率（黑底混合）得到气泡柔边 alpha，丢弃原 tile 边缘半透明杂色环，保留黑色气泡与白色 KOOK 字标的颜色；均匀品牌绿 #87EB00 底板由 build_theme.py 重建（TILE，原布局/比例不变）',
     'venera-next': 'extract_review_arts.py：按逐行中位数拟合深色 tile 背景；按背景色差（resid<14）从透明环洪泛去除 tile 底，再去除与已去背景连通的暗色间隙/投影区（resid<60），保留两条蓝竖条、白色播放三角与青色星芒；边缘按邻域色传播反混合；深藏青渐变底板由 build_theme.py 重建',
     'nutstore': '无提取；直接使用官方 512px 透明底图标，保留原图案配色；默认 #F6F6F3 容器',
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',

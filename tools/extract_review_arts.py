@@ -587,7 +587,8 @@ vout[vout[...,3]<3,3]=0
 save('venera-next',Image.fromarray(np.clip(vout,0,255).astype(np.uint8),'RGBA'))
 print('venera-next bbox',bbox_alpha(Image.open(ART/'venera-next.png')))
 
-# KOOK: keep the black speech bubble with the white K, drop the lime-green tile.
+# KOOK: keep the black speech bubble with the white KOOK wordmark, drop the
+# lime-green tile.
 # The brand-green plate is rebuilt in build_theme.py (GRADIENT_PLATE_OVERRIDE,
 # uniform #87EB00) so the background follows the Dux squircle.
 kk=load('kook-linux'); ka=np.asarray(kk).astype(np.float64)

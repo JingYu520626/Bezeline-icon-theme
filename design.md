@@ -119,10 +119,10 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
   frame and middle bar — is a uniform 14 canvas-px band following the Dux
   squircle, shown by the `#62A0EA` plate; the inner windows and drawer
   panels are clipped to the inward squircle offset while the original
-  layout, proportions and labels are kept), and KOOK (the original
-  lime-green rounded tile is rebuilt as a uniform `#87EB00` squircle
-  plate; the black speech bubble and white K keep their original position
-  and proportions).
+  layout, proportions and labels are kept), and KOOK (the new KOOK
+  wordmark: the original lime-green rounded tile is rebuilt as a uniform
+  `#87EB00` squircle plate; the black speech bubble and white KOOK
+  wordmark keep their original position and proportions).
 - **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
   126); the detached bottom bar is edge-hugging at the container bottom,
   scaled with the same factor as the core. The complete artwork keeps its
@@ -314,8 +314,8 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
   Warehouse（在完整 512 画布上重绘图案：浅蓝 8 字框——外框与中横条——
   沿 Dux squircle 做成等宽 14 画布像素的带，由 `#62A0EA` 底板透出；
   内窗与抽屉面板按 squircle 向内偏移裁切，原布局、比例与标签不变）、
-  KOOK（原绿色圆角方形背景按 Dux squircle 重绘为均匀 `#87EB00` 品牌绿
-  底板；黑色气泡与白 K 保留原位置与比例）。
+  KOOK（新版 KOOK 气泡字标：原绿色圆角方形背景按 Dux squircle 重绘为均匀
+  `#87EB00` 品牌绿底板；黑色气泡与白色 KOOK 字标保留原位置与比例）。
 - **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
   下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
   原比例与相对布局，只整体下移使底条底部落在容器底边上。

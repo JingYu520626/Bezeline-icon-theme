@@ -20,6 +20,16 @@ LINKS = REPO / 'scalable' / 'apps'
 SRC = REPO / 'src' / 'apps'
 FIELDS = ['图标ID', '源文件', '原版来源', '来源类型', '工作区中间素材',
           '上游项目/来源链接', '图稿许可证/授权状态', '核实说明']
+UPSTREAM_OVERRIDE = {
+    'kook-linux': {
+        'source_type': '第三方图标库矢量图稿（dashboard-icons）',
+        'upstream': 'https://github.com/homarr-labs/dashboard-icons/blob/main/svg/kook.svg',
+        'status': '文件许可 Apache-2.0（dashboard-icons）；品牌商标权未授权，待核实',
+        'note': ('新版 KOOK 字标取自 homarr-labs/dashboard-icons 的 svg/kook.svg，'
+                 '仓库许可 Apache-2.0；该许可只覆盖图稿文件，不包含 KOOK 商标/品牌授权，'
+                 '公开再分发前仍需核实。'),
+    },
+}
 
 
 def source_type(path: str) -> str:
@@ -61,15 +71,18 @@ def main() -> int:
             raise SystemExit(f'no processing record for {icon_id} ({src_file})')
         original = row['原版来源'].strip() or '未记录'
         own = icon_id.startswith('io.github.jingyu520626')
+        override = UPSTREAM_OVERRIDE.get(icon_id, {})
         if own:
             status = '作者自有应用图稿（待确认授权范围）'
             upstream = '作者自有项目（见原版来源）'
             note = '来源为作者自有应用图标；是否随 Bezeline 以 MIT 发布需作者确认。'
         else:
-            status = '待核实（第三方品牌图稿）'
-            upstream = '待核实（上游项目/版本/链接未记录）'
-            note = ('仅记录来源路径，未取得上游图稿的独立许可或授权文本；'
-                    '不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。')
+            status = override.get('status', '待核实（第三方品牌图稿）')
+            upstream = override.get('upstream', '待核实（上游项目/版本/链接未记录）')
+            note = override.get(
+                'note',
+                '仅记录来源路径，未取得上游图稿的独立许可或授权文本；'
+                '不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。')
         process = row.get('图案处理记录', '')
         refs = sorted(set(re.findall(r'(?:raw_inputs|source_png)/[^\s；;，,（）()`]+', process)))
         if row['图标ID'].strip() != icon_id:
@@ -78,7 +91,7 @@ def main() -> int:
             '图标ID': icon_id,
             '源文件': src_file,
             '原版来源': original,
-            '来源类型': source_type(original),
+            '来源类型': override.get('source_type', source_type(original)),
             '工作区中间素材': '；'.join(refs) if refs else '—',
             '上游项目/来源链接': upstream,
             '图稿许可证/授权状态': status,
