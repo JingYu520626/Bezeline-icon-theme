@@ -519,4 +519,72 @@ balpha=np.clip((bchroma-6)/20.0,0,1)*bal
 save('com.baidu.NetDisk', Image.fromarray(np.clip(np.dstack([brgb,balpha*255.0]),0,255).astype(np.uint8),'RGBA'))
 print('baidu bbox', bbox_alpha(Image.open(ART/'com.baidu.NetDisk.png')))
 
+# VeneraNext: cut the two blue bars, the white play triangle and the cyan star out of
+# the dark navy tile of the app's official 512px icon. The dark brand plate is rebuilt
+# in build_theme.py (GRADIENT_PLATE_OVERRIDE) from colours sampled from that tile.
+vn=load('venera-next'); va=np.asarray(vn).astype(np.float64)
+vrgb,val=va[...,:3],va[...,3]; vopaque=val>0
+VH,VW=vrgb.shape[:2]
+vbg=np.zeros((VH,3)); vok=np.zeros(VH,bool)
+for y in range(VH):
+    m=vopaque[y]&(vrgb[y].max(1)<70)
+    if m.sum()>20:
+        vbg[y]=np.median(vrgb[y][m],axis=0); vok[y]=True
+yv=np.where(vok)[0]
+for c in range(3): vbg[:,c]=np.interp(np.arange(VH),yv,vbg[yv,c])
+vres=np.abs(vrgb-vbg[:,None,:]).max(2)
+def _vn_dil(m,it=1):
+    out=m.copy()
+    for _ in range(it):
+        p=np.pad(out,1)
+        out=p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]|out
+    return out
+def _vn_flood(seedable,seeds):
+    lab=seeds.copy(); dq=deque(map(tuple,np.argwhere(seeds)))
+    while dq:
+        y,x=dq.popleft()
+        for ny,nx in ((y-1,x),(y+1,x),(y,x-1),(y,x+1)):
+            if 0<=ny<VH and 0<=nx<VW and seedable[ny,nx] and not lab[ny,nx]:
+                lab[ny,nx]=True; dq.append((ny,nx))
+    return lab
+vwin=np.zeros((VH,VW),bool); vwin[95:415,95:435]=True
+vbgmask=_vn_flood((vres<14)&vopaque,_vn_dil(~vopaque)&((vres<14)&vopaque))
+# dark tile pixels (gap behind the bars / triangle drop shadow) connected to the
+# removed background are background too, not part of the logo
+vdark=(vrgb[...,1]<70)&(vres<60)
+vsh=_vn_flood(vdark,_vn_dil(vbgmask|~vwin)&vdark)
+vpat=vopaque&~vbgmask&~vsh&vwin
+def _vn_erode(m,it=1):
+    out=m.copy()
+    for _ in range(it):
+        p=np.pad(~out,1)
+        out=~(p[:-2,1:-1]|p[2:,1:-1]|p[1:-1,:-2]|p[1:-1,2:]|~out)
+    return out
+vint=_vn_erode(vpat,2)
+vnear=_vn_dil(vpat,2)&vopaque
+valpha=np.where(vint,1.0,np.where(vnear&~vint,np.clip(vres/16.0,0,1),0.0))
+vam=Image.fromarray((valpha*255).astype(np.uint8),'L').filter(ImageFilter.GaussianBlur(0.7))
+valpha=np.asarray(vam).astype(np.float64)/255.0
+valpha=np.where(vint,1.0,valpha)
+# foreground colour: interior colours propagated outward for the anti-aliased rim,
+# then un-blended against the dark tile background
+vknown=vint.copy(); vcur=np.where(vint[...,None],vrgb,0.0)
+for _ in range(8):
+    if vknown.all(): break
+    vsrc=np.where(vknown[...,None],vcur,0.0)
+    vacc=np.zeros_like(vcur); vcnt=np.zeros((VH,VW))
+    for dy,dx in ((-1,0),(1,0),(0,-1),(0,1),(-1,-1),(-1,1),(1,-1),(1,1)):
+        s=np.roll(np.roll(vsrc,-dy,0),-dx,1)
+        k=np.roll(np.roll(vknown.astype(np.float64),-dy,0),-dx,1)>0
+        vacc+=s*k[...,None]; vcnt+=k
+    newm=(~vknown)&(vcnt>0)
+    vcur[newm]=vacc[newm]/vcnt[newm,None]; vknown|=newm
+vden=np.maximum(valpha,0.15)[...,None]
+vfg=np.clip(vbg[:,None,:]+(vrgb-vbg[:,None,:])/vden,0,255)
+vfg=np.where(vint[...,None],vrgb,vfg)
+vout=np.dstack([vfg,valpha*255.0])
+vout[vout[...,3]<3,3]=0
+save('venera-next',Image.fromarray(np.clip(vout,0,255).astype(np.uint8),'RGBA'))
+print('venera-next bbox',bbox_alpha(Image.open(ART/'venera-next.png')))
+
 print('done')

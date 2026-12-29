@@ -105,6 +105,7 @@ ART_OVERRIDE = {
     'motrix': ART/'motrix.png',
     'com.baidu.NetDisk': ART/'com.baidu.NetDisk.png',
     'nutstore': ART/'nutstore.png',
+    'venera-next': ART/'venera-next.png',
 }
 MODE_OVERRIDE = {
     'animeko':'LOGO','no.mifi.losslesscut':'LOGO','bilibili':'LOGO','org.gnome.Calculator':'LOGO',
@@ -147,6 +148,7 @@ MODE_OVERRIDE = {
     'io.github.jingyu520626.HustNetworkAuth':'TILE',
     'BakaXL':'TILE',
     'io.github.troyeguo.koodo-reader':'TILE',
+    'venera-next':'LOGO',
 }
 BBOX_OVERRIDE = {
     'animeko': (45,45,211,211),
@@ -247,6 +249,8 @@ GRADIENT_PLATE_OVERRIDE = {
     'org.gnome.Ptyxis': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#3d3846',1),(1,'#241f31',1)]),
     # gThumb: 原图自带蓝色圆角方形外框，背景用同色均匀蓝铺满底板并沿 squircle 重绘边框
     'org.gnome.gthumb': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#5E6AFE',1),(1,'#5E6AFE',1)]),
+    # VeneraNext: 按原图深藏青 tile 取样纵向渐变重建底板（用户要求保留黑底）
+    'venera-next': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#121a29',1),(1,'#0b101b',1)]),
 }
 SYMLINK_ALIASES = {'deepseek-harness-desktop':'deepseek-harness.svg'}
 # extra canvas translation (canvas px) after normal centring; used to put edge-hugging parts on the container edge

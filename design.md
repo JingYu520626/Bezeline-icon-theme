@@ -21,12 +21,12 @@ that table is the authority when it differs from a general rule here.
   256 or 512 px), so sharpness beyond that is limited by the source image.
   Per-icon provenance and artwork licence status are tracked in
   `processing/artwork-licenses.csv`.
-- 85 unique real SVG source names: 77 live in `src/apps/` and the 8
+- 86 unique real SVG source names: 78 live in `src/apps/` and the 8
   white-icon sources live in all five plate colours under
   `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
-  exposes 96 IDs via symlinks (the generator working set has 86 entries:
-  85 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
-  white-icon symlinks point to `alternative/blue/` by default. 76 are logo (LOGO) icons, including 73 sized
+  exposes 97 IDs via symlinks (the generator working set has 87 entries:
+  86 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
+  white-icon symlinks point to `alternative/blue/` by default. 77 are logo (LOGO) icons, including 74 sized
   by the optical-keyline rule and 3 documented legacy exceptions (Steam,
   Baidu Netdisk, Motrix); 9 are whole-image (TILE) icons (all approved
   background-adapted exceptions); 1 is an alias in the generator set.
@@ -66,7 +66,7 @@ The reusable container template is [`tools/container.svg`](tools/container.svg).
 
 ![Sizing examples](preview/sizing.png)
 
-Standard LOGO icons (73 of the 76) use the **optical-keyline** rule
+Standard LOGO icons (74 of the 77) use the **optical-keyline** rule
 (`tools/bezeline_geometry.py`, parameters approved 2026-12-29):
 
 - keyline constants: `S=108`, circle diameter `rc*S` with `rc=20/18`
@@ -164,7 +164,7 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
 
 [`processing/processing.csv`](processing/processing.csv) is the per-icon
 record; [`processing/processing.md`](processing/processing.md) explains the
-columns and trace legend. `processing/traces/` holds 85 annotated trace
+columns and trace legend. `processing/traces/` holds 86 annotated trace
 images (one per real source), showing the approximation shape, centroid,
 offsets and the recorded parameters.
 
@@ -231,12 +231,12 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
   并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
-- 85 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，8 个白色图标源文件
+- 86 个不重复的真实 SVG 源文件名：78 个在 `src/apps/`，8 个白色图标源文件
   以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
-  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 96 个 ID（生成器
-  工作集 86 项：85 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
+  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 97 个 ID（生成器
+  工作集 87 项：86 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
   8 个白色图标的软链默认指向 `alternative/blue/`。
-  其中 76 个 LOGO 图标（73 个按光学 keyline 定尺，3 个记录在案的遗留例外：
+  其中 77 个 LOGO 图标（74 个按光学 keyline 定尺，3 个记录在案的遗留例外：
   Steam、百度网盘、Motrix）、9 个整图入容器（TILE）图标、生成器集合中
   1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
@@ -270,7 +270,7 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ![定尺规则示例](preview/sizing.png)
 
-标准 LOGO 图标（76 个中的 73 个）使用**光学 keyline**规则
+标准 LOGO 图标（77 个中的 74 个）使用**光学 keyline**规则
 （`tools/bezeline_geometry.py`，参数于 2026-12-29 定稿）：
 
 - keyline 常数：`S=108`、圆直径 `rc*S`（`rc=20/18`，即 120 px）、矩形
@@ -341,7 +341,7 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 
 [`processing/processing.csv`](processing/processing.csv) 是每个图标的处理记录；
 [`processing/processing.md`](processing/processing.md) 说明各列和作图痕迹图例。
-`processing/traces/` 有 85 张图（每个真实源文件一张），标出近似形状、质心、
+`processing/traces/` 有 86 张图（每个真实源文件一张），标出近似形状、质心、
 偏移和记录参数。
 
 ![图标尺寸梯](preview/icon-sizes.png)

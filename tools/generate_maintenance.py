@@ -306,6 +306,7 @@ NOTE_EXTRA = {
 # gradient, no swap, no modification, safe zone 126. Only special cases are annotated
 # so the table can be scanned quickly; details are in these notes.
 SOURCE_OVERRIDE = {
+    'venera-next': '官方已安装 512px 图标 /usr/share/icons/hicolor/256x256/apps/venera-next.png（实为 512×512 RGBA；复制为 raw_inputs/venera-next-original-512.png 与 source_png/venera-next.png）',
     'nutstore': '坚果云官方应用内置图标 /home/jingyu/.nutstore/dist/app-icon/nutstore.png（512×512 透明底；复制为 raw_inputs/nutstore-official-512.png 与 art_png/nutstore.png）',
     'clash-verge': 'MetaCubeX/Clash.Meta 官方 logo（docs/logo.png；工作区副本 Gnome-AppIndicator-Icons/sources/clash-meta.png，512×512）；应用原图标 clash-verge.png 仅作尺寸参考',
     'lutris_ubisoft-connect':
@@ -316,6 +317,7 @@ SOURCE_OVERRIDE = {
         'gnome-boxes 50.2 GResource：/org/gnome/Boxes/icons/empty-boxes.png（应用欢迎页绿色 PCB 图案，提取为 source_png/org.gnome.Boxes.png）',
 }
 PLATE_INFO = {
+    'venera-next': '深藏青品牌底板（按原图 tile 取样纵向渐变 #121a29→#0b101b，满铺 Dux squircle；用户要求保留黑底）',
     'org.gnome.Software': '#0067DF 默认蓝底板（top_grad=0.18）；完整购物袋图案未修改；五色见 alternative/{blue,green,orange,purple,red}/',
     'org.gnome.Decibels': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
     'org.gnome.Logs': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
@@ -357,6 +359,7 @@ MODIFIED = {
     'clash-verge': '修改',
 }
 PROCESS = {
+    'venera-next': 'extract_review_arts.py：按逐行中位数拟合深色 tile 背景；按背景色差（resid<14）从透明环洪泛去除 tile 底，再去除与已去背景连通的暗色间隙/投影区（resid<60），保留两条蓝竖条、白色播放三角与青色星芒；边缘按邻域色传播反混合；深藏青渐变底板由 build_theme.py 重建',
     'nutstore': '无提取；直接使用官方 512px 透明底图标，保留原图案配色；默认 #F6F6F3 容器',
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
     'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，沿原 45° 边界射线向右下扩展至画布边缘（右上角无阴影），由容器 squircle 裁切',
