@@ -21,14 +21,14 @@ that table is the authority when it differs from a general rule here.
   256 or 512 px), so sharpness beyond that is limited by the source image.
   Per-icon provenance and artwork licence status are tracked in
   `processing/artwork-licenses.csv`.
-- 86 unique real SVG source names: 78 live in `src/apps/` and the 8
+- 87 unique real SVG source names: 79 live in `src/apps/` and the 8
   white-icon sources live in all five plate colours under
   `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
-  exposes 97 IDs via symlinks (the generator working set has 87 entries:
-  86 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
+  exposes 98 IDs via symlinks (the generator working set has 88 entries:
+  87 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
   white-icon symlinks point to `alternative/blue/` by default. 77 are logo (LOGO) icons, including 74 sized
   by the optical-keyline rule and 3 documented legacy exceptions (Steam,
-  Baidu Netdisk, Motrix); 9 are whole-image (TILE) icons (all approved
+  Baidu Netdisk, Motrix); 10 are whole-image (TILE) icons (all approved
   background-adapted exceptions); 1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
@@ -107,7 +107,7 @@ Embedding an unmodified rounded tile is normally forbidden (white fringes
 and aliasing against the squircle). Exceptions are allowed only after per-icon
 review and background adaptation, recorded as `TILE` in `processing.csv`:
 
-- **Approved and background-adapted (9)**: HustNetworkAuth (original layout,
+- **Approved and background-adapted (10)**: HustNetworkAuth (original layout,
   blue plate `#1E4DB5` + gradient, transparent screen/avatar shapes, white
   wave flush to the bottom), BakaXL (three-blue background redrawn to fill
   the square, "9" untouched), Koodo Reader (dark gradient redrawn, original
@@ -119,7 +119,10 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
   frame and middle bar — is a uniform 14 canvas-px band following the Dux
   squircle, shown by the `#62A0EA` plate; the inner windows and drawer
   panels are clipped to the inward squircle offset while the original
-  layout, proportions and labels are kept).
+  layout, proportions and labels are kept), and KOOK (the original
+  lime-green rounded tile is rebuilt as a uniform `#87EB00` squircle
+  plate; the black speech bubble and white K keep their original position
+  and proportions).
 - **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
   126); the detached bottom bar is edge-hugging at the container bottom,
   scaled with the same factor as the core. The complete artwork keeps its
@@ -164,7 +167,7 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
 
 [`processing/processing.csv`](processing/processing.csv) is the per-icon
 record; [`processing/processing.md`](processing/processing.md) explains the
-columns and trace legend. `processing/traces/` holds 86 annotated trace
+columns and trace legend. `processing/traces/` holds 87 annotated trace
 images (one per real source), showing the approximation shape, centroid,
 offsets and the recorded parameters.
 
@@ -231,13 +234,13 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
   并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
-- 86 个不重复的真实 SVG 源文件名：78 个在 `src/apps/`，8 个白色图标源文件
+- 87 个不重复的真实 SVG 源文件名：79 个在 `src/apps/`，8 个白色图标源文件
   以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
-  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 97 个 ID（生成器
-  工作集 87 项：86 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
+  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 98 个 ID（生成器
+  工作集 88 项：87 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
   8 个白色图标的软链默认指向 `alternative/blue/`。
   其中 77 个 LOGO 图标（74 个按光学 keyline 定尺，3 个记录在案的遗留例外：
-  Steam、百度网盘、Motrix）、9 个整图入容器（TILE）图标、生成器集合中
+  Steam、百度网盘、Motrix）、10 个整图入容器（TILE）图标、生成器集合中
   1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
   `Inherits=Adwaita,breeze,hicolor` 回退。
@@ -303,14 +306,16 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 一般禁止把未处理的圆角 tile 整张塞进容器（会出现白边和 squircle 锯齿）。
 只有逐图标审核并完成背景适配后才允许，在 `processing.csv` 中记为 `TILE`：
 
-- **已批准并完成背景适配（9 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
+- **已批准并完成背景适配（10 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
   + 渐变，屏幕/头像蓝色形状改透明，白波纹贴底）、BakaXL（三条蓝色背景
   按原图重绘铺满，“9”不动）、Koodo Reader（深灰渐变重绘，保留原布局）、
   WPS 四件套（主色底板填补 clip 缝）、gThumb（原图整图入容器；原圆角方形
   外框按 squircle 重绘为均匀 `#5E6AFE` 底板并沿容器边缘，内景不变）、
   Warehouse（在完整 512 画布上重绘图案：浅蓝 8 字框——外框与中横条——
   沿 Dux squircle 做成等宽 14 画布像素的带，由 `#62A0EA` 底板透出；
-  内窗与抽屉面板按 squircle 向内偏移裁切，原布局、比例与标签不变）。
+  内窗与抽屉面板按 squircle 向内偏移裁切，原布局、比例与标签不变）、
+  KOOK（原绿色圆角方形背景按 Dux squircle 重绘为均匀 `#87EB00` 品牌绿
+  底板；黑色气泡与白 K 保留原位置与比例）。
 - **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
   下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
   原比例与相对布局，只整体下移使底条底部落在容器底边上。
@@ -341,7 +346,7 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 
 [`processing/processing.csv`](processing/processing.csv) 是每个图标的处理记录；
 [`processing/processing.md`](processing/processing.md) 说明各列和作图痕迹图例。
-`processing/traces/` 有 86 张图（每个真实源文件一张），标出近似形状、质心、
+`processing/traces/` 有 87 张图（每个真实源文件一张），标出近似形状、质心、
 偏移和记录参数。
 
 ![图标尺寸梯](preview/icon-sizes.png)

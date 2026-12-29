@@ -587,4 +587,23 @@ vout[vout[...,3]<3,3]=0
 save('venera-next',Image.fromarray(np.clip(vout,0,255).astype(np.uint8),'RGBA'))
 print('venera-next bbox',bbox_alpha(Image.open(ART/'venera-next.png')))
 
+# KOOK: keep the black speech bubble with the white K, drop the lime-green tile.
+# The brand-green plate is rebuilt in build_theme.py (GRADIENT_PLATE_OVERRIDE,
+# uniform #87EB00) so the background follows the Dux squircle.
+kk=load('kook-linux'); ka=np.asarray(kk).astype(np.float64)
+krgb,kal=ka[...,:3],ka[...,3]/255.0
+kkR,kkG,kkB=krgb[...,0],krgb[...,1],krgb[...,2]
+kgreen=(kkB<20)&(kkG>15)&(kkR<0.75*kkG)
+kcov=np.clip(kkG/235.0,0,1)          # green coverage (blend with the black bubble)
+kalpha=np.where(kgreen,1.0-kcov,1.0)
+kalpha=np.where(kal<0.98,0.0,kalpha)  # drop the noisy tile-edge fringe
+kalpha=np.where(kalpha<4/255.0,0.0,kalpha)
+kfg=krgb.copy()
+kuni=np.clip((krgb-kcov[...,None]*np.array([135.0,235.0,0.0]))/np.maximum(1.0-kcov,0.02)[...,None],0,255)
+km=kgreen&(kalpha>0)
+kfg[km]=kuni[km]; kfg[kalpha==0]=0
+kout=np.dstack([kfg,kalpha*255.0])
+save('kook-linux',Image.fromarray(np.clip(kout,0,255).astype(np.uint8),'RGBA'))
+print('kook-linux bbox',bbox_alpha(Image.open(ART/'kook-linux.png')))
+
 print('done')

@@ -106,6 +106,7 @@ ART_OVERRIDE = {
     'com.baidu.NetDisk': ART/'com.baidu.NetDisk.png',
     'nutstore': ART/'nutstore.png',
     'venera-next': ART/'venera-next.png',
+    'kook-linux': ART/'kook-linux.png',
 }
 MODE_OVERRIDE = {
     'animeko':'LOGO','no.mifi.losslesscut':'LOGO','bilibili':'LOGO','org.gnome.Calculator':'LOGO',
@@ -149,6 +150,8 @@ MODE_OVERRIDE = {
     'BakaXL':'TILE',
     'io.github.troyeguo.koodo-reader':'TILE',
     'venera-next':'LOGO',
+    # KOOK: 保留原布局（气泡在原 tile 中的位置/比例），绿色背景按容器重绘
+    'kook-linux':'TILE',
 }
 BBOX_OVERRIDE = {
     'animeko': (45,45,211,211),
@@ -212,6 +215,8 @@ BBOX_OVERRIDE = {
     'motrix': (49,49,207,207),
     # Baidu Netdisk: cloud core MEC c=(451.5,481.408), r=387.950 @891x937; bar excluded from sizing
     'com.baidu.NetDisk': (63.549921,93.457992,839.450079,869.358151),
+    # KOOK: 512 art 画布，黑色气泡＋白 K 保持原 tile 中的相对大小与位置
+    'kook-linux': (0,0,512,512),
 }
 # Legacy exceptions only (motrix / baidu / steam); standard LOGO icons use the
 # optical keyline geometry from bezeline_geometry.py.
@@ -251,6 +256,8 @@ GRADIENT_PLATE_OVERRIDE = {
     'org.gnome.gthumb': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#5E6AFE',1),(1,'#5E6AFE',1)]),
     # VeneraNext: 按原图深藏青 tile 取样纵向渐变重建底板（用户要求保留黑底）
     'venera-next': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#121a29',1),(1,'#0b101b',1)]),
+    # KOOK: 原图绿色圆角 tile 按 Dux squircle 重绘为均匀品牌绿 #87EB00 底板
+    'kook-linux': dict(x1='0',y1='0',x2='0',y2='1',stops=[(0,'#87EB00',1),(1,'#87EB00',1)]),
 }
 SYMLINK_ALIASES = {'deepseek-harness-desktop':'deepseek-harness.svg'}
 # extra canvas translation (canvas px) after normal centring; used to put edge-hugging parts on the container edge

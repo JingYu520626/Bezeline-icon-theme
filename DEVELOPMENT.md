@@ -64,20 +64,20 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 
 ### Current state (2026-12-30)
 
-- 86 unique real SVG source names: 78 in `src/apps/`, plus the 8 white-icon
+- 87 unique real SVG source names: 79 in `src/apps/`, plus the 8 white-icon
   sources stored in all five colours under `alternative/{blue,green,orange,purple,red}/`
-  (40 SVGs). `scalable/apps/` exposes 97 icon IDs via symlinks; the 8
+  (40 SVGs). `scalable/apps/` exposes 98 icon IDs via symlinks; the 8
   white-icon symlinks point to `alternative/blue/` by default.
-- The generator's working set has 87 entries (86 real sources + 1 alias
+- The generator's working set has 88 entries (87 real sources + 1 alias
   `deepseek-harness-desktop`), plus 9 extra Clash-family aliases that share
   `src/apps/clash.svg`.
-- 77 logo icons and 9 whole-image (`TILE`) icons. 74 of the 77 logo icons
+- 77 logo icons and 10 whole-image (`TILE`) icons. 74 of the 77 logo icons
   use the optical-keyline rule (`S=108`, circle 120, rectangle ratio 0.8,
   aspect growth `k=0.09`, `e0=0.25`, 1.5 px container-clearance guard);
   the other 3 are documented legacy exceptions (Steam, Baidu Netdisk and
-  Motrix). All 9 TILE icons are
+  Motrix). All 10 TILE icons are
   approved, background-adapted exceptions (HustNetworkAuth, BakaXL, Koodo
-  Reader, the four WPS components, gThumb and Warehouse). Baidu Netdisk is now a logo: its cloud
+  Reader, the four WPS components, gThumb, Warehouse and KOOK). Baidu Netdisk is now a logo: its cloud
   core is MEC-sized and its detached bottom bar is edge-hugging at the
   container bottom, scaled together with the core.
 - White/light artwork uses a five-colour plate family. All five colours —
@@ -120,9 +120,9 @@ Bezeline-icon-theme/
 │   ├── processing.md    processing-table guide and trace legend
 │   ├── processing.csv   per-icon sizing, background and reproduction records
 │   ├── artwork-licenses.csv   per-ID artwork provenance/licence register
-│   └── traces/          annotated sizing traces (86, one per unique source SVG)
+│   └── traces/          annotated sizing traces (87, one per unique source SVG)
 ├── scalable/apps/       symlinks only; names are the IDs used by applications
-├── src/apps/            real, hand-named SVG sources (78 files; white icons live under alternative/blue)
+├── src/apps/            real, hand-named SVG sources (79 files; white icons live under alternative/blue)
 ├── .github/workflows/   verify.yml — structure, render, GTK and installer checks
 └── tools/               container template and the build/extraction pipeline
     ├── container.svg    reusable Dux squircle container
@@ -279,17 +279,17 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 
 ### 当前状态（2026-12-30）
 
-- 86 个不重复的真实 SVG 源文件名：78 个在 `src/apps/`，8 个白色图标源文件以
+- 87 个不重复的真实 SVG 源文件名：79 个在 `src/apps/`，8 个白色图标源文件以
   五色底板形式存放在 `alternative/{blue,green,orange,purple,red}/`（40 个
-  SVG）。`scalable/apps/` 通过软链暴露 97 个图标 ID；8 个白色图标的软链
+  SVG）。`scalable/apps/` 通过软链暴露 98 个图标 ID；8 个白色图标的软链
   默认指向 `alternative/blue/`。
-- 生成器工作集 87 项（86 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
+- 生成器工作集 88 项（87 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
   另有 9 个 Clash 系别名共用 `src/apps/clash.svg`。
-- 77 个 LOGO 图标、9 个整图入容器（TILE）图标。其中 74 个 LOGO 使用
+- 77 个 LOGO 图标、10 个整图入容器（TILE）图标。其中 74 个 LOGO 使用
   光学 keyline 规则（`S=108`、圆 120、矩形短长边比 0.8、长宽比增长
   `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 3 个为记录在案的
-  遗留例外（Steam、百度网盘、Motrix）。9 个 TILE 均已获批准
-  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb、Warehouse）。
+  遗留例外（Steam、百度网盘、Motrix）。10 个 TILE 均已获批准
+  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb、Warehouse、KOOK）。
   百度网盘已改为 LOGO：中央云朵核心按最小外接圆定尺，下方独立红蓝条作为
   贴边部件贴容器底边，与核心同比例联动。
 - 白色/浅色图案使用五色底板族：蓝 `#0067DF`（默认）、绿 `#2EAA79`、橙
@@ -322,9 +322,9 @@ Bezeline-icon-theme/
 │   ├── processing.md    处理表说明与作图痕迹图例
 │   ├── processing.csv   每个图标定尺、背景与复现记录
 │   ├── artwork-licenses.csv   每个 ID 的图稿来源/许可登记
-│   └── traces/          定尺作图痕迹（86 张，与唯一源 SVG 同名）
+│   └── traces/          定尺作图痕迹（87 张，与唯一源 SVG 同名）
 ├── scalable/apps/       只放软链，名称为应用实际使用的 ID
-├── src/apps/            真实 SVG 源文件（78 个，自然语言命名；白色图标在 alternative/blue）
+├── src/apps/            真实 SVG 源文件（79 个，自然语言命名；白色图标在 alternative/blue）
 ├── .github/workflows/   verify.yml：结构、渲染、GTK 与安装检查
 └── tools/               容器模板与构建/提取流水线
     ├── container.svg    可复用的 Dux squircle 容器模板
