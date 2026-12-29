@@ -25,6 +25,7 @@ ALT_DEFAULT = ALTERNATIVE / 'blue'
 ALT_SOURCES = {
     'GNOME-Calendar.svg', 'GNOME-Decibels.svg', 'GNOME-Disk-Utility.svg',
     'GNOME-Help.svg', 'GNOME-Logs.svg', 'GNOME-Software.svg', 'GNOME-Weather.svg',
+    'GNOME-Settings.svg',
 }
 
 errors: list[str] = []

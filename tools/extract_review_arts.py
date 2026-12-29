@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import re, base64, pathlib, subprocess, math, json, tempfile
+import re, base64, pathlib, subprocess, math, json, tempfile, sys
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 from collections import deque
@@ -34,10 +34,17 @@ arr=np.asarray(im).copy(); arr[:,:,3]=(np.asarray(mask).astype(np.float32)/255.0
 save('animeko',Image.fromarray(arr,'RGBA'))
 
 # losslesscut: remove circle background, keep diagonal shadow and clapperboard;
-# shadow recolored from original blue #3387B5 to translucent neutral gray for the light plate
+# extend the shadow past the original circular clip to the art canvas corners so
+# the Bezeline container (not the old circle) is what clips it; recolor the
+# original blue #3387B5 shadow to translucent neutral gray for the light plate
 svgp=pathlib.Path('/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/no.mifi.losslesscut.svg')
 s0=svgp.read_text(errors='ignore')
 s0=re.sub(r'<circle[^>]*fill:#14B0BF[^>]*/>','',s0)
+shadow_bleed=('M512,-10 L401.833,109.86 L96.691,163.666 l8.771,49.731 l2.463,-0.435 '
+              'l0.077,0.435 h-2.54 v168.397 c0,6.38 3.036,12.032 7.67,15.77 '
+              'c0.916,1.137 112.067,112.067 112.579,112.579 L512,522 Z')
+s0=re.sub(r'(<path style="fill:#3387B5;" d=")[^"]+(")',
+          lambda m: m.group(1)+shadow_bleed+m.group(2), s0, count=1, flags=re.S)
 s=s0.replace('fill:#3387B5;','fill:#000000;fill-opacity:0.12')
 # full art with shadow
 render_svg(s,'llc_render',512)
@@ -182,12 +189,79 @@ for n,den in [('com.ovital.map',45.0)]:
     save(n,Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
     print(n,'bbox',bbox_alpha(Image.open(ART/f'{n}.png')))
 
-# warehouse: remove bottom 3D base path
-wp=pathlib.Path('/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/io.github.flattool.Warehouse.svg')
-s=wp.read_text()
-s=re.sub(r'<path d="m20 91h88v21[^"]*" fill="url\(#a\)"/>','',s)
-render_svg(s,'io.github.flattool.Warehouse',512)
-im=Image.open(ART/'io.github.flattool.Warehouse.png').convert('RGBA'); save('io.github.flattool.Warehouse',im)
+# warehouse: redraw drawer pattern so the light-blue 8-frame follows the Dux
+# squircle with uniform thickness everywhere (frame + middle bar = 14 canvas px).
+# The frame colour is the container plate itself; this art only provides the two
+# dark-blue windows and the drawer panels clipped to the inward squircle offset.
+def redraw_warehouse(t=14.0, N=512, SS=4):
+    sys.path.insert(0, str(REPO_ROOT/'tools'))
+    import build_theme as bt
+    field = bt.get_squircle_field()
+    x0 = bt.TX; y0 = bt.TY
+    scale_canvas = bt.PLATE / N
+    cy = y0 + bt.PLATE / 2.0
+    n = N * SS
+    xs = x0 + (np.arange(n) + 0.5) / SS * scale_canvas
+    ys = y0 + (np.arange(n) + 0.5) / SS * scale_canvas
+    XX, YY = np.meshgrid(xs, ys)
+    D = field.clearance(XX, YY)
+    step = scale_canvas / SS
+    def smooth(v): return np.clip(v / step + 0.5, 0.0, 1.0)
+    inner = smooth(D - t)
+    top = inner * smooth((cy - t / 2.0) - YY)
+    bot = inner * smooth(YY - (cy + t / 2.0))
+    xL = x0 + t; xR = x0 + bt.PLATE - t; W = xR - xL
+    yT_top = y0 + t; yB_top = cy - t / 2.0
+    yT_bot = cy + t / 2.0; yB_bot = y0 + bt.PLATE - t
+    H = yB_top - yT_top
+    img = Image.new('RGB', (n, n), '#3368AA')
+    dr = ImageDraw.Draw(img)
+    ovs = []
+    def rect(xa, ya, xb, yb, col, opacity=1.0):
+        X0 = (xa - x0) / scale_canvas * SS; X1 = (xb - x0) / scale_canvas * SS
+        Y0 = (ya - y0) / scale_canvas * SS; Y1 = (yb - y0) / scale_canvas * SS
+        if opacity >= 1.0:
+            dr.rectangle([X0, Y0, X1 - 1, Y1 - 1], fill=col)
+        else:
+            ov = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+            od = ImageDraw.Draw(ov)
+            r, g, b = tuple(int(col[i:i+2], 16) for i in (1, 3, 5))
+            od.rectangle([X0, Y0, X1 - 1, Y1 - 1], fill=(r, g, b, int(round(opacity * 255))))
+            ovs.append(ov)
+    def labels(lx0, ly0, pw, ph, ow, oh, specs):
+        sx = pw / ow; sy = ph / oh
+        for ox, oy, ww, hh in specs:
+            rect(lx0 + ox * sx, ly0 + oy * sy, lx0 + (ox + ww) * sx, ly0 + (oy + hh) * sy, '#FFFFFF', 0.5)
+    ax = xL + W * 43.0 / 72.0
+    rect(xL, yT_top + H * 8.0 / 36.0, ax, yB_top, '#D4A782')
+    rect(ax, yT_top + H * 16.0 / 36.0, xR, yB_top, '#B5835A')
+    labels(xL, yT_top + H * 8.0 / 36.0, ax - xL, H * 28.0 / 36.0, 43, 28, [(3, 3, 20, 5), (3, 10, 15, 3)])
+    labels(ax, yT_top + H * 16.0 / 36.0, xR - ax, H * 20.0 / 36.0, 29, 20, [(4, 3, 18, 5), (4, 10, 12, 3)])
+    bx = xL + W * 29.0 / 72.0
+    rect(xL, yT_bot + H * 17.0 / 37.0, bx, yB_bot, '#B5835A')
+    rect(bx, yT_bot + H * 9.0 / 37.0, xR, yB_bot, '#D4A782')
+    labels(xL, yT_bot + H * 17.0 / 37.0, bx - xL, H * 20.0 / 37.0, 29, 20, [(4, 3, 18, 5), (4, 10, 12, 3)])
+    labels(bx, yT_bot + H * 9.0 / 37.0, xR - bx, H * 28.0 / 37.0, 43, 28, [(3, 3, 20, 5), (3, 10, 15, 3)])
+    arr = np.asarray(img).astype(np.float64)
+    for ov in ovs:
+        oa = np.asarray(ov).astype(np.float64)
+        a = oa[..., 3:4] / 255.0
+        arr = arr * (1 - a) + oa[..., :3] * a
+    mask = np.clip(top + bot, 0, 1)
+    rgba = np.zeros((n, n, 4), dtype=np.float64)
+    rgba[..., :3] = arr * mask[..., None]
+    rgba[..., 3:] = (mask * 255.0)[..., None]
+    lo = np.zeros((N, N, 3), dtype=np.float64)
+    for c in range(3):
+        ch = Image.fromarray(rgba[..., c].astype(np.float32), 'F').resize((N, N), Image.LANCZOS)
+        lo[..., c] = np.asarray(ch, dtype=np.float64)
+    aa = np.asarray(Image.fromarray((mask * 255.0).astype(np.float32), 'F').resize((N, N), Image.LANCZOS), dtype=np.float64) / 255.0
+    alpha = np.clip(aa, 0, 1)
+    rgb = np.where(alpha[..., None] > 1e-4, lo / np.maximum(alpha[..., None], 1e-4), 0)
+    out = np.dstack([np.clip(rgb, 0, 255), alpha[..., None] * 255.0])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA')
+im=redraw_warehouse()
+save('io.github.flattool.Warehouse',im)
 print('warehouse bbox',bbox_alpha(im))
 
 # linglong: extract pattern mask from flat blue bg, keep original pattern colors
@@ -221,22 +295,14 @@ out=np.zeros_like(a); out[:,:,:3]=grad; out[:,:,3]=alpha*255
 save('com.tencent.WeChat',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
 print('wechat bbox',bbox_alpha(Image.open(ART/'com.tencent.WeChat.png')))
 
-# settings: white skeuomorphic gear on transparent -> neutral gray gear on the
-# default white plate. Keep the original highlights, inner shading and drop
-# shadow: map luminance linearly (body 246 -> 178, shadow 153 -> 108.6) and
-# leave alpha untouched. Render the vector source at 512 for clean edges.
+# settings: keep the original white skeuomorphic gear on transparent; the
+# five-colour plate backgrounds are drawn by build_theme.py.
 src_svg=pathlib.Path(json.loads((ROOT/'sources.json').read_text())['org.gnome.Settings']['src'])
 with tempfile.TemporaryDirectory() as td:
     raw=pathlib.Path(td)/'settings_src.png'
     subprocess.run(['python3',RENDER,str(src_svg),str(raw),'512'],check=True)
     im=Image.open(raw).convert('RGBA')
-a=np.asarray(im).astype(np.float64)
-lum=a[...,:3]@np.array([0.299,0.587,0.114])
-body=178.0; shadow=body*0.61
-k=(body-shadow)/(246.0-153.0); b=body-k*246.0
-g=np.clip(k*lum+b,0,255)
-out=a.copy(); out[...,0]=g; out[...,1]=g; out[...,2]=g
-save('org.gnome.Settings',Image.fromarray(np.clip(out,0,255).astype(np.uint8),'RGBA'))
+save('org.gnome.Settings',im)
 print('settings bbox',bbox_alpha(Image.open(ART/'org.gnome.Settings.png')))
 
 # steam: keep the official white piston path, fill it with the original

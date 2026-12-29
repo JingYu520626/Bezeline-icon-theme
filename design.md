@@ -21,14 +21,14 @@ that table is the authority when it differs from a general rule here.
   256 or 512 px), so sharpness beyond that is limited by the source image.
   Per-icon provenance and artwork licence status are tracked in
   `processing/artwork-licenses.csv`.
-- 84 unique real SVG source names: 77 live in `src/apps/` and the 7
+- 84 unique real SVG source names: 76 live in `src/apps/` and the 8
   white-icon sources live in all five plate colours under
-  `alternative/{blue,green,orange,purple,red}/` (35 SVG files). `scalable/apps/`
+  `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
   exposes 94 IDs via symlinks (the generator working set has 85 entries:
-  84 real sources + 1 alias, plus 9 extra Clash-family aliases); the 7
-  white-icon symlinks point to `alternative/blue/` by default. 76 are logo (LOGO) icons, including 73 sized
+  84 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
+  white-icon symlinks point to `alternative/blue/` by default. 75 are logo (LOGO) icons, including 72 sized
   by the optical-keyline rule and 3 documented legacy exceptions (Steam,
-  Baidu Netdisk, Motrix); 8 are whole-image (TILE) icons (all approved
+  Baidu Netdisk, Motrix); 9 are whole-image (TILE) icons (all approved
   background-adapted exceptions); 1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
@@ -66,7 +66,7 @@ The reusable container template is [`tools/container.svg`](tools/container.svg).
 
 ![Sizing examples](preview/sizing.png)
 
-Standard LOGO icons (73 of the 76) use the **optical-keyline** rule
+Standard LOGO icons (72 of the 75) use the **optical-keyline** rule
 (`tools/bezeline_geometry.py`, parameters approved 2026-12-29):
 
 - keyline constants: `S=108`, circle diameter `rc*S` with `rc=20/18`
@@ -107,14 +107,19 @@ Embedding an unmodified rounded tile is normally forbidden (white fringes
 and aliasing against the squircle). Exceptions are allowed only after per-icon
 review and background adaptation, recorded as `TILE` in `processing.csv`:
 
-- **Approved and background-adapted (8)**: HustNetworkAuth (original layout,
+- **Approved and background-adapted (9)**: HustNetworkAuth (original layout,
   blue plate `#1E4DB5` + gradient, transparent screen/avatar shapes, white
   wave flush to the bottom), BakaXL (three-blue background redrawn to fill
   the square, "9" untouched), Koodo Reader (dark gradient redrawn, original
   layout kept), the four WPS components (matched plate colours filling
-  clip seams) and gThumb (whole original tile filling the container; its
+  clip seams), gThumb (whole original tile filling the container; its
   rounded-square frame is redrawn as a uniform `#5E6AFE` squircle plate
-  along the container edge, inner picture unchanged).
+  along the container edge, inner picture unchanged) and Warehouse
+  (pattern redrawn on a full 512 canvas: the light-blue 8-frame — outer
+  frame and middle bar — is a uniform 14 canvas-px band following the Dux
+  squircle, shown by the `#62A0EA` plate; the inner windows and drawer
+  panels are clipped to the inward squircle offset while the original
+  layout, proportions and labels are kept).
 - **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
   126); the detached bottom bar is edge-hugging at the container bottom,
   scaled with the same factor as the core. The complete artwork keeps its
@@ -131,14 +136,15 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
 - Default surface: `#F6F6F3`; transparent-background logos keep their
   colours. Application-owned backgrounds are preserved and rebuilt as a
   full-container gradient/surface (e.g. Boxes keeps the green PCB artwork
-  from its welcome page, gThumb keeps its blue framed tile as a TILE).
+  from its welcome page on a `#241F31` GNOME Quite Black plate, gThumb keeps
+  its blue framed tile as a TILE).
 - **White/light artwork** (GNOME Software with the full shopping-bag
-  artwork, Decibels, Logs, Yelp, Disk Utility, Weather, Calendar) uses the
-  five-colour plate family. All five variants live in
+  artwork, Decibels, Logs, Yelp, Disk Utility, Weather, Calendar, Settings)
+  uses the five-colour plate family. All five variants live in
   `alternative/{blue,green,orange,purple,red}/` with blue `#0067DF`
   (default, top_grad 0.18), green `#2EAA79`, orange `#D49057`, purple
-  `#8231BF`, red `#D33068`. The repository stores all 35 SVGs there and
-  the 7 white-icon `scalable/apps` symlinks point to `alternative/blue/`.
+  `#8231BF`, red `#D33068`. The repository stores all 40 SVGs there and
+  the 8 white-icon `scalable/apps` symlinks point to `alternative/blue/`.
   `install.sh --color <blue|green|orange|purple|red>` copies the selected
   colour into the installed theme; the default is blue. The repository's
   `alternative/` directory itself is not installed.
@@ -183,7 +189,7 @@ python3 tools/generate_maintenance.py  # regenerate processing.csv + traces/
 `Bezeline-work/theme/alternative/<color>/`, and `sync_repo.py` copies them
 to the repository's `alternative/<color>/` directory with the natural
 source filenames (e.g. `alternative/blue/GNOME-Software.svg`); the default
-symlinks for the 7 white icons point to `alternative/blue/`.
+symlinks for the 8 white icons point to `alternative/blue/`.
 `verify.py` checks all five alternative directories as well. Source artwork and
 intermediate files stay in `Bezeline-work/`; the repository contains the
 sources, tools, records, traces and preview images needed to reproduce the
@@ -225,13 +231,13 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
   并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
-- 84 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，7 个白色图标源文件
+- 84 个不重复的真实 SVG 源文件名：76 个在 `src/apps/`，8 个白色图标源文件
   以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
-  （共 35 个 SVG 文件）。`scalable/apps/` 通过软链暴露 94 个 ID（生成器
+  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 94 个 ID（生成器
   工作集 85 项：84 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
-  7 个白色图标的软链默认指向 `alternative/blue/`。
-  其中 76 个 LOGO 图标（73 个按光学 keyline 定尺，3 个记录在案的遗留例外：
-  Steam、百度网盘、Motrix）、8 个整图入容器（TILE）图标、生成器集合中
+  8 个白色图标的软链默认指向 `alternative/blue/`。
+  其中 75 个 LOGO 图标（72 个按光学 keyline 定尺，3 个记录在案的遗留例外：
+  Steam、百度网盘、Motrix）、9 个整图入容器（TILE）图标、生成器集合中
   1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
   `Inherits=Adwaita,breeze,hicolor` 回退。
@@ -264,7 +270,7 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ![定尺规则示例](preview/sizing.png)
 
-标准 LOGO 图标（76 个中的 73 个）使用**光学 keyline**规则
+标准 LOGO 图标（75 个中的 72 个）使用**光学 keyline**规则
 （`tools/bezeline_geometry.py`，参数于 2026-12-29 定稿）：
 
 - keyline 常数：`S=108`、圆直径 `rc*S`（`rc=20/18`，即 120 px）、矩形
@@ -297,11 +303,14 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 一般禁止把未处理的圆角 tile 整张塞进容器（会出现白边和 squircle 锯齿）。
 只有逐图标审核并完成背景适配后才允许，在 `processing.csv` 中记为 `TILE`：
 
-- **已批准并完成背景适配（8 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
+- **已批准并完成背景适配（9 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
   + 渐变，屏幕/头像蓝色形状改透明，白波纹贴底）、BakaXL（三条蓝色背景
   按原图重绘铺满，“9”不动）、Koodo Reader（深灰渐变重绘，保留原布局）、
   WPS 四件套（主色底板填补 clip 缝）、gThumb（原图整图入容器；原圆角方形
-  外框按 squircle 重绘为均匀 `#5E6AFE` 底板并沿容器边缘，内景不变）。
+  外框按 squircle 重绘为均匀 `#5E6AFE` 底板并沿容器边缘，内景不变）、
+  Warehouse（在完整 512 画布上重绘图案：浅蓝 8 字框——外框与中横条——
+  沿 Dux squircle 做成等宽 14 画布像素的带，由 `#62A0EA` 底板透出；
+  内窗与抽屉面板按 squircle 向内偏移裁切，原布局、比例与标签不变）。
 - **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
   下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
   原比例与相对布局，只整体下移使底条底部落在容器底边上。
@@ -311,11 +320,12 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 
 ### 5. 颜色、背景与修改口径
 
-- 默认底色 `#F6F6F3`；透明背景图案保留原色。品牌色底可以保留并在容器中重建。
+- 默认底色 `#F6F6F3`；透明背景图案保留原色。品牌色底可以保留并在容器中重建（Boxes 使用 `#241F31` GNOME Quite Black 底板，LossLessCut 的右下阴影扩展至容器边缘）。
 - 白色/浅色图案（GNOME Software 完整购物袋图案、Decibels、Logs、Yelp、
-  磁盘、天气、日历）使用五色底板族：全部五色（蓝 `#0067DF` 默认，top_grad
-  0.18；绿 `#2EAA79`、橙 `#D49057`、紫 `#8231BF`、红 `#D33068`）都放在
-  `alternative/{blue,green,orange,purple,red}/`，仓库保存 35 个 SVG，7 个
+  磁盘、天气、日历、Settings 原本白色齿轮）使用五色底板族：全部五色（蓝
+  `#0067DF` 默认，top_grad 0.18；绿 `#2EAA79`、橙 `#D49057`、紫
+  `#8231BF`、红 `#D33068`）都放在
+  `alternative/{blue,green,orange,purple,red}/`，仓库保存 40 个 SVG，8 个
   白色图标的 `scalable/apps` 软链默认指向 `alternative/blue/`。
   `install.sh --color <blue|green|orange|purple|red>` 把所选颜色复制进安装
   后的主题，默认蓝色；仓库的 `alternative/` 目录本身不安装。
@@ -353,7 +363,7 @@ python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 `tools/bezeline_geometry.py`。`build_theme.py` 把五色（蓝色在前）SVG 写到
 `Bezeline-work/theme/alternative/<color>/`，`sync_repo.py` 复制到仓库的
 `alternative/<color>/`（使用自然源文件名，如 `alternative/blue/GNOME-Software.svg`），
-7 个白色图标的默认软链指向 `alternative/blue/`；
+8 个白色图标的默认软链指向 `alternative/blue/`；
 `verify.py` 同时检查全部五个 alternative 目录。原版素材与中间文件保留在 `Bezeline-work/`；
 发布仓库保存图标源文件、工具、处理记录、作图痕迹与预览图，足以从原版图标复现。
 对比实验在结论写入 `processing.csv` 与作图痕迹后已删除。

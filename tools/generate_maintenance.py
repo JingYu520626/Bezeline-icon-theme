@@ -97,7 +97,6 @@ SHAPES = {
     'org.gnome.tweaks': '矩形',
     'gimp': '梯形',
     'io.github.celluloid_player.Celluloid': '矩形',
-    'io.github.flattool.Warehouse': '矩形',
     'io.github.koimsurai.Arke': '矩形',
     'io.github.kolunmi.Bazaar': '矩形',
     'it.mijorus.gearlever': '矩形',
@@ -203,6 +202,7 @@ TILE_APPROVED = {
     'wps-office2023-etmain', 'wps-office2023-pdfmain',
     'wps-office2023-wppmain', 'wps-office2023-wpsmain',
     'org.gnome.gthumb',
+    'io.github.flattool.Warehouse',
 }
 SHELVED = set()
 
@@ -233,7 +233,7 @@ SPECIAL_NOTE = {
     'SPlayer-Next': 'SAFE_OVERRIDE=120；主圆定尺，忽略右上音符',
     'steam': 'SAFE_OVERRIDE=126；MEC 定尺，忽略左杆；左杆延至容器左边框',
     'io.github.koimsurai.Arke': '主形 bbox 定尺（忽略右上翅膀）',
-    'no.mifi.losslesscut': 'BBOX 已排除右下阴影',
+    'no.mifi.losslesscut': 'BBOX 已排除右下阴影；阴影扩展至画布边缘，由容器 squircle 裁切',
     'org.gnome.Ptyxis': 'BBOX=(0,0,512,512)，整画布构图保留左下 >_',
     'clash-verge': 'BBOX_OVERRIDE=(232,240,792,784)；当前仍按 bbox 中心定尺',
     'krita': 'BBOX_OVERRIDE=(56,56,456,456)；主圆定尺，忽略画笔',
@@ -268,6 +268,7 @@ SPECIAL_NOTE = {
     'motrix': '核心白色驱动器矩形定尺 SAFE=104；外圈紫色按 squircle 重绘（scale 0.921875，白色窄边约6.56px）；保留原版边框交界纹理（外缘浅紫带 + 内侧深紫嵌线 scale 0.8672）与核心投影；原图核心/紫色比例不变',
     'com.baidu.NetDisk': 'BBOX_OVERRIDE=(63.549921,93.457992,839.450079,869.358151)（云朵 MEC，r=387.95@891）；CANVAS_OFFSET=(0,+10.0155) 让底条贴容器底边；原图整体等比，未改图案',
     'org.gnome.gthumb': 'BBOX_OVERRIDE=(16,16,240,240)；整图入容器，原圆角方形外框按 squircle 重绘为均匀 #5E6AFE 底板',
+    'io.github.flattool.Warehouse': 'BBOX_OVERRIDE=(0,0,512,512)；整图入容器，图案按 Dux squircle 同心重绘，浅蓝 8 字框（外框+中横条）等宽 14px 画布，由 #62A0EA 底板透出',
 }
 NOTE_EXTRA = {
     'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
@@ -296,6 +297,7 @@ NOTE_EXTRA = {
     'motrix': '核心白盘为图案（矩形定尺，安全区 104）；紫色套环随容器 squircle 重绘并保留窄白边；原版内嵌深紫线/外缘浅紫带纹理与核心投影已保留；紫色宽度比 236/256',
     'com.baidu.NetDisk': '云朵核心正圆 MEC（d≈775.9→126）；底条贴容器底边、不参与近似；核心与底条同比例（原布局等比，整体下移使底条贴边）',
     'org.gnome.gthumb': '整图入容器已批准；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
+    'io.github.flattool.Warehouse': '整图入容器已批准；extract_review_arts.py 按 Dux squircle 重绘抽屉图案：浅蓝外框与中横条等宽 14px 画布（#62A0EA 底板），内窗与抽屉面板沿 squircle 向内偏移裁切，布局/标签比例不变',
 }
 
 
@@ -320,11 +322,14 @@ PLATE_INFO = {
     'org.gnome.DiskUtility': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
     'org.gnome.Weather': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
     'org.gnome.Calendar': '#0067DF 默认蓝底板（top_grad=0.18）；五色见 alternative/{blue,green,orange,purple,red}/',
+    'org.gnome.Settings': '#0067DF 默认蓝底板（top_grad=0.18）；原本白色齿轮；五色见 alternative/{blue,green,orange,purple,red}/',
     'com.github.marktext.marktext': '#1A1A1A 底板（top_grad=0.0）',
     'bilibili': '#FFFFFF 纯白底板（top_grad=1.0）；电视内部按白底压平',
     'co.hyprlab.Hylki': '#005BFF 品牌蓝底板（top_grad=0.18）',
     'linglong-store': '蓝色对角渐变底板 #0B6BFF→#025BFF→#0044E0',
     'org.gnome.Ptyxis': '深色纵向渐变底板 #3d3846→#241f31（原屏幕取色）',
+    'org.gnome.Boxes': '#241F31（GNOME Quite Black）底板（top_grad=0.0）',
+    'io.github.flattool.Warehouse': '均匀蓝底板 #62A0EA（与原图外框同色；重绘为同心等宽 Dux squircle 8 字框，抽屉面板适配 squircle 裁切）',
     'io.github.jingyu520626.HustNetworkAuth': '蓝色底板 #1E4DB5（top_grad=0.18）+ 整容器渐变',
     'BakaXL': '按原图取样的蓝色对角渐变底板 #2DB6EC→#0E61A7',
     'io.github.troyeguo.koodo-reader': '按原图取样的深灰对角渐变底板 #484848→#1E1E1E',
@@ -345,7 +350,6 @@ MODIFIED = {
     'net.xmind.XMind': '修改',
     'no.mifi.losslesscut': '修改',
     'org.gnome.Ptyxis': '局部+修改',
-    'org.gnome.Settings': '修改',
     'rime-desktop': '局部',
     'steam': '修改',
     'bilibili': '修改',
@@ -353,7 +357,8 @@ MODIFIED = {
 }
 PROCESS = {
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
-    'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明',
+    'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，并扩展至画布边缘由容器 squircle 裁切',
+    'io.github.flattool.Warehouse': 'extract_review_arts.py：按 Dux squircle 重绘抽屉图案——浅蓝外框/中横条等宽 14px 画布（由 #62A0EA 底板透出），内窗与抽屉面板沿 squircle 向内偏移裁切；不再使用原 88×96 圆角矩形框',
     'bilibili': 'extract_review_arts.py：raw_inputs/bili_img2.png；TV 轮廓内（距外缘>3px）按白底压平不透明；反向垂直渐变补偿 bili_f=1.0+0.03*(0.5-t)；白底板 SAFE=132；定尺 bbox 仅取粉色字样',
     'com.github.marktext.marktext': 'extract_review_arts.py：按 alpha=(maxc-30)/90 提取蓝 M；黑底由 PLATE_OVERRIDE #1A1A1A 重建；质心定尺 SAFE=114',
     'net.xmind.XMind': 'extract_review_arts.py：直接使用官方 512px 图标 source_png/net.xmind.XMind.png；按 min(RGB) 平滑提取丝带 alpha（原 512 分辨率，无放大），用官方白/粉丝带亮度调制自定橙色纵向渐变（亮度 0.80..0.99 → 系数 0.80..1.12）；bbox (101,101,411,412)；自加三级柔和投影（底部下落投影 blur6/offset0,10/28%；blur3/offset1,2/22%；blur11/offset2,7/16%）；白底橙丝带',
@@ -363,12 +368,11 @@ PROCESS = {
     'clash-verge': 'extract_review_arts.py：raw_inputs/clash_cat.svg 渲染 1024（由官方 Clash.Meta 512px logo `raw_inputs/clash-meta-official.png` 的猫轮廓用 potrace 矢量化；非 Colloid 素材）；蓝色纵向渐变 #225088→#1f487d→#1a3b68→#173354→#122544；等比居中',
     'net.davidotek.pupgui2': 'extract_review_arts.py：按白底亮度阈值 den=55 去白，并按半径 <=101 去掉白色圆盘及其阴影环；仅保留绿箭头/黑字/橙火花核心 logo',
     'com.ovital.map': 'extract_review_arts.py：按白底亮度阈值 den=45 去白；保留原蓝色图案；外接圆排除右上小点/尖角',
-    'io.github.flattool.Warehouse': 'extract_review_arts.py：源 SVG 删除底部立体底座 path；保留蓝框与盒子',
     'linglong-store': 'extract_review_arts.py：按蓝色底颜色距离提取 cube 图案；底板蓝色对角渐变由 build_theme.py 重建',
     'deepseek-harness': 'extract_review_arts.py：按暗度提取鲸鱼 alpha，裁 tile 残边；默认白容器',
     'rime-desktop': 'extract_review_arts.py：raw_inputs/rime_glyph.png（玄宗体草书字形），透明底，黑字形；仅保留字形，弃原白色圆角 tile',
     'com.tencent.WeChat': 'extract_review_arts.py：min(RGB) 提取白气泡 alpha，重绘绿纵向渐变 #02E26F→#05CE66；眼睛镂空',
-    'org.gnome.Settings': 'extract_review_arts.py：源 SVG 渲染 512；亮度线性映射（246→178、153→108.6）灰度化；保留高光/内阴影/投影',
+    'org.gnome.Settings': 'extract_review_arts.py：源 SVG 渲染 512，保留原本白色齿轮与原有高光/内阴影/投影；五色底板由 build_theme.py 重建',
     'org.gnome.gthumb': '无提取；原图整图入容器；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
     'org.gnome.Ptyxis': 'extract_review_arts.py：只取源 SVG 的 >_ 两个 path，手调 transform 置于左下；填 GNOME 绿 #3a944a；深色渐变底板 #3d3846→#241f31',
     'steam': 'extract_review_arts.py：raw_inputs/steam_logo.svg 第 2 条活塞 path；按原蓝圆底七段纵向渐变 #111d2e→#051839→#0a1b48→#132e62→#144b7e→#136497→#1387b8 填充；去蓝圆底；左杆两端盖删除、两平行边延长至 xL=-0.3，容器左边框裁切；主形 MEC',

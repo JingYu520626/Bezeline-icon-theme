@@ -50,7 +50,7 @@ WHITE_ICON_COLOR_ORDER = ('blue', 'green', 'orange', 'purple', 'red')
 WHITE_ICON_IDS = {
     'org.gnome.Software', 'org.gnome.Decibels', 'org.gnome.Logs',
     'org.gnome.Yelp', 'org.gnome.DiskUtility', 'org.gnome.Weather',
-    'org.gnome.Calendar',
+    'org.gnome.Calendar', 'org.gnome.Settings',
 }
 
 _SQUIRCLE_FIELD = None
@@ -111,7 +111,9 @@ MODE_OVERRIDE = {
     'org.audacityteam.Audacity':'LOGO','krita':'LOGO','com.mattjakeman.ExtensionManager':'LOGO',
     'deepseek-harness':'LOGO','com.tencent.wemeet':'LOGO','clash-verge':'LOGO',
     'net.davidotek.pupgui2':'LOGO','com.ovital.map':'LOGO','io.github.koimsurai.Arke':'LOGO',
-    'org.gnome.SystemMonitor':'LOGO','rime-desktop':'LOGO','io.github.flattool.Warehouse':'LOGO',
+    'org.gnome.SystemMonitor':'LOGO','rime-desktop':'LOGO',
+    # Warehouse: 整图入容器（蓝框背景铺满 squircle，边缘按容器重绘）
+    'io.github.flattool.Warehouse':'TILE',
     'linglong-store':'LOGO','com.tencent.WeChat':'LOGO',
     'org.gnome.Settings':'LOGO',
     'org.gnome.Software':'LOGO',
@@ -197,6 +199,8 @@ BBOX_OVERRIDE = {
     'org.gnome.Logs': (24,16,232,232),
     # GNOME gThumb: 原图自带圆角方形外框，tile 区间(16..240)映射到容器（TILE 整图）
     'org.gnome.gthumb': (16,16,240,240),
+    # Warehouse: redrawn on a full 512 canvas; pattern aligned to the Dux squircle via TILE
+    'io.github.flattool.Warehouse': (0,0,512,512),
     # GNOME TextEditor: 排除右侧笔尾（笔帽），保留文档主体 x40..216
     'org.gnome.TextEditor': (40,15,216,240),
     # GNOME Tweaks: 去掉原底座后两个开关的 bbox
@@ -224,6 +228,8 @@ PLATE_OVERRIDE = {
     'com.github.marktext.marktext': ('#1A1A1A', 0.0),
     'bilibili': ('#FFFFFF', 1.0),
     'co.hyprlab.Hylki': ('#005BFF', 0.18),
+    'org.gnome.Boxes': ('#241F31', 0.0),
+    'io.github.flattool.Warehouse': ('#62A0EA', 0.0),
     'io.github.jingyu520626.HustNetworkAuth': ('#1E4DB5', 0.18),
     # WPS 4 件整体保留原布局，仅用各自主色填底板，消除 clip 抗锯齿与白底的 1px 浅缝
     'wps-office2023-etmain': ('#069E61', 0.0),

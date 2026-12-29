@@ -39,7 +39,7 @@ large sizes is limited by that source image.
 It needs only bash and coreutils (no `rsync`); `gtk-update-icon-cache` and
 `gsettings` are optional commands. The installed theme contains `index.theme`,
 `scalable/apps/*.svg`, `LICENSE` and the third-party licence texts under
-`licenses/`. Regular artwork stays in `src/apps/`; the 7 white/light icons have
+`licenses/`. Regular artwork stays in `src/apps/`; the 8 white/light icons have
 all five plate colours under `alternative/{blue,green,orange,purple,red}/`
 and their `scalable/apps/` symlinks point to `alternative/blue/` by default.
 `install.sh --color <blue|green|orange|purple|red>` copies the selected colour
@@ -90,7 +90,7 @@ Bezeline 是一个 Linux/GNOME 应用图标主题：所有图标共用一个 Dux
 `gsettings` 切换到 GNOME 的 Bezeline 图标主题。它只依赖 bash 和 coreutils
 （不需要 `rsync`）；`gtk-update-icon-cache` 和 `gsettings` 是可选命令。
 安装结果包含 `index.theme`、`scalable/apps/*.svg`、`LICENSE` 和
-`licenses/` 下的第三方许可文本。普通图案源文件在 `src/apps/`；7 个白色/浅色
+`licenses/` 下的第三方许可文本。普通图案源文件在 `src/apps/`；8 个白色/浅色
 图标采用五色底板，全部存放在 `alternative/{blue,green,orange,purple,red}/`，
 其 `scalable/apps/` 软链默认指向 `alternative/blue/`。
 `install.sh --color <blue|green|orange|purple|red>` 安装时选取颜色（默认蓝）；

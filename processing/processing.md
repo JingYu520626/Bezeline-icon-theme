@@ -12,7 +12,7 @@ to the sibling `../Bezeline-work` and can be overridden with `BEZELINE_WORK`.
 | Column | Meaning |
 | --- | --- |
 | `图标ID` | Icon ID, i.e. the symlink name in `scalable/apps/` (or alias ID) |
-| `源文件` | Real source SVG in `src/apps/` (or `alternative/blue/` for the 7 white/light icons) |
+| `源文件` | Real source SVG in `src/apps/` (or `alternative/blue/` for the 8 white/light icons) |
 | `模式` | `LOGO`, whole-image `TILE`, or `ALIAS` |
 | `原版来源` | Original artwork source (installed package/upstream file); recorded verbatim |
 | `底板/背景` | Non-default surface/plate/gradient; blank = default `#F6F6F3` + whole-container gradient |
@@ -78,12 +78,12 @@ canvas scale with annotations; the footer records the key processing fields.
 contains 9 additional Clash-family aliases that share `clash.svg`; those
 are not separate rows because they reuse the same source.
 
-- Shapes: 正圆 23 (21 keyline + Steam / Baidu legacy MEC), 方形 25, 竖矩形 16,
-  横矩形 11, 矩形 1 (Motrix legacy), `—` 9 (8 approved TILE + 1 alias).
-- Methods: 光学 keyline 73, 整图入容器（已批准·背景适配）8, 近似形状 3
+- Shapes: 正圆 23 (21 keyline + Steam / Baidu legacy MEC), 方形 24, 竖矩形 16,
+  横矩形 11, 矩形 1 (Motrix legacy), `—` 10 (9 approved TILE + 1 alias).
+- Methods: 光学 keyline 72, 整图入容器（已批准·背景适配）9, 近似形状 3
   (Steam, Baidu Netdisk, Motrix legacy), 别名 1.
-- TILE: all 8 approved with dedicated background processing
-  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components, gThumb).
+- TILE: all 9 approved with dedicated background processing
+  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components, gThumb, Warehouse).
 - Baidu Netdisk is a logo: cloud core MEC-sized, detached bottom bar
   edge-hugging at the container bottom (same scale and relative layout).
 - Optical-keyline parameters: `S=108`, circle diameter `120` (`rc=20/18`),
@@ -93,7 +93,7 @@ are not separate rows because they reuse the same source.
   Steam.
 - White/light icons use the five-colour plate family: blue `#0067DF`
   (default), green `#2EAA79`, orange `#D49057`, purple `#8231BF`, red
-  `#D33068` — all 5×7 SVGs live in `alternative/<color>/`. The 7 white-icon
+  `#D33068` — all 5×8 SVGs live in `alternative/<color>/`. The 8 white-icon
   `scalable/apps` symlinks default to `alternative/blue/`;
   `install.sh --color <blue|green|orange|purple|red>` selects the installed
   colour (default blue). The repository `alternative/` directory itself is not

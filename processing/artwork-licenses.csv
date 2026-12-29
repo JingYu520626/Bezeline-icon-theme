@@ -65,7 +65,7 @@ org.gnome.Maps,src/apps/GNOME-Maps.svg,/usr/share/icons/hicolor/scalable/apps/or
 org.gnome.Nautilus,src/apps/GNOME-Files.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Nautilus.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
 org.gnome.Papers,src/apps/GNOME-Papers.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Papers.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
 org.gnome.Ptyxis,src/apps/GNOME-Ptyxis.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Ptyxis.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
-org.gnome.Settings,src/apps/GNOME-Settings.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Settings.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
+org.gnome.Settings,alternative/blue/GNOME-Settings.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Settings.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
 org.gnome.Showtime,src/apps/GNOME-Showtime.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Showtime.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
 org.gnome.SimpleScan,src/apps/GNOME-Simple-Scan.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.SimpleScan.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。
 org.gnome.Snapshot,src/apps/GNOME-Snapshot.svg,/usr/share/icons/hicolor/scalable/apps/org.gnome.Snapshot.svg,系统图标包,—,待核实（上游项目/版本/链接未记录）,待核实（第三方品牌图稿）,仅记录来源路径，未取得上游图稿的独立许可或授权文本；不按应用代码许可证或仓库 MIT 推断；公开再分发前逐项核实。

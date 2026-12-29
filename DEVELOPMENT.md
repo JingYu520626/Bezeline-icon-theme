@@ -64,33 +64,38 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 
 ### Current state (2026-12-29)
 
-- 84 unique real SVG source names: 77 in `src/apps/`, plus the 7 white-icon
+- 84 unique real SVG source names: 76 in `src/apps/`, plus the 8 white-icon
   sources stored in all five colours under `alternative/{blue,green,orange,purple,red}/`
-  (35 SVGs). `scalable/apps/` exposes 94 icon IDs via symlinks; the 7
+  (40 SVGs). `scalable/apps/` exposes 94 icon IDs via symlinks; the 8
   white-icon symlinks point to `alternative/blue/` by default.
 - The generator's working set has 85 entries (84 real sources + 1 alias
   `deepseek-harness-desktop`), plus 9 extra Clash-family aliases that share
   `src/apps/clash.svg`.
-- 76 logo icons and 8 whole-image (`TILE`) icons. 73 of the 76 logo icons
+- 75 logo icons and 9 whole-image (`TILE`) icons. 72 of the 75 logo icons
   use the optical-keyline rule (`S=108`, circle 120, rectangle ratio 0.8,
   aspect growth `k=0.09`, `e0=0.25`, 1.5 px container-clearance guard);
   the other 3 are documented legacy exceptions (Steam, Baidu Netdisk and
-  Motrix). All 8 TILE icons are
+  Motrix). All 9 TILE icons are
   approved, background-adapted exceptions (HustNetworkAuth, BakaXL, Koodo
-  Reader, the four WPS components and gThumb). Baidu Netdisk is now a logo: its cloud
+  Reader, the four WPS components, gThumb and Warehouse). Baidu Netdisk is now a logo: its cloud
   core is MEC-sized and its detached bottom bar is edge-hugging at the
   container bottom, scaled together with the core.
 - White/light artwork uses a five-colour plate family. All five colours —
   blue `#0067DF` (default), green `#2EAA79`, orange `#D49057`, purple
   `#8231BF`, red `#D33068` — live in `alternative/<color>/` for GNOME
   Software (full shopping-bag artwork), Decibels, Logs, Yelp, Disk Utility,
-  Weather and Calendar. The repository stores all 35 SVGs; the white-icon
+  Weather, Calendar and Settings. The repository stores all 40 SVGs; the white-icon
   symlinks default to `alternative/blue/`, and
   `install.sh --color <blue|green|orange|purple|red>` installs the chosen
   colour (default blue). The repository's `alternative/` directory itself is
   not installed. Application-owned backgrounds are preserved (e.g. Boxes
-  uses the green PCB artwork from its welcome page, gThumb keeps its blue
-  framed tile as a TILE with `#5E6AFE` squircle plate).
+  uses the green PCB artwork from its welcome page on a `#241F31` plate,
+  gThumb keeps its blue framed tile as a TILE with `#5E6AFE` squircle
+  plate). Warehouse is a TILE with its drawer pattern redrawn on a full 512
+  canvas: the light-blue 8-frame (outer frame + middle bar) is a uniform
+  14-canvas-px band following the Dux squircle via the `#62A0EA` plate, with
+  the drawer panels clipped to the inward squircle offset; LossLessCut's
+  drop shadow is extended to the container edge.
 - Light theme only; a dark variant is planned later. UI and symbolic icons
   are not included and fall back to Adwaita.
 
@@ -109,14 +114,14 @@ Bezeline-icon-theme/
 ├── CREDITS.md           artwork sources, references and trademark notice
 ├── licenses/            third-party licence texts (Dux Icons MIT, …)
 ├── preview/             README/design illustrations (hero, gallery, geometry, …)
-├── alternative/         white-icon plate colours: blue/green/orange/purple/red (5×7 SVGs; blue is default; not installed)
+├── alternative/         white-icon plate colours: blue/green/orange/purple/red (5×8 SVGs; blue is default; not installed)
 ├── processing/
 │   ├── processing.md    processing-table guide and trace legend
 │   ├── processing.csv   per-icon sizing, background and reproduction records
 │   ├── artwork-licenses.csv   per-ID artwork provenance/licence register
 │   └── traces/          annotated sizing traces (84, one per unique source SVG)
 ├── scalable/apps/       symlinks only; names are the IDs used by applications
-├── src/apps/            real, hand-named SVG sources (77 files; white icons live under alternative/blue)
+├── src/apps/            real, hand-named SVG sources (76 files; white icons live under alternative/blue)
 ├── .github/workflows/   verify.yml — structure, render, GTK and installer checks
 └── tools/               container template and the build/extraction pipeline
     ├── container.svg    reusable Dux squircle container
@@ -136,7 +141,7 @@ Bezeline-icon-theme/
 
 ### Naming
 
-`src/apps/` contains natural-language names and no symlinks; the 7
+`src/apps/` contains natural-language names and no symlinks; the 8
 white-icon sources are instead stored under `alternative/blue/` (and their
 five colour variants under `alternative/<color>/`). Domestic
 software may use short Chinese names (`百度网盘.svg`, `夸克网盘.svg`,
@@ -146,8 +151,8 @@ brand names keep their usual spelling (`QQ.svg`, `deepseek-harness.svg`,
 `clash.svg`).
 
 `scalable/apps/` contains only symlinks, named for the IDs applications
-actually use; new applications get reverse-domain IDs. The 7 white-icon
-symlinks point to `alternative/blue/` by default. Third-party client
+actually use; new applications get reverse-domain IDs. The 8 white-icon
+symlinks point to `alternative/blue/` (8 white-icon IDs) by default. Third-party client
 IDs point to the shared source (`quark-drive-lite-tauri` → `夸克网盘.svg`,
 `lutris_ubisoft-connect` → `Ubisoft-Connect.svg`). Aliases share one source:
 
@@ -273,26 +278,26 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 
 ### 当前状态（2026-12-29）
 
-- 84 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，7 个白色图标源文件以
-  五色底板形式存放在 `alternative/{blue,green,orange,purple,red}/`（35 个
-  SVG）。`scalable/apps/` 通过软链暴露 94 个图标 ID；7 个白色图标的软链
+- 84 个不重复的真实 SVG 源文件名：76 个在 `src/apps/`，8 个白色图标源文件以
+  五色底板形式存放在 `alternative/{blue,green,orange,purple,red}/`（40 个
+  SVG）。`scalable/apps/` 通过软链暴露 94 个图标 ID；8 个白色图标的软链
   默认指向 `alternative/blue/`。
 - 生成器工作集 85 项（84 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
   另有 9 个 Clash 系别名共用 `src/apps/clash.svg`。
-- 76 个 LOGO 图标、8 个整图入容器（TILE）图标。其中 73 个 LOGO 使用
+- 75 个 LOGO 图标、9 个整图入容器（TILE）图标。其中 72 个 LOGO 使用
   光学 keyline 规则（`S=108`、圆 120、矩形短长边比 0.8、长宽比增长
   `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 3 个为记录在案的
-  遗留例外（Steam、百度网盘、Motrix）。8 个 TILE 均已获批准
-  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb）。
+  遗留例外（Steam、百度网盘、Motrix）。9 个 TILE 均已获批准
+  并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb、Warehouse）。
   百度网盘已改为 LOGO：中央云朵核心按最小外接圆定尺，下方独立红蓝条作为
   贴边部件贴容器底边，与核心同比例联动。
 - 白色/浅色图案使用五色底板族：蓝 `#0067DF`（默认）、绿 `#2EAA79`、橙
   `#D49057`、紫 `#8231BF`、红 `#D33068` 全部存放在 `alternative/<color>/`，
   用于 GNOME Software（完整购物袋图案）、Decibels、Logs、Yelp、磁盘、天气、
-  日历。仓库保存 35 个 SVG；白色图标软链默认指向 `alternative/blue/`，
+  日历、Settings（原本白色齿轮）。仓库保存 40 个 SVG；白色图标软链默认指向 `alternative/blue/`，
   `install.sh --color <blue|green|orange|purple|red>` 安装时选取颜色（默认蓝）。
-  仓库的 `alternative/` 目录本身不安装。应用自带背景保留（Boxes 使用欢迎页绿色 PCB 图案，gThumb 保持蓝色
-  圆角方形整图 TILE 并以 `#5E6AFE` squircle 底板重绘）。
+  仓库的 `alternative/` 目录本身不安装。应用自带背景保留（Boxes 使用欢迎页绿色 PCB 图案配 `#241F31` 底板，gThumb 保持蓝色
+  圆角方形整图 TILE 并以 `#5E6AFE` squircle 底板重绘）。Warehouse 为 TILE，抽屉图案在 512 画布上按 Dux squircle 重绘：浅蓝 8 字框（外框+中横条）做成等宽 14 画布像素的带并透出 `#62A0EA` 底板，抽屉面板按内缩 squircle 裁切；LossLessCut 的阴影扩展至容器边缘。
 - 目前只有浅色主题；暗色变体计划后续整理。不含 UI/symbolic 图标，
   缺失时回退 Adwaita。
 
@@ -311,14 +316,14 @@ Bezeline-icon-theme/
 ├── CREDITS.md           图案来源、参考项目与商标声明
 ├── licenses/            第三方许可文本（Dux Icons MIT 等）
 ├── preview/             README/设计文档用预览图（总览、几何图等）
-├── alternative/         白色图标底板：blue/green/orange/purple/red（5×7 SVG；blue 为默认；不安装）
+├── alternative/         白色图标底板：blue/green/orange/purple/red（5×8 SVG；blue 为默认；不安装）
 ├── processing/
 │   ├── processing.md    处理表说明与作图痕迹图例
 │   ├── processing.csv   每个图标定尺、背景与复现记录
 │   ├── artwork-licenses.csv   每个 ID 的图稿来源/许可登记
 │   └── traces/          定尺作图痕迹（84 张，与唯一源 SVG 同名）
 ├── scalable/apps/       只放软链，名称为应用实际使用的 ID
-├── src/apps/            真实 SVG 源文件（77 个，自然语言命名；白色图标在 alternative/blue）
+├── src/apps/            真实 SVG 源文件（76 个，自然语言命名；白色图标在 alternative/blue）
 ├── .github/workflows/   verify.yml：结构、渲染、GTK 与安装检查
 └── tools/               容器模板与构建/提取流水线
     ├── container.svg    可复用的 Dux squircle 容器模板
@@ -338,7 +343,7 @@ Bezeline-icon-theme/
 
 ### 命名
 
-`src/apps/` 使用自然语言命名，内部不放软链；7 个白色图标源文件改放在
+`src/apps/` 使用自然语言命名，内部不放软链；8 个白色图标源文件改放在
 `alternative/blue/`（另见其余四色 `alternative/<color>/`）。国产软件可用简短中文名
 （`百度网盘.svg`、`夸克网盘.svg`、`微信.svg`、`腾讯会议.svg`、
 `校园网认证.svg`）；过长且信息量低的名称精简（`OnlyOffice.svg`、
@@ -346,7 +351,7 @@ Bezeline-icon-theme/
 （`QQ.svg`、`deepseek-harness.svg`、`clash.svg`）。
 
 `scalable/apps/` 只放软链，名称是应用实际使用的 ID；新应用使用反域名 ID。
-7 个白色图标的软链默认指向 `alternative/blue/`。
+8 个白色图标的软链默认指向 `alternative/blue/`。
 第三方客户端的 ID 指向共用源文件（`quark-drive-lite-tauri` →
 `夸克网盘.svg`、`lutris_ubisoft-connect` → `Ubisoft-Connect.svg`）；共用
 图案的别名指向同一源文件：
