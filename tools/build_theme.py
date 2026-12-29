@@ -104,6 +104,7 @@ ART_OVERRIDE = {
     'org.gnome.tweaks': ART/'org.gnome.tweaks.png',
     'motrix': ART/'motrix.png',
     'com.baidu.NetDisk': ART/'com.baidu.NetDisk.png',
+    'nutstore': ART/'nutstore.png',
 }
 MODE_OVERRIDE = {
     'animeko':'LOGO','no.mifi.losslesscut':'LOGO','bilibili':'LOGO','org.gnome.Calculator':'LOGO',

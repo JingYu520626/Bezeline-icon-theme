@@ -306,6 +306,7 @@ NOTE_EXTRA = {
 # gradient, no swap, no modification, safe zone 126. Only special cases are annotated
 # so the table can be scanned quickly; details are in these notes.
 SOURCE_OVERRIDE = {
+    'nutstore': '坚果云官方应用内置图标 /home/jingyu/.nutstore/dist/app-icon/nutstore.png（512×512 透明底；复制为 raw_inputs/nutstore-official-512.png 与 art_png/nutstore.png）',
     'clash-verge': 'MetaCubeX/Clash.Meta 官方 logo（docs/logo.png；工作区副本 Gnome-AppIndicator-Icons/sources/clash-meta.png，512×512）；应用原图标 clash-verge.png 仅作尺寸参考',
     'lutris_ubisoft-connect':
         'Lutris 自带 Ubisoft Connect 图标（source_png/lutris_ubisoft-connect.png；sources.json 的 src=image-missing 已失效）',
@@ -356,6 +357,7 @@ MODIFIED = {
     'clash-verge': '修改',
 }
 PROCESS = {
+    'nutstore': '无提取；直接使用官方 512px 透明底图标，保留原图案配色；默认 #F6F6F3 容器',
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
     'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，沿原 45° 边界射线向右下扩展至画布边缘（右上角无阴影），由容器 squircle 裁切',
     'io.github.flattool.Warehouse': 'extract_review_arts.py：按 Dux squircle 重绘抽屉图案——浅蓝外框/中横条等宽 14px 画布（由 #62A0EA 底板透出），内窗与抽屉面板沿 squircle 向内偏移裁切；不再使用原 88×96 圆角矩形框',

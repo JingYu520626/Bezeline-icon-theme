@@ -62,16 +62,16 @@ from gi.repository import Gtk
 Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 ```
 
-### Current state (2026-12-29)
+### Current state (2026-12-30)
 
-- 84 unique real SVG source names: 76 in `src/apps/`, plus the 8 white-icon
+- 85 unique real SVG source names: 77 in `src/apps/`, plus the 8 white-icon
   sources stored in all five colours under `alternative/{blue,green,orange,purple,red}/`
-  (40 SVGs). `scalable/apps/` exposes 94 icon IDs via symlinks; the 8
+  (40 SVGs). `scalable/apps/` exposes 96 icon IDs via symlinks; the 8
   white-icon symlinks point to `alternative/blue/` by default.
-- The generator's working set has 85 entries (84 real sources + 1 alias
+- The generator's working set has 86 entries (85 real sources + 1 alias
   `deepseek-harness-desktop`), plus 9 extra Clash-family aliases that share
   `src/apps/clash.svg`.
-- 75 logo icons and 9 whole-image (`TILE`) icons. 72 of the 75 logo icons
+- 76 logo icons and 9 whole-image (`TILE`) icons. 73 of the 76 logo icons
   use the optical-keyline rule (`S=108`, circle 120, rectangle ratio 0.8,
   aspect growth `k=0.09`, `e0=0.25`, 1.5 px container-clearance guard);
   the other 3 are documented legacy exceptions (Steam, Baidu Netdisk and
@@ -120,9 +120,9 @@ Bezeline-icon-theme/
 │   ├── processing.md    processing-table guide and trace legend
 │   ├── processing.csv   per-icon sizing, background and reproduction records
 │   ├── artwork-licenses.csv   per-ID artwork provenance/licence register
-│   └── traces/          annotated sizing traces (84, one per unique source SVG)
+│   └── traces/          annotated sizing traces (85, one per unique source SVG)
 ├── scalable/apps/       symlinks only; names are the IDs used by applications
-├── src/apps/            real, hand-named SVG sources (76 files; white icons live under alternative/blue)
+├── src/apps/            real, hand-named SVG sources (77 files; white icons live under alternative/blue)
 ├── .github/workflows/   verify.yml — structure, render, GTK and installer checks
 └── tools/               container template and the build/extraction pipeline
     ├── container.svg    reusable Dux squircle container
@@ -277,15 +277,15 @@ from gi.repository import Gtk
 Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
 ```
 
-### 当前状态（2026-12-29）
+### 当前状态（2026-12-30）
 
-- 84 个不重复的真实 SVG 源文件名：76 个在 `src/apps/`，8 个白色图标源文件以
+- 85 个不重复的真实 SVG 源文件名：77 个在 `src/apps/`，8 个白色图标源文件以
   五色底板形式存放在 `alternative/{blue,green,orange,purple,red}/`（40 个
-  SVG）。`scalable/apps/` 通过软链暴露 94 个图标 ID；8 个白色图标的软链
+  SVG）。`scalable/apps/` 通过软链暴露 96 个图标 ID；8 个白色图标的软链
   默认指向 `alternative/blue/`。
-- 生成器工作集 85 项（84 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
+- 生成器工作集 86 项（85 个真实源文件 + 1 个别名 `deepseek-harness-desktop`），
   另有 9 个 Clash 系别名共用 `src/apps/clash.svg`。
-- 75 个 LOGO 图标、9 个整图入容器（TILE）图标。其中 72 个 LOGO 使用
+- 76 个 LOGO 图标、9 个整图入容器（TILE）图标。其中 73 个 LOGO 使用
   光学 keyline 规则（`S=108`、圆 120、矩形短长边比 0.8、长宽比增长
   `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 3 个为记录在案的
   遗留例外（Steam、百度网盘、Motrix）。9 个 TILE 均已获批准
@@ -322,9 +322,9 @@ Bezeline-icon-theme/
 │   ├── processing.md    处理表说明与作图痕迹图例
 │   ├── processing.csv   每个图标定尺、背景与复现记录
 │   ├── artwork-licenses.csv   每个 ID 的图稿来源/许可登记
-│   └── traces/          定尺作图痕迹（84 张，与唯一源 SVG 同名）
+│   └── traces/          定尺作图痕迹（85 张，与唯一源 SVG 同名）
 ├── scalable/apps/       只放软链，名称为应用实际使用的 ID
-├── src/apps/            真实 SVG 源文件（76 个，自然语言命名；白色图标在 alternative/blue）
+├── src/apps/            真实 SVG 源文件（77 个，自然语言命名；白色图标在 alternative/blue）
 ├── .github/workflows/   verify.yml：结构、渲染、GTK 与安装检查
 └── tools/               容器模板与构建/提取流水线
     ├── container.svg    可复用的 Dux squircle 容器模板
