@@ -95,7 +95,8 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
   canvas: the light-blue 8-frame (outer frame + middle bar) is a uniform
   14-canvas-px band following the Dux squircle via the `#62A0EA` plate, with
   the drawer panels clipped to the inward squircle offset; LossLessCut's
-  drop shadow is extended to the container edge.
+  drop shadow is extended down-right to the container edge along its
+  original 45° boundary ray, leaving the top-right corner unshadowed.
 - Light theme only; a dark variant is planned later. UI and symbolic icons
   are not included and fall back to Adwaita.
 
@@ -297,7 +298,7 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
   日历、Settings（原本白色齿轮）。仓库保存 40 个 SVG；白色图标软链默认指向 `alternative/blue/`，
   `install.sh --color <blue|green|orange|purple|red>` 安装时选取颜色（默认蓝）。
   仓库的 `alternative/` 目录本身不安装。应用自带背景保留（Boxes 使用欢迎页绿色 PCB 图案配 `#241F31` 底板，gThumb 保持蓝色
-  圆角方形整图 TILE 并以 `#5E6AFE` squircle 底板重绘）。Warehouse 为 TILE，抽屉图案在 512 画布上按 Dux squircle 重绘：浅蓝 8 字框（外框+中横条）做成等宽 14 画布像素的带并透出 `#62A0EA` 底板，抽屉面板按内缩 squircle 裁切；LossLessCut 的阴影扩展至容器边缘。
+  圆角方形整图 TILE 并以 `#5E6AFE` squircle 底板重绘）。Warehouse 为 TILE，抽屉图案在 512 画布上按 Dux squircle 重绘：浅蓝 8 字框（外框+中横条）做成等宽 14 画布像素的带并透出 `#62A0EA` 底板，抽屉面板按内缩 squircle 裁切；LossLessCut 的阴影沿原 45° 边界射线向右下扩展至容器边缘，右上角不铺阴影。
 - 目前只有浅色主题；暗色变体计划后续整理。不含 UI/symbolic 图标，
   缺失时回退 Adwaita。
 

@@ -40,7 +40,11 @@ save('animeko',Image.fromarray(arr,'RGBA'))
 svgp=pathlib.Path('/var/lib/flatpak/exports/share/icons/hicolor/scalable/apps/no.mifi.losslesscut.svg')
 s0=svgp.read_text(errors='ignore')
 s0=re.sub(r'<circle[^>]*fill:#14B0BF[^>]*/>','',s0)
-shadow_bleed=('M512,-10 L401.833,109.86 L96.691,163.666 l8.771,49.731 l2.463,-0.435 '
+# The upper-right shadow boundary is the original 45-degree ray from the
+# clapperboard's top-right corner (401.833,109.86) through (509.138,217.928);
+# keep extending it down-right to the right canvas edge (512,220.81), NOT up
+# toward the top-right corner, which would invert the shadow direction.
+shadow_bleed=('M512,220.81 L401.833,109.86 L96.691,163.666 l8.771,49.731 l2.463,-0.435 '
               'l0.077,0.435 h-2.54 v168.397 c0,6.38 3.036,12.032 7.67,15.77 '
               'c0.916,1.137 112.067,112.067 112.579,112.579 L512,522 Z')
 s0=re.sub(r'(<path style="fill:#3387B5;" d=")[^"]+(")',

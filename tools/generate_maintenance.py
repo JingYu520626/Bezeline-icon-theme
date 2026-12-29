@@ -233,7 +233,7 @@ SPECIAL_NOTE = {
     'SPlayer-Next': 'SAFE_OVERRIDE=120；主圆定尺，忽略右上音符',
     'steam': 'SAFE_OVERRIDE=126；MEC 定尺，忽略左杆；左杆延至容器左边框',
     'io.github.koimsurai.Arke': '主形 bbox 定尺（忽略右上翅膀）',
-    'no.mifi.losslesscut': 'BBOX 已排除右下阴影；阴影扩展至画布边缘，由容器 squircle 裁切',
+    'no.mifi.losslesscut': 'BBOX 已排除右下阴影；阴影沿原 45° 射线向右下扩展至画布边缘（右上角不铺阴影），由容器 squircle 裁切',
     'org.gnome.Ptyxis': 'BBOX=(0,0,512,512)，整画布构图保留左下 >_',
     'clash-verge': 'BBOX_OVERRIDE=(232,240,792,784)；当前仍按 bbox 中心定尺',
     'krita': 'BBOX_OVERRIDE=(56,56,456,456)；主圆定尺，忽略画笔',
@@ -357,7 +357,7 @@ MODIFIED = {
 }
 PROCESS = {
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
-    'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，并扩展至画布边缘由容器 squircle 裁切',
+    'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，沿原 45° 边界射线向右下扩展至画布边缘（右上角无阴影），由容器 squircle 裁切',
     'io.github.flattool.Warehouse': 'extract_review_arts.py：按 Dux squircle 重绘抽屉图案——浅蓝外框/中横条等宽 14px 画布（由 #62A0EA 底板透出），内窗与抽屉面板沿 squircle 向内偏移裁切；不再使用原 88×96 圆角矩形框',
     'bilibili': 'extract_review_arts.py：raw_inputs/bili_img2.png；TV 轮廓内（距外缘>3px）按白底压平不透明；反向垂直渐变补偿 bili_f=1.0+0.03*(0.5-t)；白底板 SAFE=132；定尺 bbox 仅取粉色字样',
     'com.github.marktext.marktext': 'extract_review_arts.py：按 alpha=(maxc-30)/90 提取蓝 M；黑底由 PLATE_OVERRIDE #1A1A1A 重建；质心定尺 SAFE=114',

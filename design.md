@@ -320,7 +320,7 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 
 ### 5. 颜色、背景与修改口径
 
-- 默认底色 `#F6F6F3`；透明背景图案保留原色。品牌色底可以保留并在容器中重建（Boxes 使用 `#241F31` GNOME Quite Black 底板，LossLessCut 的右下阴影扩展至容器边缘）。
+- 默认底色 `#F6F6F3`；透明背景图案保留原色。品牌色底可以保留并在容器中重建（Boxes 使用 `#241F31` GNOME Quite Black 底板，LossLessCut 的右下阴影沿原 45° 射线向右下扩展至容器边缘，右上角不铺阴影）。
 - 白色/浅色图案（GNOME Software 完整购物袋图案、Decibels、Logs、Yelp、
   磁盘、天气、日历、Settings 原本白色齿轮）使用五色底板族：全部五色（蓝
   `#0067DF` 默认，top_grad 0.18；绿 `#2EAA79`、橙 `#D49057`、紫
