@@ -24,6 +24,14 @@ KEYLINE_GUARD = 1.5        # hard clearance from squircle edge for all visible i
 # Icons whose main silhouette is treated as a circle (reviewed list; includes
 # animeko / baobab which are compact rounded shapes that visually read as circles).
 KEYLINE_CIRCLE = {
+    'org.kde.kate',
+    'google-chrome',
+    'chromium',
+    'telegramdesktop',
+    'postman',
+    'spotify',
+    'qbittorrent',
+    'application-x-executable',
     'SPlayer-Next', 'animeko', 'com.obsproject.Studio', 'com.ovital.map',
     'firefox', 'kelivo', 'krita', 'lutris_ubisoft-connect', 'mpv',
     'net.davidotek.pupgui2', 'net.lutris.Lutris', 'noctalia',

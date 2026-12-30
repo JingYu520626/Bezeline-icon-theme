@@ -21,6 +21,14 @@ SRC = REPO / 'src' / 'apps'
 FIELDS = ['图标ID', '源文件', '原版来源', '来源类型', '工作区中间素材',
           '上游项目/来源链接', '图稿许可证/授权状态', '核实说明']
 UPSTREAM_OVERRIDE = {
+    'application-x-executable': {
+        'source_type': '系统图标包（GNOME Adwaita）',
+        'upstream': 'https://gitlab.gnome.org/GNOME/adwaita-icon-theme/-/blob/master/Adwaita/scalable/mimetypes/application-x-executable.svg',
+        'status': 'Adwaita 图标主题许可 LGPL-3.0-only OR CC-BY-SA-3.0（rpm 元数据）；已作局部提取与重新着色',
+        'note': ('取自系统 adwaita-icon-theme 51.0 的 application-x-executable.svg，'
+                 '取两个齿轮路径（浅蓝 #98C1F1 大齿轮与深蓝 #1A5FB4 小齿轮）重新排列与着色，属衍生图稿；'
+                 '如按 CC-BY-SA-3.0 分发须署名并同许可，公开再分发前核实。'),
+    },
     'kook-linux': {
         'source_type': '第三方图标库矢量图稿（dashboard-icons）',
         'upstream': 'https://github.com/homarr-labs/dashboard-icons/blob/main/svg/kook.svg',

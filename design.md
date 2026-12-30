@@ -21,14 +21,14 @@ that table is the authority when it differs from a general rule here.
   256 or 512 px), so sharpness beyond that is limited by the source image.
   Per-icon provenance and artwork licence status are tracked in
   `processing/artwork-licenses.csv`.
-- 87 unique real SVG source names: 79 live in `src/apps/` and the 8
+- 156 unique real SVG source names: 148 live in `src/apps/` and the 8
   white-icon sources live in all five plate colours under
   `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
-  exposes 98 IDs via symlinks (the generator working set has 88 entries:
-  87 real sources + 1 alias, plus 9 extra Clash-family aliases); the 8
-  white-icon symlinks point to `alternative/blue/` by default. 77 are logo (LOGO) icons, including 74 sized
+  exposes 260 IDs via symlinks (the generator working set has 157 entries:
+  156 real sources + 1 alias, plus 103 extra aliases); the 8
+  white-icon symlinks point to `alternative/blue/` by default. 145 are logo (LOGO) icons, including 142 sized
   by the optical-keyline rule and 3 documented legacy exceptions (Steam,
-  Baidu Netdisk, Motrix); 10 are whole-image (TILE) icons (all approved
+  Baidu Netdisk, Motrix); 11 are whole-image (TILE) icons (all approved
   background-adapted exceptions); 1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
@@ -66,7 +66,7 @@ The reusable container template is [`tools/container.svg`](tools/container.svg).
 
 ![Sizing examples](preview/sizing.png)
 
-Standard LOGO icons (74 of the 77) use the **optical-keyline** rule
+Standard LOGO icons (142 of the 145) use the **optical-keyline** rule
 (`tools/bezeline_geometry.py`, parameters approved 2026-12-29):
 
 - keyline constants: `S=108`, circle diameter `rc*S` with `rc=20/18`
@@ -107,7 +107,7 @@ Embedding an unmodified rounded tile is normally forbidden (white fringes
 and aliasing against the squircle). Exceptions are allowed only after per-icon
 review and background adaptation, recorded as `TILE` in `processing.csv`:
 
-- **Approved and background-adapted (10)**: HustNetworkAuth (original layout,
+- **Approved and background-adapted (11)**: HustNetworkAuth (original layout,
   blue plate `#1E4DB5` + gradient, transparent screen/avatar shapes, white
   wave flush to the bottom), BakaXL (three-blue background redrawn to fill
   the square, "9" untouched), Koodo Reader (dark gradient redrawn, original
@@ -122,7 +122,10 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
   layout, proportions and labels are kept), and KOOK (the new KOOK
   wordmark: the original lime-green rounded tile is rebuilt as a uniform
   `#87EB00` squircle plate; the black speech bubble and white KOOK
-  wordmark keep their original position and proportions).
+  wordmark keep their original position and proportions), and Plasma System
+  Monitor (whole original dark square + green waveform tile kept as-is and
+  clipped by the container's squircle; the plate behind it is a vertical
+  gradient sampled from the tile edges, `#424649` → `#36393C` → `#498D48`).
 - **Baidu Netdisk** is no longer TILE: the cloud core is MEC-sized (safe-area
   126); the detached bottom bar is edge-hugging at the container bottom,
   scaled with the same factor as the core. The complete artwork keeps its
@@ -167,7 +170,7 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
 
 [`processing/processing.csv`](processing/processing.csv) is the per-icon
 record; [`processing/processing.md`](processing/processing.md) explains the
-columns and trace legend. `processing/traces/` holds 87 annotated trace
+columns and trace legend. `processing/traces/` holds 156 annotated trace
 images (one per real source), showing the approximation shape, centroid,
 offsets and the recorded parameters.
 
@@ -234,13 +237,13 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
   并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
-- 87 个不重复的真实 SVG 源文件名：79 个在 `src/apps/`，8 个白色图标源文件
+- 156 个不重复的真实 SVG 源文件名：148 个在 `src/apps/`，8 个白色图标源文件
   以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
-  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 98 个 ID（生成器
-  工作集 88 项：87 个真实源文件 + 1 个别名，另有 9 个 Clash 系别名）；
+  （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 260 个 ID（生成器
+  工作集 157 项：156 个真实源文件 + 1 个别名，另有 103 个额外别名）；
   8 个白色图标的软链默认指向 `alternative/blue/`。
-  其中 77 个 LOGO 图标（74 个按光学 keyline 定尺，3 个记录在案的遗留例外：
-  Steam、百度网盘、Motrix）、10 个整图入容器（TILE）图标、生成器集合中
+  其中 145 个 LOGO 图标（142 个按光学 keyline 定尺，3 个记录在案的遗留例外：
+  Steam、百度网盘、Motrix）、11 个整图入容器（TILE）图标、生成器集合中
   1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
   `Inherits=Adwaita,breeze,hicolor` 回退。
@@ -273,7 +276,7 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ![定尺规则示例](preview/sizing.png)
 
-标准 LOGO 图标（77 个中的 74 个）使用**光学 keyline**规则
+标准 LOGO 图标（145 个中的 142 个）使用**光学 keyline**规则
 （`tools/bezeline_geometry.py`，参数于 2026-12-29 定稿）：
 
 - keyline 常数：`S=108`、圆直径 `rc*S`（`rc=20/18`，即 120 px）、矩形
@@ -306,7 +309,7 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 一般禁止把未处理的圆角 tile 整张塞进容器（会出现白边和 squircle 锯齿）。
 只有逐图标审核并完成背景适配后才允许，在 `processing.csv` 中记为 `TILE`：
 
-- **已批准并完成背景适配（10 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
+- **已批准并完成背景适配（11 个）**：校园网认证（原布局，蓝底板 `#1E4DB5`
   + 渐变，屏幕/头像蓝色形状改透明，白波纹贴底）、BakaXL（三条蓝色背景
   按原图重绘铺满，“9”不动）、Koodo Reader（深灰渐变重绘，保留原布局）、
   WPS 四件套（主色底板填补 clip 缝）、gThumb（原图整图入容器；原圆角方形
@@ -315,7 +318,9 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
   沿 Dux squircle 做成等宽 14 画布像素的带，由 `#62A0EA` 底板透出；
   内窗与抽屉面板按 squircle 向内偏移裁切，原布局、比例与标签不变）、
   KOOK（新版 KOOK 气泡字标：原绿色圆角方形背景按 Dux squircle 重绘为均匀
-  `#87EB00` 品牌绿底板；黑色气泡与白色 KOOK 字标保留原位置与比例）。
+  `#87EB00` 品牌绿底板；黑色气泡与白色 KOOK 字标保留原位置与比例）、
+  Plasma System Monitor（原图深灰方形+绿色波形整图保留并按容器 squircle 裁切；
+  底板为按原图边缘取样的纵向渐变 `#424649` → `#36393C` → `#498D48`）。
 - **百度网盘** 已不是 TILE：中央云朵核心按最小外接圆定尺（安全区 126），
   下方独立红蓝条作为贴边部件贴住容器底边，与核心同比例缩放；完整图案保持
   原比例与相对布局，只整体下移使底条底部落在容器底边上。
@@ -346,7 +351,7 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 
 [`processing/processing.csv`](processing/processing.csv) 是每个图标的处理记录；
 [`processing/processing.md`](processing/processing.md) 说明各列和作图痕迹图例。
-`processing/traces/` 有 87 张图（每个真实源文件一张），标出近似形状、质心、
+`processing/traces/` 有 156 张图（每个真实源文件一张），标出近似形状、质心、
 偏移和记录参数。
 
 ![图标尺寸梯](preview/icon-sizes.png)
