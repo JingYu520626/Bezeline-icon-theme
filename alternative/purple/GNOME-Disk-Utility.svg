@@ -24,5 +24,377 @@
 <g filter="url(#shadowFilter)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#000000"/></g>
 <path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#8231BF"/><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="url(#bgGrad)"/>
 
-<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><image x="21.4484" y="24.3034" width="142.6083" height="142.6083" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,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"/></g>
+<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><g transform="translate(21.4484 24.3034) scale(0.557064)"><g transform="translate(0.0000 0.0000) scale(2.000000)">
+  <title
+     id="s-org_gnome_DiskUtility-title4162">Adwaita Icon Template</title>
+  <defs
+     id="s-org_gnome_DiskUtility-defs3">
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient10247">
+      <stop
+         id="s-org_gnome_DiskUtility-stop10243"
+         offset="0"
+         style="stop-color:#010101;stop-opacity:1;" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop10245"
+         offset="1"
+         style="stop-color:#010101;stop-opacity:0;" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient10232">
+      <stop
+         id="s-org_gnome_DiskUtility-stop10228"
+         offset="0"
+         style="stop-color:#47454b;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop10230"
+         offset="1"
+         style="stop-color:#dfdee0;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1194">
+      <stop
+         style="stop-color:#5e5c64;stop-opacity:1"
+         offset="0"
+         id="s-org_gnome_DiskUtility-stop1190" />
+      <stop
+         style="stop-color:#77767b;stop-opacity:1"
+         offset="1"
+         id="s-org_gnome_DiskUtility-stop1192" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1188">
+      <stop
+         id="s-org_gnome_DiskUtility-stop1184"
+         offset="0"
+         style="stop-color:#c0bfbc;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1186"
+         offset="1"
+         style="stop-color:#f6f5f4;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1378">
+      <stop
+         style="stop-color:#424048;stop-opacity:1"
+         offset="0"
+         id="s-org_gnome_DiskUtility-stop1366" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1368"
+         offset="0.04702194"
+         style="stop-color:#f6f5f4;stop-opacity:1" />
+      <stop
+         style="stop-color:#949390;stop-opacity:1"
+         offset="0.09717868"
+         id="s-org_gnome_DiskUtility-stop1370" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1372"
+         offset="0.89968652"
+         style="stop-color:#d5d3cf;stop-opacity:1" />
+      <stop
+         style="stop-color:#f6f5f4;stop-opacity:1"
+         offset="0.94984329"
+         id="s-org_gnome_DiskUtility-stop1374" />
+      <stop
+         style="stop-color:#424048;stop-opacity:1"
+         offset="1"
+         id="s-org_gnome_DiskUtility-stop1376" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1364">
+      <stop
+         id="s-org_gnome_DiskUtility-stop1352"
+         offset="0"
+         style="stop-color:#000000;stop-opacity:1" />
+      <stop
+         style="stop-color:#424048;stop-opacity:1"
+         offset="0.04702194"
+         id="s-org_gnome_DiskUtility-stop1354" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1356"
+         offset="0.09717868"
+         style="stop-color:#241f31;stop-opacity:1" />
+      <stop
+         style="stop-color:#241f31;stop-opacity:1"
+         offset="0.89968652"
+         id="s-org_gnome_DiskUtility-stop1358" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1360"
+         offset="0.94984329"
+         style="stop-color:#424048;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1362"
+         offset="1"
+         style="stop-color:#000000;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1235">
+      <stop
+         style="stop-color:#949390;stop-opacity:1"
+         offset="0"
+         id="s-org_gnome_DiskUtility-stop1231" />
+      <stop
+         style="stop-color:#424048;stop-opacity:1"
+         offset="1"
+         id="s-org_gnome_DiskUtility-stop1233" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient983">
+      <stop
+         id="s-org_gnome_DiskUtility-stop979"
+         offset="0"
+         style="stop-color:#000000;stop-opacity:0.25098041" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop981"
+         offset="1"
+         style="stop-color:#000000;stop-opacity:0.03137255" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1282">
+      <stop
+         id="s-org_gnome_DiskUtility-stop1278"
+         offset="0"
+         style="stop-color:#f6f5f4;stop-opacity:1;" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1280"
+         offset="1"
+         style="stop-color:#ffffff;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient
+       id="s-org_gnome_DiskUtility-linearGradient1494">
+      <stop
+         id="s-org_gnome_DiskUtility-stop1490"
+         offset="0"
+         style="stop-color:#babdb6;stop-opacity:1;" />
+      <stop
+         id="s-org_gnome_DiskUtility-stop1492"
+         offset="1"
+         style="stop-color:#babdb6;stop-opacity:0;" />
+    </linearGradient>
+    <linearGradient
+       gradientUnits="userSpaceOnUse"
+       y2="20"
+       x2="280"
+       y1="172"
+       x1="280"
+       id="s-org_gnome_DiskUtility-linearGradient1496"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1494" />
+    <linearGradient
+       gradientTransform="matrix(0.25,0,0,0.25,-1e-5,225)"
+       gradientUnits="userSpaceOnUse"
+       y2="59.234238"
+       x2="318.91211"
+       y1="113.76978"
+       x1="301.62421"
+       id="s-org_gnome_DiskUtility-linearGradient2155"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1194" />
+    <linearGradient
+       gradientTransform="matrix(0.25,0,0,0.25,-1e-5,225)"
+       y2="-112.15472"
+       x2="249"
+       y1="125"
+       x1="249"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-linearGradient1057"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1188" />
+    <linearGradient
+       gradientTransform="matrix(0.25,0,0,0.25,-1e-5,225)"
+       gradientUnits="userSpaceOnUse"
+       y2="-172"
+       x2="323.00003"
+       y1="217"
+       x1="347.00003"
+       id="s-org_gnome_DiskUtility-linearGradient1284"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1282" />
+    <linearGradient
+       y2="619.96387"
+       x2="496"
+       y1="619.96387"
+       x1="177"
+       gradientTransform="matrix(0.25,0,0,0.24305558,-20.00001,91.56432)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-linearGradient1444-3-9"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1378" />
+    <linearGradient
+       y2="799.96387"
+       x2="494.99994"
+       y1="799.96387"
+       x1="176"
+       gradientTransform="matrix(0.25,0,0,0.24305558,-20.00001,91.56432)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-linearGradient1121"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1364" />
+    <radialGradient
+       r="16"
+       fy="199.58058"
+       fx="128"
+       cy="199.58058"
+       cx="128"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-radialGradient1131"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient983" />
+    <radialGradient
+       r="8"
+       fy="200.07188"
+       fx="127.9371"
+       cy="200.07188"
+       cx="127.9371"
+       gradientTransform="matrix(1.3756505,0,0,1.3756505,-47.996726,-75.471623)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-radialGradient1133"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient1235" />
+    <linearGradient
+       y2="70.8974"
+       x2="328.0976"
+       y1="125.79309"
+       x1="298.65759"
+       gradientTransform="matrix(0.25,0,0,0.25,-1e-5,225)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_DiskUtility-linearGradient9681"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient10232" />
+    <radialGradient
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.59826328,0.63515006,-0.1152322,0.10854002,50.709492,158.17297)"
+       r="36.043909"
+       fy="221.95126"
+       fx="62.562256"
+       cy="221.95126"
+       cx="62.562256"
+       id="s-org_gnome_DiskUtility-radialGradient10249"
+       xlink:href="#s-org_gnome_DiskUtility-linearGradient10247" />
+  </defs>
+  
+  <g
+     transform="translate(0,-172)"
+     style="display:inline"
+     id="s-org_gnome_DiskUtility-layer1">
+    <g
+       style="display:inline"
+       id="s-org_gnome_DiskUtility-layer9">
+      <circle
+         r="0"
+         cy="172"
+         cx="32.500057"
+         id="s-org_gnome_DiskUtility-path907"
+         style="opacity:0.05;fill:#ac1d2e;fill-opacity:1;stroke:none;stroke-width:0.01114019px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal" />
+      <rect
+         ry="8"
+         rx="8"
+         y="221.99998"
+         x="24"
+         height="70"
+         width="80"
+         id="s-org_gnome_DiskUtility-rect1480-3-7-1-2"
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_DiskUtility-linearGradient1121);fill-opacity:1;stroke:none;stroke-width:0.01114019px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+      <rect
+         ry="8"
+         rx="8"
+         y="215.99998"
+         x="24"
+         height="70"
+         width="80"
+         id="s-org_gnome_DiskUtility-rect1480-3-7-1"
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_DiskUtility-linearGradient1444-3-9);fill-opacity:1;stroke:none;stroke-width:0.01114019px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+      <rect
+         ry="8.4571428"
+         rx="8"
+         y="180"
+         x="24"
+         height="104"
+         width="80"
+         id="s-org_gnome_DiskUtility-rect1480-6-7"
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_DiskUtility-linearGradient1284);fill-opacity:1;stroke:none;stroke-width:0.01161654px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+      <g
+         transform="matrix(0.25,0,0,0.25,-1e-5,225)"
+         id="s-org_gnome_DiskUtility-g1036"
+         style="display:inline;enable-background:new">
+        <circle
+           style="display:inline;opacity:1;fill:url(#s-org_gnome_DiskUtility-radialGradient1131);fill-opacity:1;stroke:none;stroke-width:0.04456074px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+           id="s-org_gnome_DiskUtility-path1137-3"
+           cx="128"
+           cy="204"
+           r="16" />
+        <circle
+           style="opacity:1;fill:url(#s-org_gnome_DiskUtility-radialGradient1133);fill-opacity:1;stroke:none;stroke-width:0.04456075px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal"
+           id="s-org_gnome_DiskUtility-path1137"
+           cx="128"
+           cy="204"
+           r="8" />
+      </g>
+      <path
+         id="s-org_gnome_DiskUtility-path905"
+         d="m 41.99999,184 c -2.216,0 -4,1.784 -4,4 0,3.31371 -2.68629,6 -6,6 -2.216,0 -4,1.784 -4,4 v 8 c 0,2.216 1.784,4 4,4 3.31371,0 6,2.68629 6,6 -0.003,1.47715 -0.55015,2.90139 -1.5376,4 -5.92217,6.59263 -8.44822,15.13802 -8.4624,24 0,19.88225 16.11775,36 36,36 19.88225,0 36,-16.11775 36,-36 -0.0159,-8.86282 -2.5389,-17.40831 -8.46338,-24 -0.98709,-1.09875 -1.53421,-2.52298 -1.53662,-4 0,-3.31371 2.68629,-6 6,-6 2.216,0 4,-1.784 4,-4 v -8 c 0,-2.216 -1.784,-4 -4,-4 -3.31371,0 -6,-2.68629 -6,-6 0,-2.216 -1.784,-4 -4,-4 z m 22,56 a 6,6 0 0 1 6,6 6,6 0 0 1 -6,6 6,6 0 0 1 -6,-6 6,6 0 0 1 6,-6 z"
+         style="display:inline;opacity:1;fill:#9a9996;fill-opacity:1;stroke:none;stroke-width:0.01114019px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+      <path
+         id="s-org_gnome_DiskUtility-path905-2"
+         d="m 41.99999,182 c -2.216,0 -4,1.784 -4,4 0,3.31371 -2.68629,6 -6,6 -2.216,0 -4,1.784 -4,4 v 8 c 0,2.216 1.784,4 4,4 3.31371,0 6,2.68629 6,6 -0.003,1.47715 -0.55015,2.90139 -1.5376,4 -5.92217,6.59263 -8.44822,15.13802 -8.4624,24 0,19.88225 16.11775,36 36,36 19.88225,0 36,-16.11775 36,-36 -0.0159,-8.86282 -2.5389,-17.40831 -8.46338,-24 -0.98709,-1.09875 -1.53421,-2.52298 -1.53662,-4 0,-3.31371 2.68629,-6 6,-6 2.216,0 4,-1.784 4,-4 v -8 c 0,-2.216 -1.784,-4 -4,-4 -3.31371,0 -6,-2.68629 -6,-6 0,-2.216 -1.784,-4 -4,-4 z m 22,56 a 6,6 0 0 1 6,6 6,6 0 0 1 -6,6 6,6 0 0 1 -6,-6 6,6 0 0 1 6,-6 z"
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_DiskUtility-linearGradient1057);fill-opacity:1;stroke:none;stroke-width:0.01161654px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+      <use
+         height="100%"
+         width="100%"
+         transform="translate(64)"
+         id="s-org_gnome_DiskUtility-use1038"
+         xlink:href="#s-org_gnome_DiskUtility-g1036"
+         y="0"
+         x="0"
+         style="display:inline;enable-background:new" />
+      <path
+         id="s-org_gnome_DiskUtility-path10234"
+         transform="translate(0,172)"
+         d="M 61.398438 42.943359 C 59.000691 42.943359 56.715452 43.492114 54.636719 44.214844 A 0.92704756 0.92704756 0 0 0 54.287109 45.746094 L 64.933594 56.365234 C 66.774137 58.200694 66.774165 61.049176 64.933594 62.884766 L 60.919922 66.888672 C 59.07955 68.723952 56.213419 68.723952 54.373047 66.888672 L 43.724609 56.269531 A 0.92704756 0.92704756 0 0 0 42.195312 56.619141 C 41.470369 58.692571 40.919922 60.974688 40.919922 63.367188 C 40.919922 74.637497 50.101205 83.792969 61.398438 83.792969 C 63.58377 83.792969 65.656448 83.309301 67.583984 82.681641 L 96.205078 111.28711 C 96.439701 111.52173 96.679181 111.73155 96.917969 111.94141 C 100.91393 111.46237 104 107.89952 104 103.54297 L 104 92.753906 L 80.765625 69.535156 C 81.394633 67.613016 81.876953 65.546038 81.876953 63.367188 C 81.876953 52.096878 72.695566 42.943359 61.398438 42.943359 z "
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:#000000;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.11522007;marker:none;enable-background:accumulate;opacity:0.1" />
+      <path
+         d="m 61.398438,209.94922 c -2.54998,0 -4.942101,0.58013 -7.087891,1.32617 a 1.9221205,1.9221205 0 0 0 -0.726563,3.17578 l 10.646485,10.61914 c 1.467365,1.46331 1.467424,3.64593 0,5.10938 l -4.013672,4.0039 c -1.467,1.46294 -3.673625,1.46294 -5.140625,0 L 44.427734,223.56445 a 1.9221205,1.9221205 0 0 0 -3.171875,0.72657 c -0.748509,2.14083 -1.330078,4.53045 -1.330078,7.07617 0,11.80951 9.63912,21.41992 21.472657,21.41992 2.098622,0 4.052678,-0.43747 5.888671,-0.99219 l 28.214844,28.19531 c 5.237257,5.23727 11.930027,4.68446 15.595707,1.02539 3.66568,-3.65906 4.2486,-10.32756 -0.83204,-15.4082 L 81.878906,237.24023 c 0.555729,-1.83129 0.992188,-3.78043 0.992188,-5.87304 0,-11.80952 -9.639342,-21.41797 -21.472656,-21.41797 z"
+         id="s-org_gnome_DiskUtility-path9673"
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:url(#s-org_gnome_DiskUtility-linearGradient9681);fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.11522007;marker:none;enable-background:accumulate" />
+      <use
+         height="100%"
+         width="100%"
+         transform="translate(64,-60)"
+         id="s-org_gnome_DiskUtility-use1038-9"
+         xlink:href="#s-org_gnome_DiskUtility-g1036"
+         y="0"
+         x="0"
+         style="display:inline;enable-background:new" />
+      <use
+         height="100%"
+         width="100%"
+         transform="translate(64,-88)"
+         id="s-org_gnome_DiskUtility-use1038-7"
+         xlink:href="#s-org_gnome_DiskUtility-g1036"
+         y="0"
+         x="0"
+         style="display:inline;enable-background:new" />
+      <use
+         height="100%"
+         width="100%"
+         transform="translate(0,-88)"
+         id="s-org_gnome_DiskUtility-use1038-2"
+         xlink:href="#s-org_gnome_DiskUtility-g1036"
+         y="0"
+         x="0"
+         style="display:inline;enable-background:new" />
+      <use
+         height="100%"
+         width="100%"
+         transform="translate(0,-60)"
+         id="s-org_gnome_DiskUtility-use1038-3"
+         xlink:href="#s-org_gnome_DiskUtility-g1036"
+         y="0"
+         x="0"
+         style="display:inline;enable-background:new" />
+      <path
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;opacity:0.57999998;fill:url(#s-org_gnome_DiskUtility-radialGradient10249);fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.11522007;marker:none;enable-background:accumulate"
+         id="s-org_gnome_DiskUtility-path10241"
+         d="m 61.398438,209.84961 c -2.565301,0 -4.968555,0.58169 -7.121094,1.33008 a 2.0222693,2.0222693 0 0 0 -0.763672,3.34179 l 10.646484,10.61914 c 1.429807,1.42586 1.429869,3.54276 0,4.96876 l -4.013672,4.0039 c -1.429422,1.42546 -3.570577,1.42546 -5,0 L 44.498047,223.49414 a 2.0222693,2.0222693 0 0 0 -3.335938,0.76367 c -0.750881,2.14762 -1.335937,4.54824 -1.335937,7.10938 0,11.86378 9.684753,21.51953 21.572266,21.51953 2.090307,0 4.033718,-0.4324 5.861328,-0.98047 l 28.171875,28.1543 c 5.267269,5.26727 12.036159,4.72278 15.738279,1.02734 3.70212,-3.69544 4.27787,-10.43893 -0.83398,-15.55078 L 81.990234,237.21094 c 0.548715,-1.82239 0.980469,-3.76022 0.980469,-5.84375 0,-11.86379 -9.684987,-21.51758 -21.572265,-21.51758 z" />
+      <path
+         id="s-org_gnome_DiskUtility-path2141"
+         d="m 61.39918,211.87039 c -2.25592,0 -4.44247,0.51766 -6.45873,1.21867 l 10.64819,10.61898 c 2.18821,2.18216 2.18821,5.65137 0,7.83365 l -4.01489,4.00387 c -2.18822,2.18216 -5.66701,2.18216 -7.85523,0 L 43.07034,224.92659 c -0.70299,2.01064 -1.22193,4.19123 -1.22193,6.44098 0,10.76797 8.75318,19.49707 19.55077,19.49707 2.25593,0 4.44248,-0.51766 6.45875,-1.21855 l 29.00274,28.98453 c 9.32243,9.32244 21.00762,-2.70043 12.04464,-11.66341 L 79.72802,237.80856 c 0.70298,-2.01064 1.22191,-4.19123 1.22191,-6.44098 0,-10.76797 -8.75317,-19.49719 -19.55077,-19.49719 z"
+         style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:Sans;-inkscape-font-specification:Sans;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-anchor:start;display:inline;overflow:visible;visibility:visible;fill:url(#s-org_gnome_DiskUtility-linearGradient2155);fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:2.11522007;marker:none;enable-background:accumulate" />
+    </g>
+    <g
+       style="fill:url(#s-org_gnome_DiskUtility-linearGradient1496);fill-opacity:1"
+       id="s-org_gnome_DiskUtility-g1480" />
+  </g>
+</g></g></g>
 </svg>

@@ -2,3 +2,5 @@
 # SVG rendering and GTK lookup tests also need system packages; see DEVELOPMENT.md.
 Pillow>=10.0
 numpy>=1.26
+# The potrace CLI is only needed for the XMind fallback rebuild; hand-drawn
+# vector artwork lives in Bezeline-work/handdrawn/ (see DEVELOPMENT.md).

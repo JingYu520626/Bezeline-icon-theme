@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-import base64, json, pathlib, re, math, os, shutil
+import base64, json, pathlib, re, math, os, shutil, subprocess, sys
 from PIL import Image
 import numpy as np
+
+import vector_svg
+from vector_svg import render_python
+import source_materials
 
 from bezeline_geometry import (
     KEYLINE_CIRCLE,
@@ -14,8 +18,55 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO_ROOT.parent / 'Bezeline-work'))
 SRC = ROOT / 'source_png'
 ART = ROOT / 'art_png'
+VEC = ROOT / 'vector_src'
+VEC_PNG = ROOT / 'vector_png'
+VEC_PNG.mkdir(parents=True, exist_ok=True)
+TOOLS = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / 'theme' / 'apps' / 'scalable'
 OUT.mkdir(parents=True, exist_ok=True)
+
+
+def vector_source(name):
+    path = VEC / f'{name}.svg'
+    if not path.is_file():
+        raise SystemExit(f'missing vector source: {path} '
+                         f'(run tools/prepare_vector_sources.py first)')
+    return path
+
+
+def _svg_size(path):
+    _attrs, _inner, vb = vector_svg.parse_svg(path.read_text(encoding='utf-8'))
+    return max(1, round(vb[2])), max(1, round(vb[3]))
+
+
+def render_vector(name, size=None):
+    """Rasterise vector_src/<name>.svg with Rsvg for geometry/classification.
+    The rendered PNG is only a measuring aid in Bezeline-work; output SVGs embed
+    vector paths, never this bitmap."""
+    vec = vector_source(name)
+    if size is None:
+        art_path = ART_OVERRIDE.get(name, SRC / f'{name}.png')
+        if art_path.is_file():
+            with Image.open(art_path) as im:
+                size = im.size
+        else:
+            size = _svg_size(vec)
+    w, h = int(size[0]), int(size[1])
+    out = VEC_PNG / f'{name}_{w}x{h}.png'
+    if not out.is_file() or out.stat().st_mtime < vec.stat().st_mtime:
+        renderer = [render_python(), str(TOOLS / 'render_svg.py'), str(vec), str(out), str(w), str(h)]
+        proc = subprocess.run(renderer, capture_output=True, text=True)
+        if proc.returncode != 0:
+            raise SystemExit(f'failed to render {vec}: {proc.stderr.strip()}')
+    return out
+
+
+def art_image(name):
+    """RGBA image of the artwork at its art canvas size (vector render or
+    original bitmap for the icons routed to bitmap embedding)."""
+    if source_materials.embeds_bitmap(name):
+        return Image.open(source_materials.bitmap_source(name)).convert('RGBA')
+    return Image.open(render_vector(name)).convert('RGBA')
 
 # ---- Bezeline fixed container spec ----
 CANVAS = 192.0
@@ -397,9 +448,15 @@ def get_full_alpha_bbox(im):
     return (int(xs.min()),int(ys.min()),int(xs.max()+1),int(ys.max()+1))
 
 def make_icon(name, im, mode, bbox, plate_override=None, geo=None):
-    art_path = ART_OVERRIDE.get(name, SRC/f'{name}.png')
-    art_im = Image.open(art_path).convert('RGBA')
-    b64 = base64.b64encode(art_path.read_bytes()).decode()
+    bitmap_embed = source_materials.embeds_bitmap(name)
+    if bitmap_embed:
+        art_path = source_materials.bitmap_source(name)
+        art_im = Image.open(art_path).convert('RGBA')
+        inner = None
+    else:
+        vec = vector_source(name)
+        art_im = Image.open(render_vector(name)).convert('RGBA')
+        inner = vector_svg.inner_of(vec, art_im.width, art_im.height)
     grad = GRADIENT_PLATE_OVERRIDE.get(name)
     if plate_override is not None:
         plate_bg, top_grad = plate_override
@@ -463,7 +520,17 @@ def make_icon(name, im, mode, bbox, plate_override=None, geo=None):
     ox, oy = CANVAS_OFFSET.get(name, (0.0, 0.0))
     ix += ox; iy += oy
     art_filter = ' filter="url(#motrixCoreShadow)"' if name == 'motrix' else ''
-    art = f'<g clip-path="url(#plateClip)"><image{art_filter} x="{ix:.4f}" y="{iy:.4f}" width="{iw:.4f}" height="{ih:.4f}" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,{b64}"/></g>'
+    if bitmap_embed:
+        b64 = base64.b64encode(art_path.read_bytes()).decode('ascii')
+        art = (f'<g clip-path="url(#plateClip)">'
+               f'<image{art_filter} x="{ix:.4f}" y="{iy:.4f}" '
+               f'width="{iw:.4f}" height="{ih:.4f}" '
+               f'preserveAspectRatio="xMidYMid meet" '
+               f'xlink:href="data:image/png;base64,{b64}"/></g>')
+    else:
+        art = (f'<g clip-path="url(#plateClip)">'
+               f'<g{art_filter} transform="translate({ix:.4f} {iy:.4f}) scale({s:.6f})">'
+               f'{inner}</g></g>')
     body = f'{art}{BEZEL}' if mode == 'TILE' else f'{BEZEL}{art}'
     extra_bg = ''
     if name == 'motrix':
@@ -489,8 +556,9 @@ def main():
     for name in sorted(data):
         if name in SYMLINK_ALIASES:
             continue
-        art_path = ART_OVERRIDE.get(name, SRC/f'{name}.png')
-        im = Image.open(art_path).convert('RGBA')
+        bitmap_embed = source_materials.embeds_bitmap(name)
+        vec = None if bitmap_embed else vector_source(name)
+        im = art_image(name)
         if name in BBOX_OVERRIDE:
             mode = MODE_OVERRIDE.get(name, FORCE_MODE.get(name, 'LOGO'))
             bbox = BBOX_OVERRIDE[name]
@@ -501,7 +569,12 @@ def main():
             geo = compute_keyline_geometry(name, im, bbox, get_squircle_field(), CX, CY)
         svg = make_icon(name, im, mode, bbox, geo=geo)
         (OUT/f'{name}.svg').write_text(svg)
-        meta[name] = {'mode': mode, 'bbox': bbox, 'source': data[name].get('src'), 'art': str(art_path) if name in ART_OVERRIDE else None}
+        meta[name] = {'mode': mode, 'bbox': bbox, 'source': data[name].get('src'),
+                      'art_size': [im.width, im.height]}
+        if bitmap_embed:
+            meta[name]['bitmap'] = str(source_materials.bitmap_source(name).relative_to(ROOT))
+        else:
+            meta[name]['vector'] = str(vec.relative_to(ROOT))
         if geo is not None:
             meta[name]['keyline'] = geo
     for alias,target in SYMLINK_ALIASES.items():
@@ -520,8 +593,7 @@ def main():
         for name in sorted(WHITE_ICON_IDS):
             if name not in meta or name not in data:
                 continue
-            art_path = ART_OVERRIDE.get(name, SRC/f'{name}.png')
-            im = Image.open(art_path).convert('RGBA')
+            im = art_image(name)
             bbox = meta[name]['bbox']
             mode = meta[name]['mode']
             geo = meta[name].get('keyline')

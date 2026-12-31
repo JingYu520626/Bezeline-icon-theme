@@ -11,6 +11,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import source_materials  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 SRC = REPO / 'src' / 'apps'
 LINKS = REPO / 'scalable' / 'apps'
@@ -76,11 +79,31 @@ def check_index() -> list[str]:
     return dirs
 
 
+def allowed_raster_sources() -> set[str]:
+    """Source SVG basenames that may embed a bitmap (原图是位图且未获重绘批准)."""
+    if not CSV_PATH.is_file():
+        return set()
+    with CSV_PATH.open(encoding='utf-8-sig', newline='') as f:
+        rows = list(csv.DictReader(f))
+    return {Path(r['源文件'].strip()).name for r in rows
+            if r.get('素材类型', '').strip() == '位图'
+            and source_materials.embeds_bitmap(r['图标ID'].strip())}
+
+
+def check_vector_only(p: Path, allow_raster: bool = False) -> None:
+    if allow_raster:
+        return
+    text = p.read_text(encoding='utf-8', errors='replace')
+    if '<image' in text or 'data:image' in text or 'base64,' in text:
+        err(f'raster payload in source SVG: {p.relative_to(REPO)}')
+
+
 def check_sources() -> set[str]:
     if not SRC.is_dir():
         err('missing src/apps')
         return set()
     names: set[str] = set()
+    allowed = allowed_raster_sources()
     for p in sorted(SRC.iterdir()):
         if p.is_symlink():
             err(f'symlink inside src/apps: {p.name}')
@@ -99,6 +122,7 @@ def check_sources() -> set[str]:
             ET.parse(p)
         except ET.ParseError as exc:
             err(f'invalid SVG/XML {p.name}: {exc}')
+        check_vector_only(p, p.name in allowed)
     return names
 
 
@@ -147,7 +171,7 @@ def check_processing(src_names: set[str], ids: set[str]) -> None:
     if not rows:
         err('processing/processing.csv has no rows')
         return
-    required = {'图标ID', '源文件', '定尺图', '模式'}
+    required = {'图标ID', '源文件', '定尺图', '模式', '素材类型', '原图尺寸', '图案复杂度'}
     missing_cols = required - set(rows[0])
     if missing_cols:
         err('processing.csv missing columns: ' + ', '.join(sorted(missing_cols)))
@@ -157,6 +181,18 @@ def check_processing(src_names: set[str], ids: set[str]) -> None:
     for i, row in enumerate(rows, start=2):
         icon_id = row['图标ID'].strip()
         csv_ids.add(icon_id)
+        expected_type = source_materials.material_type(icon_id)
+        if row['素材类型'].strip() != expected_type:
+            err(f'processing.csv line {i}: 素材类型 mismatch for {icon_id!r}: '
+                f'{row["素材类型"]!r} != {expected_type!r}')
+        expected_size = source_materials.material_size_text(icon_id)
+        if row['原图尺寸'].strip() != expected_size:
+            err(f'processing.csv line {i}: 原图尺寸 mismatch for {icon_id!r}: '
+                f'{row["原图尺寸"]!r} != {expected_size!r}')
+        expected_complexity = source_materials.complexity_text(icon_id)
+        if row['图案复杂度'].strip() != expected_complexity:
+            err(f'processing.csv line {i}: 图案复杂度 mismatch for {icon_id!r}: '
+                f'{row["图案复杂度"]!r} != {expected_complexity!r}')
         if icon_id not in ids:
             err(f'processing.csv line {i}: 图标ID {icon_id!r} has no scalable/apps symlink')
         source = (REPO / row['源文件'].strip()).resolve()
@@ -265,6 +301,7 @@ def check_alternative() -> set[str]:
         err('missing alternative/')
         return set()
     blue_names: set[str] = set()
+    allowed = allowed_raster_sources()
     for color in ALT_COLORS:
         d = ALTERNATIVE / color
         if not d.is_dir():
@@ -286,6 +323,7 @@ def check_alternative() -> set[str]:
                 ET.parse(p)
             except ET.ParseError as exc:
                 err(f'alternative/{color}/{p.name}: invalid SVG/XML: {exc}')
+            check_vector_only(p, p.name in allowed)
     for p in sorted(ALTERNATIVE.iterdir()):
         if p.is_file():
             err(f'alternative: unexpected file {p.name}')

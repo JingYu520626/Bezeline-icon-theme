@@ -24,5 +24,292 @@
 <g filter="url(#shadowFilter)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#000000"/></g>
 <path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#F6F6F3"/><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="url(#bgGrad)"/>
 
-<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><image x="29.5385" y="29.5385" width="132.9231" height="132.9231" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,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"/></g>
+<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><g transform="translate(29.5385 29.5385) scale(0.519231)"><g transform="translate(0.0000 0.0000) scale(2.000000)">
+  <title
+     id="s-org_gnome_font-viewer-title4162">Adwaita Icon Template</title>
+  <defs
+     id="s-org_gnome_font-viewer-defs3">
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath2023">
+      <path
+         id="s-org_gnome_font-viewer-path2025"
+         d="M 276.18114,-123.2044 398.56793,-0.49937496 395.60046,294.0023 86.199765,294.90241 87.999995,-124 Z"
+         style="fill:#e74747;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath17445">
+      <path
+         id="s-org_gnome_font-viewer-path17447"
+         d="m 672,-180.05567 c -17.728,0 -32,14.272 -32,32 v 384.11133 c 0,17.728 14.272,32 32,32 h 256 c 17.728,0 32,-14.272 32,-32 V -67.92481 L 848.1582,-180.05567 Z"
+         clip-path="none"
+         style="display:inline;opacity:1;fill:#26a269;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath18689">
+      <rect
+         clip-path="none"
+         transform="rotate(45)"
+         ry="32.000008"
+         rx="32.000008"
+         y="123.9986"
+         x="486.03726"
+         height="362.94299"
+         width="362.94299"
+         id="s-org_gnome_font-viewer-rect18691"
+         style="display:inline;opacity:1;vector-effect:none;fill:#4a86cf;fill-opacity:1;stroke:none;stroke-width:26.06693268;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath17445-6">
+      <path
+         id="s-org_gnome_font-viewer-path17447-9"
+         d="m 672,-180.05567 c -17.728,0 -32,14.272 -32,32 v 384.11133 c 0,17.728 14.272,32 32,32 h 256 c 17.728,0 32,-14.272 32,-32 V -67.92481 L 848.1582,-180.05567 Z"
+         clip-path="none"
+         style="display:inline;opacity:1;fill:#26a269;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath1366">
+      <path
+         style="fill:#9b6fe2;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 64.000002,-116 c -17.728,0 -32,14.272 -32,32 v 256 c 0,17.728 14.272,32 32,32 H 384 l 96,-95.99805 V -84 c 0,-17.728 -14.272,-32 -32,-32 z"
+         id="s-org_gnome_font-viewer-path1368" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath17445-6-2">
+      <path
+         id="s-org_gnome_font-viewer-path17447-9-7"
+         d="m 672,-180.05567 c -17.728,0 -32,14.272 -32,32 v 384.11133 c 0,17.728 14.272,32 32,32 h 256 c 17.728,0 32,-14.272 32,-32 V -67.92481 L 848.1582,-180.05567 Z"
+         clip-path="none"
+         style="display:inline;opacity:1;fill:#26a269;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath17445-6-2-9">
+      <path
+         id="s-org_gnome_font-viewer-path17447-9-7-0"
+         d="m 672,-180.05567 c -17.728,0 -32,14.272 -32,32 v 384.11133 c 0,17.728 14.272,32 32,32 h 256 c 17.728,0 32,-14.272 32,-32 V -67.92481 L 848.1582,-180.05567 Z"
+         clip-path="none"
+         style="display:inline;opacity:1;fill:#26a269;fill-opacity:1;stroke:none;stroke-width:2;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath18689-3">
+      <rect
+         clip-path="none"
+         transform="rotate(45)"
+         ry="32.000008"
+         rx="32.000008"
+         y="123.9986"
+         x="486.03726"
+         height="362.94299"
+         width="362.94299"
+         id="s-org_gnome_font-viewer-rect18691-6"
+         style="display:inline;opacity:1;vector-effect:none;fill:#4a86cf;fill-opacity:1;stroke:none;stroke-width:26.06693268;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath2023-6">
+      <path
+         id="s-org_gnome_font-viewer-path2025-0"
+         d="M 276.18114,-123.2044 398.56793,-0.49937496 395.60046,294.0023 86.199765,294.90241 87.999995,-124 Z"
+         style="fill:#e74747;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </clipPath>
+    <clipPath
+       clipPathUnits="userSpaceOnUse"
+       id="s-org_gnome_font-viewer-clipPath2250">
+      <path
+         id="s-org_gnome_font-viewer-path2248"
+         d="M 276.18114,-123.2044 398.56793,-0.49937496 395.60046,294.0023 86.199765,294.90241 87.999995,-124 Z"
+         style="fill:#e74747;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </clipPath>
+    <clipPath
+       id="s-org_gnome_font-viewer-clipPath2019-7"
+       clipPathUnits="userSpaceOnUse">
+      <path
+         id="s-org_gnome_font-viewer-path2021-5"
+         d="M 280,124 400,4 392,-276 H 87.999995 v 400 z"
+         style="fill:#e74747;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </clipPath>
+    <clipPath
+       id="s-org_gnome_font-viewer-clipPath1599"
+       clipPathUnits="userSpaceOnUse">
+      <path
+         id="s-org_gnome_font-viewer-path1601"
+         d="M 492.30769,-59.384613 393.84615,-197.23077 H 147.6923 v 482.46154 h 344.61539 z"
+         style="fill:#1c71d8;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+    </clipPath>
+    <linearGradient
+       gradientUnits="userSpaceOnUse"
+       y2="444.5"
+       x2="64.000008"
+       y1="202.38483"
+       x1="64.000008"
+       id="s-org_gnome_font-viewer-linearGradient990"
+       xlink:href="#s-org_gnome_font-viewer-linearGradient988" />
+    <linearGradient
+       id="s-org_gnome_font-viewer-linearGradient988">
+      <stop
+         id="s-org_gnome_font-viewer-stop984"
+         offset="0"
+         style="stop-color:#a347ba;stop-opacity:1;" />
+      <stop
+         id="s-org_gnome_font-viewer-stop986"
+         offset="1"
+         style="stop-color:#c061cb;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient
+       gradientTransform="matrix(0.25,0,0,0.25,12.000001,221)"
+       gradientUnits="userSpaceOnUse"
+       y2="120"
+       x2="416"
+       y1="120"
+       x1="384"
+       id="s-org_gnome_font-viewer-linearGradient1053"
+       xlink:href="#s-org_gnome_font-viewer-linearGradient1879" />
+    <linearGradient
+       id="s-org_gnome_font-viewer-linearGradient1879">
+      <stop
+         style="stop-color:#e8e7e4;stop-opacity:1"
+         offset="0"
+         id="s-org_gnome_font-viewer-stop1873" />
+      <stop
+         id="s-org_gnome_font-viewer-stop1875"
+         offset="0.51104856"
+         style="stop-color:#ffffff;stop-opacity:1" />
+      <stop
+         style="stop-color:#c2bfba;stop-opacity:1"
+         offset="1"
+         id="s-org_gnome_font-viewer-stop1877" />
+    </linearGradient>
+  </defs>
+  
+  <g
+     transform="translate(0,-172)"
+     style="display:inline"
+     id="s-org_gnome_font-viewer-layer1">
+    <g
+       style="display:inline"
+       id="s-org_gnome_font-viewer-layer9">
+      <path
+         id="s-org_gnome_font-viewer-rect970"
+         d="m 12,204 v 84 h 96 c 4.432,0 8,-3.568 8,-8 v -68 c 0,-4.432 -3.568,-8 -8,-8 z"
+         style="display:inline;opacity:1;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:0.37684458;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+      <path
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_font-viewer-linearGradient1053);fill-opacity:1;stroke:none;stroke-width:6;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+         d="m 14.000001,216 v 70 H 108 c 4.432,0 8,-3.568 8,-8 v -54 c 0,-4.432 -3.568,-8 -8,-8 z"
+         id="s-org_gnome_font-viewer-rect954-3-6" />
+      <path
+         id="s-org_gnome_font-viewer-rect970-5-3"
+         d="m 12,186 v 94 h 96 c 4.432,0 8,-3.568 8,-8 v -78 c 0,-4.432 -3.568,-8 -8,-8 z"
+         style="display:inline;opacity:1;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:0.37684458;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+      <path
+         id="s-org_gnome_font-viewer-rect970-5"
+         d="m 12,184 v 94 h 96 c 4.432,0 8,-3.568 8,-8 v -78 c 0,-4.432 -3.568,-8 -8,-8 z"
+         style="display:inline;opacity:1;fill:url(#s-org_gnome_font-viewer-linearGradient990);fill-opacity:1;stroke:none;stroke-width:0.37684458;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new" />
+      <g
+         id="s-org_gnome_font-viewer-g1055"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:322.10223389px;line-height:1.25;font-family:Montserrat;-inkscape-font-specification:'Montserrat, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:1"
+         aria-label="a"
+         transform="matrix(0.140625,0,0,0.140625,-29.23291,10.300445)" />
+      <g
+         transform="matrix(0.140625,0,0,0.140625,-29.23291,12.300445)"
+         aria-label="a"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:322.10223389px;line-height:1.25;font-family:Montserrat;-inkscape-font-specification:'Montserrat, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:1"
+         id="s-org_gnome_font-viewer-g1059">
+        <path
+           d="m 812.20261,1309.7929 c -27.70079,0 -55.72369,7.4083 -74.72772,20.9366 l 18.03773,35.1092 c 12.56198,-9.9852 31.56602,-16.1051 49.92584,-16.1051 27.05659,0 42.19199,14.4169 42.19199,35.9977 l -50.00981,-0.2354 c -52.82417,-0.2486 -74.40225,26.624 -74.40225,57.2238 0,29.9555 22.04572,51.6578 62.6306,51.6578 25.44607,0 52.4405,-7.5298 61.78146,-23.3128 l 0.003,21.3432 53.33034,-0.01 -0.006,-104.013 c -0.003,-52.5026 -35.93005,-78.5921 -88.75482,-78.5921 z m -11.67969,151.6087 c -17.71562,0 -28.34499,-8.3747 -28.34499,-20.9367 0,-11.5956 7.40547,-23.1197 30.91845,-22.9689 l 44.53407,0.2354 0.003,16.1495 c 0.003,16.8142 -30.36157,27.5207 -47.11089,27.5207 z"
+           style="fill:#813d9c;stroke-width:1"
+           id="s-org_gnome_font-viewer-path1057" />
+      </g>
+      <g
+         aria-label="a"
+         style="font-style:normal;font-weight:normal;font-size:40px;line-height:1000%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         id="s-org_gnome_font-viewer-g1063"
+         transform="translate(2.6941115,-3.92387)">
+        <path
+           d="m 55.305889,221.92387 c -0.944974,0.77446 -1.612023,1.05106 -2.445832,1.05106 -1.278503,0 -1.667605,-0.77447 -1.667605,-3.20851 v -10.78724 c 0,-2.8766 -0.277936,-4.48085 -1.111745,-5.80851 -1.22291,-1.99149 -4.573306,-3.04255 -7.852936,-3.04255 -5.225182,0 -9.33863,2.71064 -9.33863,6.19575 0,1.27234 1.056163,2.37871 2.39025,2.37871 1.334086,0 2.501413,-1.10637 2.501413,-2.3234 0,-0.22127 -0.05563,-0.49787 -0.111176,-0.8851 -0.111177,-0.49787 -0.16676,-0.94042 -0.16676,-1.32766 0,-1.49362 1.778783,-2.71064 4.002271,-2.71064 2.723757,0 4.672684,1.60425 4.672684,4.59149 v 4.39862 c -7.655771,2.24877 -9.953459,2.84819 -12.343697,4.95032 -1.22292,1.10637 -2.001135,2.98723 -2.001135,4.81276 0,3.48511 2.445832,5.91915 5.836637,5.91915 2.445831,0 5.172972,-1.1617 8.563777,-4.0383 0.277937,2.93191 1.790584,4.0383 4.069655,4.0383 1.889959,0 3.057287,-0.66383 5.002829,-2.76596 z m -9.128066,-3.1532 c 0,1.65958 -0.277936,2.26809 -1.445263,2.93191 -1.389682,0.77448 -3.338597,1.21703 -4.505924,1.21703 -1.945553,0 -3.501982,-1.88085 -3.501982,-4.25958 v -0.22127 c 0.05563,-3.31915 2.949483,-4.39712 9.453169,-6.6652 z"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Nimbus Roman';-inkscape-font-specification:'Nimbus Roman, ';fill:#813d9c;stroke-width:1.38632321px"
+           id="s-org_gnome_font-viewer-path1061" />
+      </g>
+      <path
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:1000%;font-family:Satisfy;-inkscape-font-specification:Satisfy;letter-spacing:0px;word-spacing:0px;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:1.52590454px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         d="m 86.312915,236.674 c -0.913953,-0.0795 -2.066328,0.23842 -3.457126,0.95369 -1.390799,0.71527 -2.801467,1.78817 -4.232002,3.21871 -1.430536,1.3908 -2.761727,3.07963 -3.99358,5.06648 -1.192112,1.98686 -2.066328,4.19227 -2.622647,6.61623 -0.437107,1.78817 -0.596055,3.33791 -0.476846,4.64924 0.119213,1.27158 0.397373,2.32462 0.834481,3.15909 0.437107,0.79475 0.973557,1.37094 1.609351,1.72857 0.635794,0.39738 1.231851,0.59606 1.78817,0.59606 1.192113,-0.0795 2.384226,-0.33776 3.576339,-0.77488 1.033163,-0.39736 2.125935,-1.01329 3.278311,-1.84777 1.152376,-0.87422 2.205409,-2.10606 3.159099,-3.69555 -0.03974,1.0729 0.01987,1.96699 0.178817,2.68225 0.198685,0.71527 0.397372,1.29143 0.596055,1.72857 0.238423,0.51658 0.536452,0.91394 0.894085,1.19211 0.357634,0.23845 0.774874,0.3974 1.251719,0.47685 0.476845,0.11922 0.973556,0.15898 1.490143,0.11921 0.556313,-0.0398 1.092769,-0.13908 1.609345,-0.29804 0.516587,-0.15894 0.97357,-0.35763 1.370936,-0.59605 0.596061,-0.39736 1.331189,-1.0729 2.205406,-2.02659 0.913953,-0.99342 1.827907,-2.06632 2.741871,-3.21871 0.953691,-1.19211 1.867644,-2.36436 2.741858,-3.51673 0.87421,-1.19211 1.58947,-2.18554 2.14579,-2.98028 0.47687,-0.63579 0.75503,-1.19211 0.83449,-1.66897 0.11917,-0.47683 0.0993,-0.83448 -0.0596,-1.0729 -0.15895,-0.23839 -0.39737,-0.31787 -0.71528,-0.23842 -0.31789,0.0398 -0.63578,0.23844 -0.95369,0.59607 -0.23843,0.31789 -0.63578,0.81461 -1.1921,1.49013 -0.51659,0.67554 -1.112642,1.45041 -1.788176,2.32463 -0.675533,0.87421 -1.410661,1.78817 -2.205405,2.74186 -0.755007,0.91394 -1.490146,1.7683 -2.205405,2.56303 -0.715271,0.75501 -1.390805,1.39081 -2.026602,1.90738 -0.635786,0.47685 -1.152373,0.71527 -1.54974,0.71527 -0.47685,0 -0.854348,-0.0993 -1.132505,-0.29802 -0.238431,-0.23842 -0.417245,-0.53645 -0.536454,-0.89409 -0.119215,-0.35763 -0.198689,-0.73514 -0.238423,-1.1325 0,-0.43712 0.01987,-0.83448 0.05961,-1.19212 0.119204,-0.59605 0.218553,-1.09276 0.298027,-1.49014 0.07952,-0.39736 0.139089,-0.73514 0.178814,-1.01329 0.07952,-0.31791 0.13909,-0.61593 0.178826,-0.89409 0.07941,-0.31789 0.158936,-0.65566 0.23842,-1.01329 0.397366,-1.82791 0.71527,-3.31805 0.95369,-4.47043 0.23842,-1.15237 0.417235,-2.06633 0.536445,-2.74186 0.119221,-0.67552 0.178826,-1.13251 0.178826,-1.37093 0,-0.27819 -0.01982,-0.457 -0.05958,-0.53645 -0.07952,-0.0398 -0.238419,-0.0596 -0.476839,-0.0596 -0.198683,0 -0.496708,0.0198 -0.894086,0.0596 -0.357629,0.0398 -0.814612,0.11921 -1.37093,0.23842 0.834486,-1.27159 1.152379,-2.28488 0.953696,-3.03989 -0.158958,-0.79474 -0.516588,-1.3908 -1.072909,-1.78817 -0.675529,-0.4371 -1.549746,-0.75501 -2.622648,-0.95369 z m -1.403712,3.72833 c 0.151497,0.008 0.281139,0.0567 0.390417,0.14604 0.119214,0.15896 0.198687,0.37751 0.238422,0.65566 0.03975,0.23842 0.01987,0.57618 -0.05961,1.0133 -0.03974,0.39736 -0.218555,0.91395 -0.536451,1.54975 0.317896,-0.0794 0.635794,-0.13905 0.95369,-0.17882 0.317896,-0.0398 0.576189,-0.0993 0.774874,-0.17882 0.238422,-0.0794 0.456975,-0.13904 0.655661,-0.17882 0.158946,-0.0397 0.178818,0.27817 0.05961,0.95369 -0.07947,0.6358 -0.218554,1.45041 -0.41724,2.44384 -0.198686,0.99344 -0.437108,2.0266 -0.715267,3.09949 -0.278161,1.0729 -0.516583,2.00672 -0.715268,2.80147 -0.03974,0.19868 -0.218554,0.51657 -0.53645,0.95369 -0.27816,0.43711 -0.655663,0.91395 -1.132508,1.43053 -0.437109,0.51658 -0.95369,1.0133 -1.549747,1.49014 -0.556319,0.47685 -1.132507,0.87422 -1.728565,1.19211 -0.556318,0.27813 -1.112638,0.43707 -1.668957,0.47685 -0.55632,0 -1.053033,-0.21856 -1.490141,-0.65566 -0.238419,-0.23843 -0.397365,-0.73513 -0.476845,-1.49014 -0.07947,-0.79474 -0.05961,-1.70871 0.05961,-2.74186 0.15895,-1.03317 0.417241,-2.12594 0.774874,-3.27831 0.357635,-1.19211 0.83448,-2.30475 1.430536,-3.33791 1.430536,-2.50345 2.682256,-4.21214 3.755155,-5.1261 0.834481,-0.71526 1.479711,-1.06246 1.934205,-1.04012 z"
+         id="s-org_gnome_font-viewer-path1065" />
+      <g
+         transform="translate(1.7969421,-1.92387)"
+         id="s-org_gnome_font-viewer-g1069"
+         style="fill:#813d9c">
+        <path
+           style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#813d9c;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate"
+           d="m 37,68 c -2.704645,-0.03825 -2.704645,4.03825 0,4 h 9.880859 c 0.01107,0.001 0.285634,0.0327 0.585938,0.197266 0.306304,0.16789 0.485897,0.188343 0.537109,0.939453 v -0.01953 L 48.25,78.310547 C 47.789324,78.134111 47.480469,78.058594 47.480469,78.058594 L 47.244141,78 H 38 c -4.333333,0 -5.896484,4.367188 -5.896484,4.367188 L 32,82.675781 V 85 c 0,3.03333 1.431289,5.127712 2.939453,6.070312 C 36.447617,92.012912 38,92 38,92 h 7.591797 l 3.392578,-2.203125 0.01953,0.320313 c 0.08969,2.735348 4.223189,2.492675 3.992188,-0.234376 l -1,-17.009765 v -0.0098 c -0.140818,-2.06533 -1.461734,-3.545828 -2.607422,-4.173828 -1.145688,-0.62799 -2.257813,-0.685547 -2.257813,-0.685547 L 47.064453,68 Z m 1,14 h 8.644531 c 0.106906,0.0312 0.525263,0.141312 1.03711,0.482422 0.558515,0.372213 0.877827,0.68942 0.894531,1.355469 L 48.714844,85.201172 44.408203,88 H 38 C 38,88 37.552383,87.9871 37.060547,87.679688 36.568711,87.372288 36,86.96667 36,85 V 83.435547 C 36.102847,83.130577 36.534758,82 38,82 Z"
+           transform="translate(0,172)"
+           id="s-org_gnome_font-viewer-path1067" />
+      </g>
+      <rect
+         y="184"
+         x="12"
+         height="94"
+         width="8"
+         id="s-org_gnome_font-viewer-rect1073"
+         style="opacity:1;fill:#3d3846;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+      <g
+         aria-label="a"
+         style="font-style:normal;font-weight:normal;font-size:40px;line-height:1000%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         id="s-org_gnome_font-viewer-g1000"
+         transform="translate(0.8971694,40)" />
+      <g
+         transform="matrix(0.140625,0,0,0.140625,-29.23291,12.300445)"
+         aria-label="a"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:322.10223389px;line-height:1.25;font-family:Montserrat;-inkscape-font-specification:'Montserrat, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#813d9c;fill-opacity:1;stroke:none;stroke-width:1"
+         id="s-org_gnome_font-viewer-g989" />
+      <g
+         id="s-org_gnome_font-viewer-g985"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:322.10223389px;line-height:1.25;font-family:Montserrat;-inkscape-font-specification:'Montserrat, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-feature-settings:normal;text-align:start;letter-spacing:0px;word-spacing:0px;writing-mode:lr-tb;text-anchor:start;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1"
+         aria-label="a"
+         transform="matrix(0.140625,0,0,0.140625,-29.23291,14.300445)">
+        <path
+           id="s-org_gnome_font-viewer-path983"
+           style="fill:#ffffff;stroke-width:1"
+           d="m 812.20261,1309.7929 c -27.70079,0 -55.72369,7.4083 -74.72772,20.9366 l 18.03773,35.1092 c 12.56198,-9.9852 31.56602,-16.1051 49.92584,-16.1051 27.05659,0 42.19199,14.4169 42.19199,35.9977 l -50.00981,-0.2354 c -52.82417,-0.2486 -74.40225,26.624 -74.40225,57.2238 0,29.9555 22.04572,51.6578 62.6306,51.6578 25.44607,0 52.4405,-7.5298 61.78146,-23.3128 l 0.003,21.3432 53.33034,-0.01 -0.006,-104.013 c -0.003,-52.5026 -35.93005,-78.5921 -88.75482,-78.5921 z m -11.67969,151.6087 c -17.71562,0 -28.34499,-8.3747 -28.34499,-20.9367 0,-11.5956 7.40547,-23.1197 30.91845,-22.9689 l 44.53407,0.2354 0.003,16.1495 c 0.003,16.8142 -30.36157,27.5207 -47.11089,27.5207 z" />
+      </g>
+      <g
+         transform="translate(2.6941115,-1.92387)"
+         id="s-org_gnome_font-viewer-text993"
+         style="font-style:normal;font-weight:normal;font-size:40px;line-height:1000%;font-family:sans-serif;letter-spacing:0px;word-spacing:0px;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1"
+         aria-label="a">
+        <path
+           id="s-org_gnome_font-viewer-path995"
+           style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-family:'Nimbus Roman';-inkscape-font-specification:'Nimbus Roman, ';fill:#ffffff;stroke-width:1.38632321px"
+           d="m 55.305889,221.92387 c -0.944974,0.77446 -1.612023,1.05106 -2.445832,1.05106 -1.278503,0 -1.667605,-0.77447 -1.667605,-3.20851 v -10.78724 c 0,-2.8766 -0.277936,-4.48085 -1.111745,-5.80851 -1.22291,-1.99149 -4.573306,-3.04255 -7.852936,-3.04255 -5.225182,0 -9.33863,2.71064 -9.33863,6.19575 0,1.27234 1.056163,2.37871 2.39025,2.37871 1.334086,0 2.501413,-1.10637 2.501413,-2.3234 0,-0.22127 -0.05563,-0.49787 -0.111176,-0.8851 -0.111177,-0.49787 -0.16676,-0.94042 -0.16676,-1.32766 0,-1.49362 1.778783,-2.71064 4.002271,-2.71064 2.723757,0 4.672684,1.60425 4.672684,4.59149 v 4.39862 c -7.655771,2.24877 -9.953459,2.84819 -12.343697,4.95032 -1.22292,1.10637 -2.001135,2.98723 -2.001135,4.81276 0,3.48511 2.445832,5.91915 5.836637,5.91915 2.445831,0 5.172972,-1.1617 8.563777,-4.0383 0.277937,2.93191 1.790584,4.0383 4.069655,4.0383 1.889959,0 3.057287,-0.66383 5.002829,-2.76596 z m -9.128066,-3.1532 c 0,1.65958 -0.277936,2.26809 -1.445263,2.93191 -1.389682,0.77448 -3.338597,1.21703 -4.505924,1.21703 -1.945553,0 -3.501982,-1.88085 -3.501982,-4.25958 v -0.22127 c 0.05563,-3.31915 2.949483,-4.39712 9.453169,-6.6652 z" />
+      </g>
+      <path
+         id="s-org_gnome_font-viewer-path1011"
+         d="m 86.312915,238.674 c -0.913953,-0.0795 -2.066328,0.23842 -3.457126,0.95369 -1.390799,0.71527 -2.801467,1.78817 -4.232002,3.21871 -1.430536,1.3908 -2.761727,3.07963 -3.99358,5.06648 -1.192112,1.98686 -2.066328,4.19227 -2.622647,6.61623 -0.437107,1.78817 -0.596055,3.33791 -0.476846,4.64924 0.119213,1.27158 0.397373,2.32462 0.834481,3.15909 0.437107,0.79475 0.973557,1.37094 1.609351,1.72857 0.635794,0.39738 1.231851,0.59606 1.78817,0.59606 1.192113,-0.0795 2.384226,-0.33776 3.576339,-0.77488 1.033163,-0.39736 2.125935,-1.01329 3.278311,-1.84777 1.152376,-0.87422 2.205409,-2.10606 3.159099,-3.69555 -0.03974,1.0729 0.01987,1.96699 0.178817,2.68225 0.198685,0.71527 0.397372,1.29143 0.596055,1.72857 0.238423,0.51658 0.536452,0.91394 0.894085,1.19211 0.357634,0.23845 0.774874,0.3974 1.251719,0.47685 0.476845,0.11922 0.973556,0.15898 1.490143,0.11921 0.556313,-0.0398 1.092769,-0.13908 1.609345,-0.29804 0.516587,-0.15894 0.97357,-0.35763 1.370936,-0.59605 0.596061,-0.39736 1.331189,-1.0729 2.205406,-2.02659 0.913953,-0.99342 1.827907,-2.06632 2.741871,-3.21871 0.953691,-1.19211 1.867644,-2.36436 2.741858,-3.51673 0.87421,-1.19211 1.58947,-2.18554 2.14579,-2.98028 0.47687,-0.63579 0.75503,-1.19211 0.83449,-1.66897 0.11917,-0.47683 0.0993,-0.83448 -0.0596,-1.0729 -0.15895,-0.23839 -0.39737,-0.31787 -0.71528,-0.23842 -0.31789,0.0398 -0.63578,0.23844 -0.95369,0.59607 -0.23843,0.31789 -0.63578,0.81461 -1.1921,1.49013 -0.51659,0.67554 -1.112642,1.45041 -1.788176,2.32463 -0.675533,0.87421 -1.410661,1.78817 -2.205405,2.74186 -0.755007,0.91394 -1.490146,1.7683 -2.205405,2.56303 -0.715271,0.75501 -1.390805,1.39081 -2.026602,1.90738 -0.635786,0.47685 -1.152373,0.71527 -1.54974,0.71527 -0.47685,0 -0.854348,-0.0993 -1.132505,-0.29802 -0.238431,-0.23842 -0.417245,-0.53645 -0.536454,-0.89409 -0.119215,-0.35763 -0.198689,-0.73514 -0.238423,-1.1325 0,-0.43712 0.01987,-0.83448 0.05961,-1.19212 0.119204,-0.59605 0.218553,-1.09276 0.298027,-1.49014 0.07952,-0.39736 0.139089,-0.73514 0.178814,-1.01329 0.07952,-0.31791 0.13909,-0.61593 0.178826,-0.89409 0.07941,-0.31789 0.158936,-0.65566 0.23842,-1.01329 0.397366,-1.82791 0.71527,-3.31805 0.95369,-4.47043 0.23842,-1.15237 0.417235,-2.06633 0.536445,-2.74186 0.119221,-0.67552 0.178826,-1.13251 0.178826,-1.37093 0,-0.27819 -0.01982,-0.457 -0.05958,-0.53645 -0.07952,-0.0398 -0.238419,-0.0596 -0.476839,-0.0596 -0.198683,0 -0.496708,0.0198 -0.894086,0.0596 -0.357629,0.0398 -0.814612,0.11921 -1.37093,0.23842 0.834486,-1.27159 1.152379,-2.28488 0.953696,-3.03989 -0.158958,-0.79474 -0.516588,-1.3908 -1.072909,-1.78817 -0.675529,-0.4371 -1.549746,-0.75501 -2.622648,-0.95369 z m -1.403712,3.72833 c 0.151497,0.008 0.281139,0.0567 0.390417,0.14604 0.119214,0.15896 0.198687,0.37751 0.238422,0.65566 0.03975,0.23842 0.01987,0.57618 -0.05961,1.0133 -0.03974,0.39736 -0.218555,0.91395 -0.536451,1.54975 0.317896,-0.0794 0.635794,-0.13905 0.95369,-0.17882 0.317896,-0.0398 0.576189,-0.0993 0.774874,-0.17882 0.238422,-0.0794 0.456975,-0.13904 0.655661,-0.17882 0.158946,-0.0397 0.178818,0.27817 0.05961,0.95369 -0.07947,0.6358 -0.218554,1.45041 -0.41724,2.44384 -0.198686,0.99344 -0.437108,2.0266 -0.715267,3.09949 -0.278161,1.0729 -0.516583,2.00672 -0.715268,2.80147 -0.03974,0.19868 -0.218554,0.51657 -0.53645,0.95369 -0.27816,0.43711 -0.655663,0.91395 -1.132508,1.43053 -0.437109,0.51658 -0.95369,1.0133 -1.549747,1.49014 -0.556319,0.47685 -1.132507,0.87422 -1.728565,1.19211 -0.556318,0.27813 -1.112638,0.43707 -1.668957,0.47685 -0.55632,0 -1.053033,-0.21856 -1.490141,-0.65566 -0.238419,-0.23843 -0.397365,-0.73513 -0.476845,-1.49014 -0.07947,-0.79474 -0.05961,-1.70871 0.05961,-2.74186 0.15895,-1.03317 0.417241,-2.12594 0.774874,-3.27831 0.357635,-1.19211 0.83448,-2.30475 1.430536,-3.33791 1.430536,-2.50345 2.682256,-4.21214 3.755155,-5.1261 0.834481,-0.71526 1.479711,-1.06246 1.934205,-1.04012 z"
+         style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:1000%;font-family:Satisfy;-inkscape-font-specification:Satisfy;letter-spacing:0px;word-spacing:0px;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:1.52590454px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1" />
+      <g
+         transform="translate(1.7969421,0.07613)"
+         id="s-org_gnome_font-viewer-g1022">
+        <path
+           id="s-org_gnome_font-viewer-path1016"
+           transform="translate(0,172)"
+           d="m 37,68 c -2.704645,-0.03825 -2.704645,4.03825 0,4 h 9.880859 c 0.01107,0.001 0.285634,0.0327 0.585938,0.197266 0.306304,0.16789 0.485897,0.188343 0.537109,0.939453 v -0.01953 L 48.25,78.310547 C 47.789324,78.134111 47.480469,78.058594 47.480469,78.058594 L 47.244141,78 H 38 c -4.333333,0 -5.896484,4.367188 -5.896484,4.367188 L 32,82.675781 V 85 c 0,3.03333 1.431289,5.127712 2.939453,6.070312 C 36.447617,92.012912 38,92 38,92 h 7.591797 l 3.392578,-2.203125 0.01953,0.320313 c 0.08969,2.735348 4.223189,2.492675 3.992188,-0.234376 l -1,-17.009765 v -0.0098 c -0.140818,-2.06533 -1.461734,-3.545828 -2.607422,-4.173828 -1.145688,-0.62799 -2.257813,-0.685547 -2.257813,-0.685547 L 47.064453,68 Z m 1,14 h 8.644531 c 0.106906,0.0312 0.525263,0.141312 1.03711,0.482422 0.558515,0.372213 0.877827,0.68942 0.894531,1.355469 L 48.714844,85.201172 44.408203,88 H 38 C 38,88 37.552383,87.9871 37.060547,87.679688 36.568711,87.372288 36,86.96667 36,85 V 83.435547 C 36.102847,83.130577 36.534758,82 38,82 Z"
+           style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:accumulate" />
+      </g>
+      <path
+         id="s-org_gnome_font-viewer-rect1201"
+         transform="translate(0,172)"
+         d="m 12,106 v 10 h 8 v -2 h -6 v -6 h 6 v -2 z"
+         style="opacity:1;fill:#241f31;fill-opacity:1;stroke:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1" />
+      <path
+         id="s-org_gnome_font-viewer-path1217"
+         d="M 15,278 V 184"
+         style="fill:none;fill-rule:evenodd;stroke:#ffffff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;stroke-miterlimit:4;stroke-dasharray:none;opacity:0.15" />
+    </g>
+  </g>
+</g></g></g>
 </svg>

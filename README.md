@@ -10,11 +10,15 @@ Bezeline is a Linux/GNOME application icon theme built around a single shared
 Dux squircle container. Each icon keeps its application's original logo and
 branding, while the container, surface, shadow, bezel and sizing rules are
 unified. Every icon ships as a single SVG file, with no fixed-size PNG
-directories. The container, gradients, shadows and sizing are vector; the
-application artwork embedded inside each SVG is a PNG image, because most
-upstream logos are distributed only as bitmaps. The embedded artwork is kept
-at its source resolution (often 256 or 512 pixels), so sharpness at very
-large sizes is limited by that source image.
+directories. The container, gradients, shadows and sizing are always vector;
+application artwork follows its original material (details in `DEVELOPMENT.md`):
+vector originals and approved redraws stay pure vector (`Bezeline-work/handdrawn/`
+or official/local vector logos). Bitmap originals are judged by pattern
+complexity, with no size threshold: complex patterns (3D shading, gradients,
+texture, illustration, detailed wordmarks/mascots) are embedded as the original
+bitmap in the container SVG; simple patterns made only of straight lines and
+uniform curves are hand-redrawn only after the maintainer approves the redraw,
+and stay embedded bitmaps until then.
 
 ### Preview
 
@@ -64,9 +68,12 @@ that licence does not grant rights to third-party application artwork.
 Bezeline 是一个 Linux/GNOME 应用图标主题：所有图标共用一个 Dux squircle
 容器，但保留各应用原本的图案与品牌特征；容器形状、底色、阴影、描边和
 定尺规则统一。每个图标只交付一个 SVG 文件，不含固定尺寸的 PNG 目录。
-容器、渐变、阴影和定尺是矢量；每个 SVG 内部嵌入的应用图案是 PNG 位图，
-因为上游多数只提供位图式 Logo。嵌入图案保持其源分辨率（常见 256 或
-512 像素），超大尺寸下的清晰度受源图限制。
+容器、渐变、阴影与定尺规则始终为矢量；应用图案按原图素材分流（详见
+`DEVELOPMENT.md`）：矢量原图与获准重绘的图标保持纯矢量（`Bezeline-work/handdrawn/`
+或官方/本机矢量 Logo）。位图原图按图案复杂度判断，不再看尺寸：复杂图案
+（3D 明暗、渐变、纹理、插画、细节字标或吉祥物等）直接把原始位图嵌入容器
+SVG；仅由直线和均匀曲线构成的简单图案要手绘重绘前先向维护者请示，获批前
+同样先嵌入位图。
 
 ### 预览
 

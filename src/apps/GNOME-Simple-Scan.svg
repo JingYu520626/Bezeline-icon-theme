@@ -24,5 +24,246 @@
 <g filter="url(#shadowFilter)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#000000"/></g>
 <path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="#F6F6F3"/><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="url(#bgGrad)"/>
 
-<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><image x="24.2087" y="24.2087" width="143.5826" height="143.5826" preserveAspectRatio="xMidYMid meet" xlink:href="data:image/png;base64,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"/></g>
+<g clip-path="url(#plateClip)"><g filter="url(#bezelBlur)"><path d="M64 32C64 36.22 63.93 41.69 63.8 44.66C63.67 47.62 63.47 48.3 63.21 49.79C62.94 51.27 62.61 52.44 62.21 53.56C61.8 54.69 61.33 55.64 60.78 56.53C60.23 57.42 59.62 58.2 58.91 58.91C58.2 59.62 57.42 60.23 56.53 60.78C55.64 61.33 54.69 61.8 53.56 62.21C52.44 62.61 51.27 62.94 49.79 63.21C48.3 63.47 47.62 63.67 44.66 63.8C41.69 63.93 36.22 64 32 64C27.78 64 22.31 63.93 19.34 63.8C16.38 63.67 15.7 63.47 14.21 63.21C12.73 62.94 11.56 62.61 10.44 62.21C9.31 61.8 8.36 61.33 7.47 60.78C6.58 60.23 5.8 59.62 5.09 58.91C4.38 58.2 3.77 57.42 3.22 56.53C2.67 55.64 2.2 54.69 1.79 53.56C1.39 52.44 1.06 51.27 0.79 49.79C0.53 48.3 0.33 47.62 0.2 44.66C0.07 41.69 0 36.22 0 32C0 27.78 0.07 22.31 0.2 19.34C0.33 16.38 0.53 15.7 0.79 14.21C1.06 12.73 1.39 11.56 1.79 10.44C2.2 9.31 2.67 8.36 3.22 7.47C3.77 6.58 4.38 5.8 5.09 5.09C5.8 4.38 6.58 3.77 7.47 3.22C8.36 2.67 9.31 2.2 10.44 1.79C11.56 1.39 12.73 1.06 14.21 0.79C15.7 0.53 16.38 0.33 19.34 0.2C22.31 0.07 27.78 0 32 0C36.22 0 41.69 0.07 44.66 0.2C47.62 0.33 48.3 0.53 49.79 0.79C51.27 1.06 52.44 1.39 53.56 1.79C54.69 2.2 55.64 2.67 56.53 3.22C57.42 3.77 58.2 4.38 58.91 5.09C59.62 5.8 60.23 6.58 60.78 7.47C61.33 8.36 61.8 9.31 62.21 10.44C62.61 11.56 62.94 12.73 63.21 14.21C63.47 15.7 63.67 16.38 63.8 19.34C63.93 22.31 64 27.78 64 32Z" transform="translate(12.0 11.9058) scale(2.62509375)" fill="none" stroke="url(#bezelGrad)" stroke-width="4.000"/></g></g><g clip-path="url(#plateClip)"><g transform="translate(24.2087 24.2087) scale(0.560870)"><g transform="translate(0.0000 0.0000) scale(2.000000)">
+  <title
+     id="s-org_gnome_SimpleScan-title4162">Adwaita Icon Template</title>
+  <defs
+     id="s-org_gnome_SimpleScan-defs3">
+    <linearGradient
+       y2="-256"
+       x2="220"
+       y1="-256"
+       x1="-156"
+       gradientTransform="matrix(0.26040102,0,0,0.28124928,228.62254,9.99973)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_SimpleScan-linearGradient1137"
+       xlink:href="#s-org_gnome_SimpleScan-linearGradient1367" />
+    <linearGradient
+       id="s-org_gnome_SimpleScan-linearGradient1367">
+      <stop
+         id="s-org_gnome_SimpleScan-stop1363"
+         offset="0"
+         style="stop-color:#000000;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1365"
+         offset="1"
+         style="stop-color:#424048;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient
+       r="200"
+       fy="88.04454"
+       fx="-72.631592"
+       cy="88.04454"
+       cx="-72.631592"
+       gradientTransform="matrix(0.08037048,0,0,2.3749942,234.08741,-273.1054)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_SimpleScan-radialGradient1139"
+       xlink:href="#s-org_gnome_SimpleScan-linearGradient1184" />
+    <linearGradient
+       id="s-org_gnome_SimpleScan-linearGradient1184">
+      <stop
+         id="s-org_gnome_SimpleScan-stop1180"
+         offset="0"
+         style="stop-color:#d5d3cf;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1182"
+         offset="1"
+         style="stop-color:#d5d3cf;stop-opacity:0" />
+    </linearGradient>
+    <clipPath
+       id="s-org_gnome_SimpleScan-clipPath990"
+       clipPathUnits="userSpaceOnUse">
+      <rect
+         ry="0"
+         rx="0"
+         y="-71.789413"
+         x="270.26764"
+         height="229.05319"
+         width="288.00003"
+         id="s-org_gnome_SimpleScan-rect992"
+         style="display:inline;opacity:1;vector-effect:none;fill:#e66100;fill-opacity:1;stroke:none;stroke-width:0.0123119px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+    </clipPath>
+    <filter
+       height="1.0369858"
+       y="-0.018492892"
+       width="1.4684865"
+       x="-0.23424332"
+       id="s-org_gnome_SimpleScan-filter1020"
+       style="color-interpolation-filters:sRGB">
+      <feGaussianBlur
+         id="s-org_gnome_SimpleScan-feGaussianBlur1022"
+         stdDeviation="2.3424332" />
+    </filter>
+    <linearGradient
+       y2="-242"
+       x2="-16"
+       y1="-243.12489"
+       x1="-74"
+       gradientTransform="matrix(0.93103454,0,0,1.0588258,292.89656,192.23586)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_SimpleScan-linearGradient1141"
+       xlink:href="#s-org_gnome_SimpleScan-linearGradient1056" />
+    <linearGradient
+       id="s-org_gnome_SimpleScan-linearGradient1056">
+      <stop
+         id="s-org_gnome_SimpleScan-stop1052"
+         offset="0"
+         style="stop-color:#6bf9f4;stop-opacity:1;" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1054"
+         offset="1"
+         style="stop-color:#6bf9f4;stop-opacity:0;" />
+    </linearGradient>
+    <linearGradient
+       y2="244"
+       x2="24"
+       y1="244"
+       x1="72"
+       gradientTransform="rotate(-90,61,239)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_SimpleScan-linearGradient1143"
+       xlink:href="#s-org_gnome_SimpleScan-linearGradient1064" />
+    <linearGradient
+       id="s-org_gnome_SimpleScan-linearGradient1064">
+      <stop
+         id="s-org_gnome_SimpleScan-stop1060"
+         offset="0"
+         style="stop-color:#6bf9f4;stop-opacity:0.48962656" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1062"
+         offset="1"
+         style="stop-color:#08c5bf;stop-opacity:0.65098041" />
+    </linearGradient>
+    <linearGradient
+       y2="619.96387"
+       x2="583.64319"
+       y1="619.96387"
+       x1="231.99998"
+       gradientTransform="matrix(-0.24999998,0,0,0.24999998,145.99999,125.00905)"
+       gradientUnits="userSpaceOnUse"
+       id="s-org_gnome_SimpleScan-linearGradient1145"
+       xlink:href="#s-org_gnome_SimpleScan-linearGradient1023" />
+    <linearGradient
+       id="s-org_gnome_SimpleScan-linearGradient1023">
+      <stop
+         id="s-org_gnome_SimpleScan-stop1011"
+         offset="0"
+         style="stop-color:#d5d3cf;stop-opacity:1" />
+      <stop
+         style="stop-color:#e4e1de;stop-opacity:1"
+         offset="0.04550065"
+         id="s-org_gnome_SimpleScan-stop1013" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1015"
+         offset="0.09100132"
+         style="stop-color:#b8b4ae;stop-opacity:1" />
+      <stop
+         style="stop-color:#ada9a1;stop-opacity:1"
+         offset="0.91001338"
+         id="s-org_gnome_SimpleScan-stop1017" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1019"
+         offset="0.95551407"
+         style="stop-color:#e4e1de;stop-opacity:1" />
+      <stop
+         id="s-org_gnome_SimpleScan-stop1021"
+         offset="1"
+         style="stop-color:#d5d3cf;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <g
+     transform="translate(-163.25424,1.6271186)"
+     id="s-org_gnome_SimpleScan-g937">
+    <g
+       style="display:inline;enable-background:new"
+       id="s-org_gnome_SimpleScan-g1135"
+       transform="translate(183.25424,-173.62712)">
+      <rect
+         transform="rotate(90)"
+         style="display:inline;opacity:1;vector-effect:none;fill:#deddda;fill-opacity:1;stroke:none;stroke-width:0.01184965px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+         id="s-org_gnome_SimpleScan-rect1109"
+         width="111.91078"
+         height="87.999786"
+         x="180"
+         y="-88"
+         rx="7.9999995"
+         ry="8.7999821" />
+      <g
+         transform="rotate(-180,54.000023,234)"
+         id="s-org_gnome_SimpleScan-g1131">
+        <rect
+           ry="4.75"
+           rx="4.75"
+           y="-100"
+           x="188"
+           height="72"
+           width="92"
+           id="s-org_gnome_SimpleScan-rect1111"
+           style="display:inline;opacity:1;vector-effect:none;fill:url(#s-org_gnome_SimpleScan-linearGradient1137);fill-opacity:1;stroke:none;stroke-width:0.01231192px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+           transform="rotate(90)" />
+        <rect
+           ry="0"
+           rx="0"
+           y="-100"
+           x="188"
+           height="72"
+           width="92"
+           id="s-org_gnome_SimpleScan-rect1113"
+           style="display:inline;opacity:0.48600003;vector-effect:none;fill:url(#s-org_gnome_SimpleScan-radialGradient1139);fill-opacity:1;stroke:none;stroke-width:0.01205269px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+           transform="rotate(90)" />
+        <path
+           clip-path="url(#s-org_gnome_SimpleScan-clipPath990)"
+           style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#6bf9f4;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:13.85640621;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;filter:url(#s-org_gnome_SimpleScan-filter1020);color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:new"
+           d="m 372.26766,-113.05191 v 304 h 24 v -304 z"
+           id="s-org_gnome_SimpleScan-path1115"
+           transform="matrix(1.7947455e-8,0.33333331,-0.31425019,0,77.44022,97.91079)" />
+        <rect
+           y="36"
+           x="-228"
+           height="60"
+           width="4"
+           id="s-org_gnome_SimpleScan-rect1117"
+           style="opacity:0.5;fill:#ffffff;fill-opacity:1;stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+           transform="rotate(-90)" />
+        <rect
+           transform="rotate(90)"
+           style="display:inline;opacity:0.8;vector-effect:none;fill:url(#s-org_gnome_SimpleScan-linearGradient1141);fill-opacity:1;stroke:none;stroke-width:0.01222421px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new"
+           id="s-org_gnome_SimpleScan-rect1119"
+           width="54"
+           height="72.000076"
+           x="224"
+           y="-100.00006"
+           rx="0"
+           ry="0" />
+        <path
+           style="opacity:1;fill:url(#s-org_gnome_SimpleScan-linearGradient1143);fill-opacity:1;stroke:#abebe9;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
+           d="m 95,227 v 46 c 0,0 0,2 -2,2 H 35 c -2,0 -2,-2 -2,-2 v -46"
+           id="s-org_gnome_SimpleScan-path1121" />
+        <g
+           transform="matrix(0,-1,-1,0,306,300)"
+           id="s-org_gnome_SimpleScan-g1127">
+          <path
+             style="display:inline;opacity:1;fill:#f6f5f4;fill-opacity:1;stroke:none;stroke-width:0.50000006;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1;enable-background:new"
+             clip-path="none"
+             d="m 74,210 v 64 h 12 l 9,-15 13,-7 v -39 c 0,-3 -3,-3 -3,-3 z"
+             id="s-org_gnome_SimpleScan-path1123" />
+          <path
+             style="display:inline;opacity:1;vector-effect:none;fill:#deddda;fill-opacity:1;stroke:none;stroke-width:0.50000006;stroke-linecap:butt;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;enable-background:new"
+             d="M 108,252 H 89 c 0,0 -3,0 -3,3 v 19 z"
+             id="s-org_gnome_SimpleScan-path1125" />
+        </g>
+        <path
+           id="s-org_gnome_SimpleScan-path1129"
+           d="M 100.00006,224 H 27.99998 v 4 h 72.00008 z"
+           style="color:#000000;font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:#000000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:nonzero;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:#000000;solid-opacity:1;vector-effect:none;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:3.89331603;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto;enable-background:new"
+           clip-path="none" />
+      </g>
+      <path
+         id="s-org_gnome_SimpleScan-path1133"
+         d="m 87.99998,280.00001 1e-5,4.00001 c 1e-5,4.43197 -3.56799,7.99999 -8,7.99999 l -71.999997,1e-5 c -4.431989,0 -7.999992,-3.56801 -7.999995,-8.00001 l -3e-6,-3.99997 C 3e-6,284.43201 3.568004,288 8,288 l 72.00001,3e-5 c 4.43199,0 7.99999,-3.56802 7.99997,-8.00002 z"
+         style="display:inline;opacity:1;vector-effect:none;fill:url(#s-org_gnome_SimpleScan-linearGradient1145);fill-opacity:1;stroke:none;stroke-width:0.01129821px;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;marker:none;marker-start:none;marker-mid:none;marker-end:none;paint-order:normal;enable-background:new" />
+    </g>
+  </g>
+</g></g></g>
 </svg>

@@ -15,6 +15,9 @@ to the sibling `../Bezeline-work` and can be overridden with `BEZELINE_WORK`.
 | `源文件` | Real source SVG in `src/apps/` (or `alternative/blue/` for the 8 white/light icons) |
 | `模式` | `LOGO`, whole-image `TILE`, or `ALIAS` |
 | `原版来源` | Original artwork source (installed package/upstream file); recorded verbatim |
+| `素材类型` | Original material: `矢量` (vector original, or approved redraw) or `位图` (bitmap original; embedded in the SVG or redrawn after approval). Mirrors `tools/source_materials.py` |
+| `原图尺寸` | Original bitmap dimensions `W×H` (e.g. `256×256`, `400×400`); `—` for vector originals |
+| `图案复杂度` | Bitmap-pattern judgement (no size threshold): `复杂` (embedded directly), `简单（待请示重绘）` (hand-redraw only after maintainer approval; embedded until then), `简单（不重绘）` (maintainer declined redraw; kept embedded), or `—` for vector originals and `—（已批准重绘）` for approved redraws. Mirrors `source_materials.complexity_text` |
 | `底板/背景` | Non-default surface/plate/gradient; blank = default `#F6F6F3` + whole-container gradient |
 | `是否交换图案与背景颜色` | Filled `是` only when figure/ground colours were swapped; blank = no |
 | `图案修改/局部使用` | Short flags (`修改`, `局部`, `局部+修改`); blank = no such handling. Background-only removal is not counted |
@@ -36,6 +39,15 @@ to the sibling `../Bezeline-work` and can be overridden with `BEZELINE_WORK`.
 Blank `是否交换图案与背景颜色`, `图案修改/局部使用` and `图案处理记录` mean
 no swap / no artwork modification or partial use / direct source artwork with
 no extraction step. The safe-area column is always filled.
+
+Icons whose original material is a bitmap and has not been approved for
+redrawing (listed in `source_materials.embeds_bitmap`) keep the original
+bitmap embedded in the container SVG as a PNG data URI (`<image>` with
+base64). That covers both complex patterns (embedded directly) and simple
+patterns (either pending a decision or declined: `NO_REDRAW`; embedded
+until/unless approval, and permanently embedded once declined). `verify.py`
+accepts raster payloads only for those icons. All other source SVGs must stay
+pure vector.
 
 ## Artwork licence register
 
@@ -72,19 +84,20 @@ canvas scale with annotations; the footer records the key processing fields.
 - `状态` records whether the rule is implemented; keyline rows are marked
   `已实现（光学 keyline）`.
 
-## Current statistics (2026-12-30)
+## Current statistics (2026-12-31)
 
-156 rows (155 unique sources + 1 alias), 155 traces. `scalable/apps/` also
+157 rows (156 unique sources + 1 alias), 156 traces. `scalable/apps/` also
 contains 101 additional aliases that share existing source SVGs (Clash family,
 desktop-file IDs, etc.); those are not separate rows because they reuse the
 same source.
 
-- Shapes: 正圆 31 (29 keyline + Steam / Baidu legacy MEC), 方形 59, 竖矩形 30,
-  横矩形 24, 矩形 1 (Motrix legacy), `—` 11 (10 approved TILE + 1 alias).
-- Methods: 光学 keyline 142, 整图入容器（已批准·背景适配）10, 近似形状 3
+- Shapes: 正圆 31 (29 keyline + Steam / Baidu legacy MEC), 方形 63, 竖矩形 27,
+  横矩形 23, 矩形 1 (Motrix legacy), `—` 12 (11 approved TILE + 1 alias).
+- Methods: 光学 keyline 142, 整图入容器（已批准·背景适配）11, 近似形状 3
   (Steam, Baidu Netdisk, Motrix legacy), 别名 1.
-- TILE: all 10 approved with dedicated background processing
-  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components, gThumb, Warehouse, KOOK).
+- TILE: all 11 approved with dedicated background processing
+  (HustNetworkAuth, BakaXL, Koodo Reader, four WPS components, gThumb, Warehouse, KOOK, Plasma System Monitor).
+- Material: 119 矢量 rows (118 real icons + alias), 38 位图 rows. 18 bitmap-material icons embed the original bitmap: 8 complex patterns embedded directly (DBeaver, Firefox, Koodo Reader, Kelivo, XMind, Nutstore, MediaWriter, GNOME Boxes) and 10 simple patterns the user declined to redraw (animeko, QQ, PUPGUI2, Quark Drive, Slack, Telegram Desktop, Timeshift, ToDesk, Venera Next, Waydroid), kept embedded as bitmaps. 20 approved bitmap redraws stay pure vector: the earlier 14 plus Ovital Map, Clash Verge, gThumb, OnlyOffice, Rime (cursive 裘 glyph) and Bilibili (white version). Size plays no role.
 - Baidu Netdisk is a logo: cloud core MEC-sized, detached bottom bar
   edge-hugging at the container bottom (same scale and relative layout).
 - Optical-keyline parameters: `S=108`, circle diameter `120` (`rc=20/18`),

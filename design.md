@@ -16,11 +16,18 @@ that table is the authority when it differs from a general rule here.
   logo/artwork; Bezeline unifies the container and surface.
 - Each icon is delivered as one SVG (192 × 192 viewBox) and there are no
   fixed-size raster directories. The container, gradient, shadow, bezel and
-  sizing geometry are vector; the application artwork embedded in the SVG is
-  a base64 PNG. Embedded artwork is kept at its source resolution (typically
-  256 or 512 px), so sharpness beyond that is limited by the source image.
-  Per-icon provenance and artwork licence status are tracked in
-  `processing/artwork-licenses.csv`.
+  sizing geometry are always SVG vector; application artwork is routed by its
+  original material and pattern complexity (see `tools/source_materials.py`
+  and the `素材类型` / `原图尺寸` / `图案复杂度` columns of
+  `processing/processing.csv`): vector originals and approved redraws stay
+  pure vector (`Bezeline-work/handdrawn/<name>.svg` or an official/local
+  vector logo). Bitmap originals are judged by complexity with no size
+  threshold: complex patterns are embedded unmodified as PNG data URIs inside
+  the container, while simple patterns (only straight lines and uniform
+  curves) are hand-redrawn only after the maintainer approves the redraw and
+  are embedded as bitmaps until then. Bitmap embedding is the only accepted
+  exception to the pure-vector rule. Per-icon provenance and
+  artwork licence status are tracked in `processing/artwork-licenses.csv`.
 - 156 unique real SVG source names: 148 live in `src/apps/` and the 8
   white-icon sources live in all five plate colours under
   `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
@@ -181,7 +188,8 @@ The build/extraction pipeline lives in [`tools/`](tools/):
 ```sh
 export BEZELINE_WORK=/share/Icon/Bezeline-work   # optional; default is ../Bezeline-work
 python3 tools/extract_review_arts.py   # optional re-extraction of artwork
-python3 tools/build_theme.py           # build built SVG from sources/config
+python3 tools/prepare_vector_sources.py  # vectorise artwork into Bezeline-work/vector_src/
+python3 tools/build_theme.py           # build SVG from vector sources/config
 python3 tools/sync_repo.py             # sync built SVG into src/apps + alternative/
 python3 tools/make_preview.py          # regenerate preview/
 python3 tools/generate_maintenance.py  # regenerate processing.csv + traces/
@@ -191,6 +199,18 @@ python3 tools/generate_maintenance.py  # regenerate processing.csv + traces/
 `MODE_OVERRIDE`, `BBOX_OVERRIDE`, `SAFE_OVERRIDE`, `PLATE_OVERRIDE`,
 `WHITE_ICON_COLORS`, …); the optical-keyline constants and
 `compute_keyline_geometry` live in `tools/bezeline_geometry.py`.
+`prepare_vector_sources.py` collects hand-drawn vector artwork
+(`Bezeline-work/handdrawn/<name>.svg`, highest priority) and official/local
+vector logos into `Bezeline-work/vector_src/` (one normalised SVG per source,
+viewBox on the art canvas) for icons whose original material is vector or
+whose redraw has been approved; no automatic raster tracing is used. Icons
+whose original material is a bitmap without redraw approval skip that step
+and `build_theme.py` embeds their bitmap as a PNG data URI in the container
+(see `tools/source_materials.py`). For vector icons `build_theme.py` embeds
+the vector bodies and only renders them to a temporary PNG for geometry and
+classification measurements. `verify.py` rejects any source SVG containing
+an `<image>` or base64 payload unless `processing.csv` marks the icon as a
+bitmap-embedding one.
 `build_theme.py` writes all five colour SVGs (blue first) to
 `Bezeline-work/theme/alternative/<color>/`, and `sync_repo.py` copies them
 to the repository's `alternative/<color>/` directory with the natural
@@ -234,8 +254,13 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 - 只做应用图标。每个图标保留应用原本的 logo/图案；Bezeline 统一容器与底板。
 - 每个图标只交付一个 SVG，viewBox 为 192 × 192，不含固定尺寸的 PNG 目录。
-  容器、渐变、阴影、描边和定尺几何是矢量；SVG 内嵌的应用图案是 base64 PNG，
-  并保持源分辨率（常见 256 或 512 像素），超大尺寸的清晰度受源图限制。
+  容器、渐变、阴影、描边与定尺几何始终是 SVG 矢量；应用图案本身按原图素材
+  与图案复杂度分流（见 `tools/source_materials.py` 与
+  `processing/processing.csv` 的「素材类型」「原图尺寸」「图案复杂度」列）：
+  矢量原图与获准重绘的图标保持纯矢量（`Bezeline-work/handdrawn/<name>.svg`
+  或官方/本机矢量 Logo）。位图原图按复杂度判断、不再看尺寸：复杂图案以
+  PNG data URI 原样嵌入容器；仅由直线和均匀曲线构成的简单图案要手绘重绘
+  前先请示维护者，获批前也先嵌入位图。嵌入位图是纯矢量原则唯一接受的例外。
   每个 ID 的图稿来源与许可状态记录在 `processing/artwork-licenses.csv`。
 - 156 个不重复的真实 SVG 源文件名：148 个在 `src/apps/`，8 个白色图标源文件
   以五色底板的形态存放在 `alternative/{blue,green,orange,purple,red}/`
@@ -361,7 +386,8 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 ```sh
 export BEZELINE_WORK=/share/Icon/Bezeline-work   # 可选；默认用上一级的 Bezeline-work
 python3 tools/extract_review_arts.py   # 需要时重新提取图案
-python3 tools/build_theme.py           # 按配置构建 SVG
+python3 tools/prepare_vector_sources.py  # 把图案整理/描摹为 vector_src/ 下的矢量源
+python3 tools/build_theme.py           # 按矢量源与配置构建 SVG
 python3 tools/sync_repo.py             # 同步到 src/apps + alternative/
 python3 tools/make_preview.py          # 重生成 preview/
 python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
@@ -370,7 +396,15 @@ python3 tools/generate_maintenance.py  # 重生成 processing.csv + traces/
 逐图标配置在 `tools/build_theme.py`（`ART_OVERRIDE`、`MODE_OVERRIDE`、
 `BBOX_OVERRIDE`、`SAFE_OVERRIDE`、`PLATE_OVERRIDE`、`WHITE_ICON_COLORS`
 等）；光学 keyline 常数与 `compute_keyline_geometry` 位于
-`tools/bezeline_geometry.py`。`build_theme.py` 把五色（蓝色在前）SVG 写到
+`tools/bezeline_geometry.py`。`prepare_vector_sources.py` 把官方/本地矢量
+Logo 或手绘矢量稿（`Bezeline-work/handdrawn/<name>.svg`，最高优先级）写入
+`Bezeline-work/vector_src/`（每个源一个规范化 SVG，viewBox 对应图案画布），
+适用于原图是矢量或已获重绘批准的图标；不使用自动描摹。原图是位图且未获
+重绘批准的图标跳过该步，由 `build_theme.py` 把位图以 PNG data URI 嵌入容器
+（见 `tools/source_materials.py`）；矢量图标则直接嵌入矢量内容，仅把矢量
+临时渲染成 PNG 用于几何与分类测量。`verify.py` 禁止源 SVG 含 `<image>` 或
+base64 位图，除非 `processing.csv` 把该图标标为位图嵌入。
+`build_theme.py` 把五色（蓝色在前）SVG 写到
 `Bezeline-work/theme/alternative/<color>/`，`sync_repo.py` 复制到仓库的
 `alternative/<color>/`（使用自然源文件名，如 `alternative/blue/GNOME-Software.svg`），
 8 个白色图标的默认软链指向 `alternative/blue/`；

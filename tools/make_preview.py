@@ -15,6 +15,8 @@ import subprocess
 
 from PIL import Image, ImageDraw, ImageFont
 
+import vector_svg
+
 TOOLS = pathlib.Path(__file__).resolve().parent
 REPO = TOOLS.parent
 ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO.parent / 'Bezeline-work'))
@@ -24,6 +26,7 @@ OUT.mkdir(exist_ok=True)
 TMP = pathlib.Path('/tmp/Bezeline_prev')
 TMP.mkdir(exist_ok=True)
 RENDER = TOOLS / 'render_svg.py'
+RENDER_PY = vector_svg.render_python()
 FONT_PATH = '/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc'
 FONT_CJK = '/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc'
 
@@ -35,7 +38,7 @@ def font(size, index=2):
 def render(name, size):
     out = TMP / f'{name}_{size}.png'
     src = SVG / f'{name}.svg'
-    subprocess.run(['python3', str(RENDER), str(src), str(out), str(size)], check=True)
+    subprocess.run([RENDER_PY, str(RENDER), str(src), str(out), str(size)], check=True)
     return Image.open(out).convert('RGBA')
 
 
@@ -136,7 +139,7 @@ def make_geometry():
     d = ImageDraw.Draw(im)
     # render the container template at 4x
     tpl = TMP / 'container.png'
-    subprocess.run(['python3', str(RENDER), str(TOOLS / 'container.svg'), str(tpl), '768'], check=True)
+    subprocess.run([RENDER_PY, str(RENDER), str(TOOLS / 'container.svg'), str(tpl), '768'], check=True)
     cont = Image.open(tpl).convert('RGBA')
     ox, oy = 40, 60
     im.paste(cont, (ox, oy), cont)

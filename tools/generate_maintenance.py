@@ -33,6 +33,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from bezeline_geometry import KEYLINE_EXCEPTIONS
+import source_materials
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 ROOT = pathlib.Path(os.environ.get('BEZELINE_WORK', REPO.parent / 'Bezeline-work'))
@@ -440,21 +441,22 @@ PROCESS = {
     'animeko': 'extract_review_arts.py：只取中心圆（c=(128,128), r=83），去深色 tile；原图案色保留',
     'no.mifi.losslesscut': 'extract_review_arts.py：删青蓝圆底；去 clapperboard 阴影（llc_core 用于 bbox）；右下阴影由原蓝 #3387B5 改为黑 12% 透明，沿原 45° 边界射线向右下扩展至画布边缘（右上角无阴影），由容器 squircle 裁切',
     'io.github.flattool.Warehouse': 'extract_review_arts.py：按 Dux squircle 重绘抽屉图案——浅蓝外框/中横条等宽 14px 画布（由 #62A0EA 底板透出），内窗与抽屉面板沿 squircle 向内偏移裁切；不再使用原 88×96 圆角矩形框',
-    'bilibili': 'extract_review_arts.py：raw_inputs/bili_img2.png；TV 轮廓内（距外缘>3px）按白底压平不透明；反向垂直渐变补偿 bili_f=1.0+0.03*(0.5-t)；白底板 SAFE=132；定尺 bbox 仅取粉色字样',
+    'bilibili': 'handdrawn/bilibili.svg（白色版：粉字+白电视；等同 art_png/bilibili.png）；白底板 SAFE=132；定尺 bbox 仅取粉色字样，白电视不参与',
     'com.github.marktext.marktext': 'extract_review_arts.py：按 alpha=(maxc-30)/90 提取蓝 M；黑底由 PLATE_OVERRIDE #1A1A1A 重建；质心定尺 SAFE=114',
     'net.xmind.XMind': 'extract_review_arts.py：直接使用官方 512px 图标 source_png/net.xmind.XMind.png；按 min(RGB) 平滑提取丝带 alpha（原 512 分辨率，无放大），用官方白/粉丝带亮度调制自定橙色纵向渐变（亮度 0.80..0.99 → 系数 0.80..1.12）；bbox (101,101,411,412)；自加三级柔和投影（底部下落投影 blur6/offset0,10/28%；blur3/offset1,2/22%；blur11/offset2,7/16%）；白底橙丝带',
     'org.audacityteam.Audacity': 'extract_review_arts.py：源图按 R 通道取粉色 #FF3254 logo，透明底；容器默认白底',
-    'krita': 'extract_review_arts.py：渲染 raw_inputs/krita_nobeta.svg（去 β 版）到 512',
+    'krita': 'Bezeline-work/krita.svg（官方旧版无 β 纯矢量）渲染 512；保留原画笔/圆底，去 β 徽标',
     'com.tencent.wemeet': 'extract_review_arts.py：按 R 通道取 M alpha（裁剪 55..210,25..230 去 tile 残边），蓝渐变 #0163FE→#059CFF 对角重绘',
     'clash-verge': 'extract_review_arts.py：raw_inputs/clash_cat.svg 渲染 1024（由官方 Clash.Meta 512px logo `raw_inputs/clash-meta-official.png` 的猫轮廓用 potrace 矢量化；非 Colloid 素材）；蓝色纵向渐变 #225088→#1f487d→#1a3b68→#173354→#122544；等比居中',
     'net.davidotek.pupgui2': 'extract_review_arts.py：按白底亮度阈值 den=55 去白，并按半径 <=101 去掉白色圆盘及其阴影环；仅保留绿箭头/黑字/橙火花核心 logo',
     'com.ovital.map': 'extract_review_arts.py：按白底亮度阈值 den=45 去白；保留原蓝色图案；外接圆排除右上小点/尖角',
     'linglong-store': 'extract_review_arts.py：按蓝色底颜色距离提取 cube 图案；底板蓝色对角渐变由 build_theme.py 重建',
     'deepseek-harness': 'extract_review_arts.py：按暗度提取鲸鱼 alpha，裁 tile 残边；默认白容器',
-    'rime-desktop': 'extract_review_arts.py：raw_inputs/rime_glyph.png（玄宗体草书字形），透明底，黑字形；仅保留字形，弃原白色圆角 tile',
+    'rime-desktop': 'handdrawn/rime-desktop.svg（raw_inputs/rime_glyph.png 玄宗体草书“裘”字形），透明底黑字形；仅保留字形，弃原白色圆角 tile',
     'com.tencent.WeChat': 'extract_review_arts.py：min(RGB) 提取白气泡 alpha，重绘绿纵向渐变 #02E26F→#05CE66；眼睛镂空',
     'org.gnome.Settings': 'extract_review_arts.py：源 SVG 渲染 512，保留原本白色齿轮与原有高光/内阴影/投影；五色底板由 build_theme.py 重建',
     'org.gnome.gthumb': '无提取；原图整图入容器；原圆角方形外框按 Bezeline squircle 重绘（均匀 #5E6AFE 底板 + 容器描边），原图案与内景比例不变',
+    'org.onlyoffice.desktopeditors': 'vector_sources/di-onlyoffice.svg（官方三菱形矢量）：填色改为原图平涂色 #5DC0E8/#95C038/#FF6F3D；纵向 1.0213 缩放匹配原图；bbox 按三层菱形',
     'org.gnome.Ptyxis': 'extract_review_arts.py：只取源 SVG 的 >_ 两个 path，手调 transform 置于左下；填 GNOME 绿 #3a944a；深色渐变底板 #3d3846→#241f31',
     'steam': 'extract_review_arts.py：raw_inputs/steam_logo.svg 第 2 条活塞 path；按原蓝圆底七段纵向渐变 #111d2e→#051839→#0a1b48→#132e62→#144b7e→#136497→#1387b8 填充；去蓝圆底；左杆两端盖删除、两平行边延长至 xL=-0.3，容器左边框裁切；主形 MEC',
     'co.hyprlab.Hylki': 'extract_review_arts.py：raw_inputs/hylki_logo.svg（官方 2.2.0 矢量）渲染 1024 透明底；蓝底板由 build_theme.py 重建',
@@ -511,21 +513,56 @@ def art_of(name, info):
     return ROOT / 'source_png' / f'{name}.png'
 
 
-def svg_image_geometry(svg_path):
-    """Return (ix, iy, iw, ih, art_image_rgba) for the first embedded base64 PNG."""
+def _vector_python():
+    import importlib.util
+    if (importlib.util.find_spec('gi') is not None
+            and importlib.util.find_spec('cairo') is not None):
+        return sys.executable
+    for cand in ('/usr/bin/python3', '/usr/local/bin/python3'):
+        if pathlib.Path(cand).is_file():
+            return cand
+    return 'python3'
+
+
+def vector_art_image(name, info):
+    """Rasterise the vector source only to measure alpha geometry for the trace sheet."""
+    vec = ROOT / 'vector_src' / f'{name}.svg'
+    w, h = info.get('art_size') or (0, 0)
+    if not w or not h:
+        from vector_svg import parse_svg, inner_of  # noqa: F401
+        attrs, _inner, vb = parse_svg(vec.read_text(encoding='utf-8'))
+        w, h = max(1, round(vb[2])), max(1, round(vb[3]))
+    tmp = pathlib.Path('/tmp/Bezeline_maint_art')
+    tmp.mkdir(parents=True, exist_ok=True)
+    out = tmp / f'{name}_{w}x{h}.png'
+    if not out.is_file() or out.stat().st_mtime < vec.stat().st_mtime:
+        subprocess.run([_vector_python(), str(pathlib.Path(__file__).resolve().parent / 'render_svg.py'),
+                        str(vec), str(out), str(w), str(h)], check=True)
+    return Image.open(out).convert('RGBA')
+
+
+def svg_image_geometry(svg_path, name, info):
+    """Return (ix, iy, iw, ih, art_image_rgba) for the artwork (vector group
+    or embedded bitmap)."""
     s = svg_path.read_text()
-    tag = re.search(r'<image\b[^>]*>', s)
-    if not tag or 'base64,' not in tag.group(0):
-        raise RuntimeError('no embedded image in ' + str(svg_path))
-    attrs = tag.group(0)
-    def av(k):
-        m = re.search(k + r'="([\-0-9.]+)"', attrs)
-        if not m: raise RuntimeError(f'no {k} in image tag of {svg_path}')
-        return float(m.group(1))
-    ix, iy, iw, ih = av('x'), av('y'), av('width'), av('height')
-    raw = base64.b64decode(re.search(r'base64,([^"]+)', attrs).group(1))
-    im = Image.open(io.BytesIO(raw)).convert('RGBA')
-    return ix, iy, iw, ih, im
+    m = re.search(
+        r'<g clip-path="url\(#plateClip\)"><g[^>]*'
+        r'transform="translate\(([-0-9.]+) ([-0-9.]+)\) scale\(([-0-9.]+)\)"', s)
+    if m:
+        ix, iy, scale = float(m.group(1)), float(m.group(2)), float(m.group(3))
+        im = vector_art_image(name, info)
+        return ix, iy, im.width * scale, im.height * scale, im
+    m = re.search(
+        r'<g clip-path="url\(#plateClip\)"><image[^>]*\s'
+        r'x="([-0-9.]+)" y="([-0-9.]+)" width="([-0-9.]+)" height="([-0-9.]+)"', s)
+    if m:
+        ix, iy, iw, ih = (float(g) for g in m.groups())
+        rel = info.get('bitmap')
+        if not rel:
+            raise RuntimeError('embedded bitmap without bitmap record in ' + str(svg_path))
+        im = Image.open(ROOT / rel).convert('RGBA')
+        return ix, iy, iw, ih, im
+    raise RuntimeError('no artwork group in ' + str(svg_path))
 
 
 def alpha_centroid(im):
@@ -747,8 +784,12 @@ def main():
         info = META[name]
         mode = info['mode']
         if mode == 'ALIAS':
+            target = info.get('target', '')
             rows.append({
                 '图标ID': name, '源文件': repo_links.get(name, '—'), '模式': 'ALIAS', '原版来源': '—（别名）',
+                '素材类型': source_materials.material_type(target),
+                '原图尺寸': source_materials.material_size_text(target),
+                '图案复杂度': source_materials.complexity_text(target),
                 '底板/背景': '同目标（默认）',
                 '是否交换图案与背景颜色': '同目标（否）',
                 '图案修改/局部使用': '同目标（否）',
@@ -763,7 +804,8 @@ def main():
             })
             continue
 
-        ix, iy, iw, ih, art = svg_image_geometry(ROOT / 'theme' / 'apps' / 'scalable' / f'{name}.svg')
+        ix, iy, iw, ih, art = svg_image_geometry(
+            ROOT / 'theme' / 'apps' / 'scalable' / f'{name}.svg', name, info)
         s = iw / art.width
         W, H = art.size
 
@@ -1070,6 +1112,9 @@ def main():
             '源文件': repo_links.get(name, '—'),
             '模式': mode,
             '原版来源': source_text,
+            '素材类型': source_materials.material_type(name),
+            '原图尺寸': source_materials.material_size_text(name),
+            '图案复杂度': source_materials.complexity_text(name),
             '底板/背景': plate_text,
             '是否交换图案与背景颜色': swap_text,
             '图案修改/局部使用': modified_text,
@@ -1089,7 +1134,8 @@ def main():
             '备注': note,
         })
 
-    fieldnames = ['图标ID', '源文件', '模式', '原版来源', '底板/背景', '是否交换图案与背景颜色',
+    fieldnames = ['图标ID', '源文件', '模式', '原版来源', '素材类型', '原图尺寸', '图案复杂度',
+                  '底板/背景', '是否交换图案与背景颜色',
                   '图案修改/局部使用', '图案处理记录', '安全区_画布px',
                   '定尺方式', '近似形状', '近似依据', '定尺参数_art_px',
                   '近似锚点_画布px', '质心_art_px', '突出部/裁切', '贴边部件',
