@@ -276,8 +276,10 @@ MODE_OVERRIDE = {
 BBOX_OVERRIDE = {
     'animeko': (45,45,211,211),
     'SPlayer-Next': (16,33,239,256),
-    # Arke: rectangle of the folder body; right edge hugs the folder at x=221, wing stays out
-    'io.github.koimsurai.Arke': (8,52,221,239),
+    # Arke: rectangle of the folder body in the current 256px vector render
+    # (folder x 23..224.875, y 39.75..214.3125 after its inner transform);
+    # the wing on the upper right stays out of the keyline fit
+    'io.github.koimsurai.Arke': (23,40,225,214),
     'no.mifi.losslesscut': (96,109,416,403),
     'net.xmind.XMind': (101,101,411,412),
     # Clash classic grey cat: 1024px art, bbox 560x544, bbox centre (512,512)
