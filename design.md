@@ -33,9 +33,9 @@ that table is the authority when it differs from a general rule here.
   `alternative/{blue,green,orange,purple,red}/` (40 SVG files). `scalable/apps/`
   exposes 260 IDs via symlinks (the generator working set has 157 entries:
   156 real sources + 1 alias, plus 103 extra aliases); the 8
-  white-icon symlinks point to `alternative/blue/` by default. 145 are logo (LOGO) icons, including 142 sized
-  by the optical-keyline rule and 3 documented legacy exceptions (Steam,
-  Baidu Netdisk, Motrix); 11 are whole-image (TILE) icons (all approved
+  white-icon symlinks point to `alternative/blue/` by default. 145 are logo (LOGO) icons, including 141 sized
+  by the optical-keyline rule and 4 documented LOGO exceptions (Steam,
+  Baidu Netdisk, Motrix, and Executable — full-bleed crop); 11 are whole-image (TILE) icons (all approved
   background-adapted exceptions); 1 is an alias in the generator set.
 - Light theme only. A dark variant is deferred. UI and symbolic icons are
   intentionally absent and fall back to Adwaita/hicolor through
@@ -73,7 +73,7 @@ The reusable container template is [`tools/container.svg`](tools/container.svg).
 
 ![Sizing examples](preview/sizing.png)
 
-Standard LOGO icons (142 of the 145) use the **optical-keyline** rule
+Standard LOGO icons (141 of the 145) use the **optical-keyline** rule
 (`tools/bezeline_geometry.py`, parameters approved 2026-12-29):
 
 - keyline constants: `S=108`, circle diameter `rc*S` with `rc=20/18`
@@ -93,11 +93,17 @@ Standard LOGO icons (142 of the 145) use the **optical-keyline** rule
   minimum signed distance to the squircle must be ≥ 1.5 px. If the
   keyline size would violate it, the scale is binary-searched down.
 
-The three documented legacy exceptions keep their earlier reviewed rules:
+The four documented LOGO exceptions keep their earlier reviewed or bespoke rules:
 Steam and Baidu Netdisk use a main-shape MEC (Baidu's cloud core, with the
 bottom bar edge-hugging via `CANVAS_OFFSET`), and Motrix uses the 104 px
-safe area for its white core plus the redrawn purple squircle sleeve.
-`SAFE_OVERRIDE` therefore only lists Motrix 104, Steam 126 and Baidu 126.
+safe area for its white core plus the redrawn purple squircle sleeve;
+Executable (`application/x-executable`) is a full-bleed logo whose hand-drawn
+512 art canvas maps 1:1 onto the 168.006 squircle plate (`SAFE_OVERRIDE=168`,
+no optical keyline), so the two completed 16-tooth gears are enlarged to the
+container edge and cut by the squircle (about half of each gear remains
+visible) while the default `#F6F6F3` plate is kept.
+`SAFE_OVERRIDE` therefore lists Motrix 104, Steam 126, Baidu 126 and
+Executable 168.
 TILE icons use the whole-image rule in §4. The 126 × 126 safe area remains
 a visual guide for the legacy exceptions and for protrusion checks.
 Protrusions (e.g. Krita's brush, Steam's left rod, Arke's wing, Firefox's
@@ -143,6 +149,13 @@ review and background adaptation, recorded as `TILE` in `processing.csv`:
   as a squircle layer at 0.921875 scale with a narrow base-colour gap,
   preserving the original edge/junction texture (soft outer band, inset
   dark-purple line) and core drop shadow.
+- **Executable** (`application/x-executable`) is a full-bleed LOGO, not TILE:
+  the two complete 16-tooth gears are hand-drawn pure vector paths rebuilt
+  from the Adwaita 51 geometry (not copied from the source SVG), the Adwaita
+  diamond background is removed and its `#3584E4` blue is given to the
+  bottom-right hollow gear, while the top-left solid gear stays `#1A5FB4`;
+  the 512 art canvas is mapped 1:1 onto the plate and cut by the squircle so
+  both gears remain about half visible on the default `#F6F6F3` plate.
 
 ### 5. Colour, background and modification policy
 
@@ -267,8 +280,8 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
   （共 40 个 SVG 文件）。`scalable/apps/` 通过软链暴露 260 个 ID（生成器
   工作集 157 项：156 个真实源文件 + 1 个别名，另有 103 个额外别名）；
   8 个白色图标的软链默认指向 `alternative/blue/`。
-  其中 145 个 LOGO 图标（142 个按光学 keyline 定尺，3 个记录在案的遗留例外：
-  Steam、百度网盘、Motrix）、11 个整图入容器（TILE）图标、生成器集合中
+  其中 145 个 LOGO 图标（141 个按光学 keyline 定尺，4 个记录在案的 LOGO 例外：
+  Steam、百度网盘、Motrix、Executable〔满幅贴边〕）、11 个整图入容器（TILE）图标、生成器集合中
   1 个别名。
 - 目前只有浅色主题；暗色变体后续再做。不含 UI/symbolic 图标，缺失时通过
   `Inherits=Adwaita,breeze,hicolor` 回退。
@@ -301,7 +314,7 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 
 ![定尺规则示例](preview/sizing.png)
 
-标准 LOGO 图标（145 个中的 142 个）使用**光学 keyline**规则
+标准 LOGO 图标（145 个中的 141 个）使用**光学 keyline**规则
 （`tools/bezeline_geometry.py`，参数于 2026-12-29 定稿）：
 
 - keyline 常数：`S=108`、圆直径 `rc*S`（`rc=20/18`，即 120 px）、矩形
@@ -317,10 +330,14 @@ Light-theme only; dark mode and UI/symbolic icons are separate future work.
 - 容器硬保护：对 `alpha>0.5` 的全部像素检查到 squircle 边界的有符号距离，
   最小值必须 ≥ 1.5 px；若 keyline 尺寸会越界，则二分降低缩放直到满足。
 
-3 个记录在案的遗留例外保持此前复核的规则：Steam、百度网盘使用主形最小
+4 个记录在案的 LOGO 例外保持此前复核或专门约定的规则：Steam、百度网盘使用主形最小
 外接圆（百度以云朵核心定尺，底条通过 `CANVAS_OFFSET` 贴住底边），
-Motrix 以 104 px 安全区定尺白色驱动器并重绘外圈紫色 squircle 套环。
-`SAFE_OVERRIDE` 因此只列 Motrix 104、Steam 126、百度网盘 126。TILE
+Motrix 以 104 px 安全区定尺白色驱动器并重绘外圈紫色 squircle 套环；
+Executable（`application/x-executable`）是满幅贴边的 LOGO，手绘 512 画布
+1:1 映射到 168.006 squircle 底板（`SAFE_OVERRIDE=168`，不参与光学 keyline），
+两只完整 16 齿齿轮放大到容器边缘并由 squircle 裁切（各露约一半），
+底板保持默认 `#F6F6F3`。`SAFE_OVERRIDE` 因此列出 Motrix 104、Steam 126、
+百度网盘 126、Executable 168。TILE
 图标使用第 4 节的整图规则。`126 × 126` 安全区继续作为遗留例外与突出部
 检查的视觉引导。突出部（如 Krita 画笔、Steam 左杆、Arke 翅膀、Firefox
 尾、ProtonUP 上伸箭头、Waydroid 天线、GNOME Logs 放大镜柄、GNOME
@@ -352,6 +369,12 @@ TextEditor 铅笔尾）在已记录的 `BBOX_OVERRIDE` 中不参与定尺，但�
 - **Motrix** 已不是 TILE：中央白色驱动器是核心图案（矩形定尺，安全区
   104）；外圈紫色套环按 squircle 重绘，缩放 0.921875，留窄白边，并保留
   原版边框交界纹理（外缘浅紫带、内嵌深紫线）与核心投影。
+- **Executable**（`application/x-executable`）不是 TILE，而是满幅贴边的
+  LOGO：两只完整 16 齿齿轮从 Adwaita 51 齿轮几何重建为纯矢量手绘路径
+  （未复制原 SVG 路径）；移除 Adwaita 菱形背景，原背景蓝 `#3584E4`
+  转给右下空心大齿轮，左上实心小齿轮保留深蓝 `#1A5FB4`；手绘 512 画布
+  1:1 映射到容器方形，由 squircle 裁切，两齿轮各露约一半；底板保持
+  默认 `#F6F6F3`。
 
 ### 5. 颜色、背景与修改口径
 

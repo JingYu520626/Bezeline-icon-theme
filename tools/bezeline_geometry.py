@@ -31,7 +31,6 @@ KEYLINE_CIRCLE = {
     'postman',
     'spotify',
     'qbittorrent',
-    'application-x-executable',
     'SPlayer-Next', 'animeko', 'com.obsproject.Studio', 'com.ovital.map',
     'firefox', 'kelivo', 'krita', 'lutris_ubisoft-connect', 'mpv',
     'net.davidotek.pupgui2', 'net.lutris.Lutris', 'noctalia',
@@ -40,8 +39,10 @@ KEYLINE_CIRCLE = {
     'todesk', 'waydroid',
 }
 
-# LOGO icons that keep their legacy bespoke geometry (documented exceptions).
-KEYLINE_EXCEPTIONS = {'motrix', 'com.baidu.NetDisk', 'steam'}
+# LOGO icons that keep their legacy/bespoke geometry (documented exceptions).
+# application-x-executable: full-bleed gears, 512 art canvas mapped to the
+# 168.006 squircle plate (SAFE_OVERRIDE=168) and cut by the container edge.
+KEYLINE_EXCEPTIONS = {'application-x-executable', 'motrix', 'com.baidu.NetDisk', 'steam'}
 
 
 def sample_squircle_path(path_d: str, points_per_seg: int = 24):

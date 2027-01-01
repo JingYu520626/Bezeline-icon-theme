@@ -227,6 +227,7 @@ MODE_OVERRIDE = {
     'freecad': 'LOGO',
     'heroic': 'LOGO',
     'prism-launcher': 'LOGO',
+    # Executable: 手绘完整双齿轮，满幅贴边放大后由容器 squircle 裁切（LOGO 例外，无 keyline）
     'application-x-executable':'LOGO',
     'animeko':'LOGO','no.mifi.losslesscut':'LOGO','bilibili':'LOGO','org.gnome.Calculator':'LOGO',
     'com.github.marktext.marktext':'LOGO','net.xmind.XMind':'LOGO','SPlayer-Next':'LOGO',
@@ -339,10 +340,15 @@ BBOX_OVERRIDE = {
     'com.baidu.NetDisk': (63.549921,93.457992,839.450079,869.358151),
     # KOOK: 512 art 画布，黑色气泡＋白色 KOOK 字标保持原 tile 中的相对大小与位置
     'kook-linux': (0,0,512,512),
+    # Executable: 手绘双齿轮整画布（512）映射到容器方形，齿轮贴边并由 squircle 裁切
+    'application-x-executable': (0,0,512,512),
 }
-# Legacy exceptions only (motrix / baidu / steam); standard LOGO icons use the
-# optical keyline geometry from bezeline_geometry.py.
+# Non-keyline LOGO exceptions (executable full-bleed, motrix / baidu / steam
+# legacy geometry); standard LOGO icons use the optical keyline geometry from
+# bezeline_geometry.py.
 SAFE_OVERRIDE = {
+    # Executable: 满幅贴边裁切——512 手绘画布直接映射到 168 容器方形，齿轮由 squircle 裁切
+    'application-x-executable': 168.0,
     'steam': 126.0,
     'motrix': 104.0,
     'com.baidu.NetDisk': 126.0,

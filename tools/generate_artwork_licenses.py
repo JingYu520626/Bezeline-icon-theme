@@ -26,7 +26,9 @@ UPSTREAM_OVERRIDE = {
         'upstream': 'https://gitlab.gnome.org/GNOME/adwaita-icon-theme/-/blob/master/Adwaita/scalable/mimetypes/application-x-executable.svg',
         'status': 'Adwaita 图标主题许可 LGPL-3.0-only OR CC-BY-SA-3.0（rpm 元数据）；已作局部提取与重新着色',
         'note': ('取自系统 adwaita-icon-theme 51.0 的 application-x-executable.svg，'
-                 '取两个齿轮路径（浅蓝 #98C1F1 大齿轮与深蓝 #1A5FB4 小齿轮）重新排列与着色，属衍生图稿；'
+                 '按原图标两只 16 齿齿轮的几何（外径/齿根/内孔）重新手绘为完整纯矢量齿轮，'
+                 '移除菱形底色并把原背景蓝 #3584E4 转给大齿轮、小齿轮保持深蓝 #1A5FB4，'
+                 '整体放大贴边由容器裁切，属衍生图稿；'
                  '如按 CC-BY-SA-3.0 分发须署名并同许可，公开再分发前核实。'),
     },
     'kook-linux': {

@@ -54,6 +54,7 @@ VISUAL_CENTER = {}
 SAFE_FIT = set()
 SAFE = 126.0
 SAFE_OVERRIDE = {
+    'application-x-executable': 168.0,
     'bilibili': 132.0,
     'com.github.marktext.marktext': 114.0,
     'SPlayer-Next': 120.0,
@@ -69,6 +70,7 @@ SAFE_OVERRIDE = {
 # --- maintenance shape decisions (2026-12-27 initial pass) ---
 # One of the user's approximation families: 正圆 / 矩形 / 梯形.
 SHAPES = {
+    'application-x-executable': '矩形',
     'SPlayer-Next': '正圆',
     'animeko': '矩形',
     'bilibili': '矩形',
@@ -210,6 +212,7 @@ TILE_APPROVED = {
 SHELVED = set()
 
 PROTRUSION = {
+    'application-x-executable': '有：两只完整齿轮整体放大贴边，均越出容器边界并被 squircle 裁切（左上实心深蓝齿轮与右下空心齿轮各露约一半）',
     'krita': '有：右下画笔（不参与正圆近似；完整保留，不裁切）',
     'SPlayer-Next': '有：右上音符（不参与正圆近似；完整保留，不裁切）',
     'steam': '有：左侧斜连杆（不参与正圆近似；沿两直边延至容器左边框并被容器裁切）',
@@ -224,12 +227,14 @@ PROTRUSION = {
     'org.gnome.TextEditor': '有：右侧铅笔尾部/笔帽（不参与矩形近似；完整保留，不裁切）',
 }
 EDGE_HUG = {
+    'application-x-executable': '有：左上实心深蓝齿轮与右下空心齿轮（两齿轮均贴容器边缘，由容器裁切）',
     'com.baidu.NetDisk': '有：底部红蓝条（贴容器底边；不参与云朵近似/质心；与核心同比例缩放，原相对间距保留）',
     'steam': '有：左侧斜连杆（贴容器左边框；不参与主形外接圆）',
     'io.github.jingyu520626.HustNetworkAuth': '有：底部白色波纹（贴容器底边；不参与近似/质心）',
 }
 
 SPECIAL_NOTE = {
+    'application-x-executable': '满幅贴边：512 手绘画布映射容器方形（s=168/512），两齿轮各露约一半，由 squircle 裁切；无 keyline 定尺',
     'com.github.marktext.marktext': '质心定尺（覆盖近似形状）；SAFE_OVERRIDE=114',
     'com.mattjakeman.ExtensionManager': '质心定尺（覆盖近似形状）；SAFE=126',
     'bilibili': 'SAFE_OVERRIDE=132',
@@ -274,6 +279,7 @@ SPECIAL_NOTE = {
     'kook-linux': 'BBOX_OVERRIDE=(0,0,512,512)；整图入容器，原绿色圆角方形背景按 Dux squircle 重绘为均匀品牌绿 #87EB00 底板；黑色气泡＋白色 KOOK 字标保留原位置/比例',
 }
 NOTE_EXTRA = {
+    'application-x-executable': '两齿轮 16 齿、外半径 49.44/齿根 42.05/内孔 31.05（Adwaita 源单位）；完整路径手绘，未复制原 SVG 路径；底色菱形已移除，旧背景蓝 #3584E4 转给右下空心大齿轮，左上实心小齿轮保留深蓝 #1A5FB4',
     'bilibili': '仅粉色字样定尺；白色小电视不参与近似',
     'com.qq.QQ': '去白色圆角 tile；仅企鹅矩形定尺',
     'io.github.koimsurai.Arke': '矩形贴文件夹右缘 x=225；右上翅膀不参与 keyline 定尺',
@@ -310,7 +316,7 @@ NOTE_EXTRA = {
 # gradient, no swap, no modification, safe zone 126. Only special cases are annotated
 # so the table can be scanned quickly; details are in these notes.
 SOURCE_OVERRIDE = {
-    'application-x-executable': '系统 Adwaita 51.0 图标 application-x-executable.svg；取两个齿轮路径重排并重新着色（用户 m00624 的大小/明暗对角双齿轮要求）；构造源 raw_inputs/application-x-executable-brand.svg',
+    'application-x-executable': '系统 Adwaita 51.0 图标 application-x-executable.svg；按用户 2027-01-01 要求手绘完整双齿轮（左上实心深蓝小齿轮、右下空心大齿轮），原背景蓝 #3584E4 转给大齿轮，整体放大贴边由容器裁切；手绘稿 handdrawn/application-x-executable.svg',
     'kook-linux': '新版 KOOK 气泡字标：homarr-labs/dashboard-icons svg/kook.svg（https://github.com/homarr-labs/dashboard-icons/blob/main/svg/kook.svg；Apache-2.0；复制为 raw_inputs/kook-linux-new-logo.svg，按 512×512 渲染为 source_png/kook-linux.png）',
     'venera-next': '官方已安装 512px 图标 /usr/share/icons/hicolor/256x256/apps/venera-next.png（实为 512×512 RGBA；复制为 raw_inputs/venera-next-original-512.png 与 source_png/venera-next.png）',
     'nutstore': '坚果云官方应用内置图标 /home/jingyu/.nutstore/dist/app-icon/nutstore.png（512×512 透明底；复制为 raw_inputs/nutstore-official-512.png 与 art_png/nutstore.png）',
@@ -323,6 +329,7 @@ SOURCE_OVERRIDE = {
         'gnome-boxes 50.2 GResource：/org/gnome/Boxes/icons/empty-boxes.png（应用欢迎页绿色 PCB 图案，提取为 source_png/org.gnome.Boxes.png）',
 }
 PLATE_INFO = {
+    'application-x-executable': '默认浅色底 #F6F6F3 + 整容器渐变（无独立底板；手绘齿轮满幅至容器边，由 Dux squircle 裁切）',
     'kook-linux': '均匀品牌绿底板 #87EB00（原图绿色圆角方形背景按 Dux squircle 重绘；保留品牌绿）',
     'venera-next': '深藏青品牌底板（按原图 tile 取样纵向渐变 #121a29→#0b101b，满铺 Dux squircle；用户要求保留黑底）',
     'org.gnome.Software': '#0067DF 默认蓝底板（top_grad=0.18）；完整购物袋图案未修改；五色见 alternative/{blue,green,orange,purple,red}/',
@@ -433,7 +440,7 @@ PROCESS = {
     'freecad': '官方 SVG（48×48 viewBox，纯矢量、无内嵌位图）经 tools/render_svg.py 渲染 512px，透明底；红/白/蓝 F 字标志未修改颜色/形状；512x512 RGBA、有透明像素、bbox 非空，已在 #F6F6F3 与深色底上目视核对；原文件 raw_inputs/freecad.svg',
     'heroic': '官方 SVG（203×203，纯矢量、无内嵌位图）经 tools/render_svg.py 渲染 512px，透明底；深色六边形+金色剑形标志（与官方 flatpak/com.heroicgameslauncher.hgl.png 一致）未修改颜色/形状；512x512 RGBA、有透明像素、bbox 非空，已在 #F6F6F3 与深色底上目视核对；原文件 raw_inputs/heroic.svg',
     'prism-launcher': '官方 SVG（48px，viewBox 12.7mm，纯矢量、无内嵌位图）经 tools/render_svg.py 渲染 512px，透明底；彩色立方体标志未修改颜色/形状；512x512 RGBA、有透明像素、bbox 非空，已在 #F6F6F3 与深色底上目视核对；原文件 raw_inputs/prism-launcher.svg',
-    'application-x-executable': '无 extract_review_arts 步骤；从 Adwaita 源 SVG 取两个齿轮 path（大浅蓝 #98C1F1 左上、小深蓝 #1A5FB4 右下，沿用用户 m00624 要求的大小/明暗对角双齿轮布局），viewBox 600×600 居中重排（大齿轮中心 390,390 半径 270；小齿轮 655,655 半径 180），矢量经 tools/render_svg.py 渲染 1024 后 Lanczos 缩至 512 透明画布；默认 #F6F6F3 容器；KEYLINE_CIRCLE（整体按正圆 120 定尺）；原文件 raw_inputs/application-x-executable-adwaita.svg；构造源 raw_inputs/application-x-executable-brand.svg',
+    'application-x-executable': 'handdrawn/application-x-executable.svg（纯矢量手绘稿）：从 Adwaita 51 原图标量出齿轮几何（16 齿，外半径 49.44、齿根 42.05、内孔 31.05 源单位），用圆弧/直线路径重新构造两只完整齿轮（未复制原 SVG 路径）；左上实心深蓝小齿轮 #1A5FB4、右下空心大齿轮改用原背景蓝 #3584E4；移除菱形背景与斜边描边；按 k=1.55 画布px/源单位、两齿轮中点置于 art (238,247.9) 排布，512 手绘画布以 SAFE_OVERRIDE=168 铺满容器方形（四边贴边），齿轮由 squircle 硬裁切（实测大齿轮露 49.6%、小齿轮露 50.8%）；默认 #F6F6F3 容器；原文件 raw_inputs/application-x-executable-adwaita.svg',
     'kook-linux': 'extract_review_arts.py：从新版 KOOK 字标 512px 渲染图按 G/B 色相识别绿色圆角 tile；按 G/235 反算绿色覆盖率（黑底混合）得到气泡柔边 alpha，丢弃原 tile 边缘半透明杂色环，保留黑色气泡与白色 KOOK 字标的颜色；均匀品牌绿 #87EB00 底板由 build_theme.py 重建（TILE，原布局/比例不变）',
     'venera-next': 'extract_review_arts.py：按逐行中位数拟合深色 tile 背景；按背景色差（resid<14）从透明环洪泛去除 tile 底，再去除与已去背景连通的暗色间隙/投影区（resid<60），保留两条蓝竖条、白色播放三角与青色星芒；边缘按邻域色传播反混合；深藏青渐变底板由 build_theme.py 重建',
     'nutstore': '无提取；直接使用官方 512px 透明底图标，保留原图案配色；默认 #F6F6F3 容器',
@@ -905,6 +912,21 @@ def main():
             protr = ('有（记录在案；keyline 按完整 bbox 定尺，容器 guard 保护）'
                      if name in PROTRUSION else '无（整幅图案参与 keyline）')
             hug = EDGE_HUG.get(name, '无')
+        elif name == 'application-x-executable':
+            method = '满幅贴边裁切（容器）'
+            shape = '—'
+            bbox = tuple(info['bbox'])
+            geom_text = f'bbox=({fmt_num(bbox[0])},{fmt_num(bbox[1])},{fmt_num(bbox[2])},{fmt_num(bbox[3])})；s=168/512'
+            cx, cy = map_pt((bbox[0] + bbox[2]) / 2, (bbox[1] + bbox[3]) / 2)
+            anchor_text = f'({cx:.2f},{cy:.2f})'
+            basis = ('两只完整齿轮整幅映射到容器方形（贴边放大），'
+                     '由 Dux squircle 硬裁切；底板保持默认 #F6F6F3；'
+                     '不使用光学 keyline')
+            status = '已实现（满幅贴边裁切）'
+            note = ('大齿轮（空心）#3584E4 为原背景色，小齿轮（实心）#1A5FB4；'
+                    '两齿轮各露约一半（大齿轮 49.6%、小齿轮 50.8%）')
+            draw_geom = ('rect', map_box(bbox))
+            approx_bw, approx_bh = bbox[2] - bbox[0], bbox[3] - bbox[1]
         elif name in CENTROID_CENTER:
             method = '质心定尺'
             shape = '—'
