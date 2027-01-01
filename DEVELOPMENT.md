@@ -81,11 +81,13 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
   bitmaps. 20 approved bitmap redraws stay pure vector: the earlier 14 plus
   Ovital Map, Clash Verge, gThumb, OnlyOffice, Rime (cursive 裘 glyph) and
   Bilibili (white version). Size plays no role.
-- 145 logo icons and 11 whole-image (`TILE`) icons. 142 of the 145 logo icons
+- 145 logo icons and 11 whole-image (`TILE`) icons. 141 of the 145 logo icons
   use the optical-keyline rule (`S=108`, circle 120, rectangle ratio 0.8,
   aspect growth `k=0.09`, `e0=0.25`, 1.5 px container-clearance guard);
-  the other 3 are documented legacy exceptions (Steam, Baidu Netdisk and
-  Motrix). All 11 TILE icons are
+  the other 4 are documented LOGO exceptions (Steam, Baidu Netdisk and
+  Motrix legacy geometry, plus Executable's full-bleed crop: the hand-drawn
+  512 two-gear art maps 1:1 onto the squircle plate with `SAFE_OVERRIDE=168`,
+  no optical keyline). All 11 TILE icons are
   approved, background-adapted exceptions (HustNetworkAuth, BakaXL, Koodo
   Reader, the four WPS components, gThumb, Warehouse, KOOK and Plasma System
   Monitor, whose original dark square + green waveform tile is clipped by the
@@ -344,10 +346,12 @@ Gtk.IconTheme.get_default().lookup_icon('firefox', 96, 0)
   位图原图已获重绘批准保持纯矢量（此前 14 个 + 奥维地图、Clash Verge、gThumb、
   OnlyOffice、Rime 草书“裘”、Bilibili 白色版）。10 个简单图案用户已明确不
   重绘（`NO_REDRAW`），保持位图嵌入；不再按尺寸判断。
-- 145 个 LOGO 图标、11 个整图入容器（TILE）图标。其中 142 个 LOGO 使用
+- 145 个 LOGO 图标、11 个整图入容器（TILE）图标。其中 141 个 LOGO 使用
   光学 keyline 规则（`S=108`、圆 120、矩形短长边比 0.8、长宽比增长
-  `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 3 个为记录在案的
-  遗留例外（Steam、百度网盘、Motrix）。11 个 TILE 均已获批准
+  `k=0.09`、`e0=0.25`、1.5 px 容器余量保护），另 4 个为记录在案的
+  LOGO 例外（Steam、百度网盘、Motrix 的遗留几何，以及 Executable 的
+  满幅贴边裁切：手绘 512 双齿轮画布 1:1 映射到 squircle 底板，
+  `SAFE_OVERRIDE=168`，无光学 keyline）。11 个 TILE 均已获批准
   并完成背景适配（校园网认证、BakaXL、Koodo Reader、WPS 四件套、gThumb、Warehouse、KOOK、Plasma System Monitor；
   后者保留原图深灰方形+绿色波形整图并按容器 squircle 裁切，底板为按原图边缘取样的
   `#424649` → `#36393C` → `#498D48` 纵向渐变）。
